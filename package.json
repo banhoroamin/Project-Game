@@ -13,7 +13,7 @@
     "bots": "tsx sim/bots.ts",
     "godot:sync": "tsx scripts/sync-godot.ts",
     "godot:fixtures": "tsx scripts/godot-fixtures.ts",
-    "godot:test": "npm run -s godot:sync && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --import >/dev/null 2>&1; \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot -s res://tests/run.gd"
+    "godot:test": "npm run -s godot:sync && npm run -s godot:fixtures && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --import >/dev/null 2>&1; \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot -s res://tests/run.gd"
   },
   "dependencies": {
     "react": "^19.3.1",

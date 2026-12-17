@@ -1,0 +1,234 @@
+## Tour de jeu, traduit de src/engine/game/turn.ts. Seule porte d'entrée : act(), qui ne modifie jamais l'état reçu.
+## Une action impossible renvoie { error } au lieu de lever une exception.
+class_name Turn
+extends RefCounted
+
+static func find_decision(id: String) -> Variant:
+	for d in GameData.rules().decisions:
+		if d.id == id:
+			return d
+	return null
+
+static func current_event(s: Dictionary) -> Variant:
+	for e in GameData.rules().events:
+		if e.id == s.event:
+			return e
+	return null
+
+static func capital_cost(s: Dictionary, d: Dictionary) -> float:
+	if d.capital < 0 and d.domain == "geopolitique":
+		return minf(0, d.capital - State.modifier(s, "diplomacy"))
+	return d.capital
+
+static func delay_of(s: Dictionary, d: Dictionary) -> float:
+	return d.delay + State.modifier(s, "delay")
+
+static func _can_pay(s: Dictionary, e: Dictionary) -> bool:
+	var ok := func(cost: float, have: float) -> bool: return cost >= 0 or have + cost >= 0
+	return s.unlimited or (ok.call(e.get("budget", 0.0), s.vars.budget) and ok.call(e.get("capital", 0.0), s.vars.capital))
+
+## Colère que provoquerait un passage en force maintenant.
+static func force_anger(s: Dictionary) -> float:
+	var f: Dictionary = GameData.rules().force
+	var temper: String = s.country.population.temper
+	var uses: int = s.taken.filter(func(t): return t.forced and (temper == "rancuniere" or t.year > s.year - f.memory)).size()
+	return ceil((f.base + f.step * uses) * GameData.rules().tempers[temper].force * (1.0 if State.is_democracy(s) else f.decree))
+
+static func options(s: Dictionary, id: String) -> Dictionary:
+	var d: Dictionary = find_decision(id)
+	var no := func(reason: String, until: Variant = null) -> Dictionary:
+		return {"negotiate": false, "force": false, "reason": reason, "until": until}
+	if s.over != null: return no.call("over")
+	if s.event != null: return no.call("event")
+	if d.get("democracy", false) and not State.is_democracy(s): return no.call("regime")
+	var last: Variant = null
+	for t in s.taken:
+		if t.id == id:
+			last = t
+	if last != null and d.pause == null: return no.call("pause")
+	if last != null and s.year < last.year + d.pause: return no.call("pause", last.year + d.pause)
+	if not _can_pay(s, {"budget": d.budget}): return no.call("budget")
+	var negotiate := _can_pay(s, {"capital": capital_cost(s, d)})
+	return {"negotiate": negotiate, "force": capital_cost(s, d) < 0 and not d.get("noForce", false), "reason": null if negotiate else "capital", "until": null}
+
+static func _decide(s: Dictionary, id: String, mode: String) -> String:
+	var d: Variant = find_decision(id)
+	if d == null:
+		return "Décision inconnue : " + id
+	if mode not in ["negotiate", "force"]:
+		return "Mode inconnu : " + mode
+	var o := options(s, id)
+	if not o[mode]:
+		return "Décision impossible : %s (%s)" % [id, o.reason if o.reason != null else mode]
+	var temper: String = s.country.population.temper
+	if not s.unlimited:
+		State.apply(s, {"budget": d.budget})
+	if mode == "force":
+		var anger := force_anger(s)
+		State.apply(s, {"anger": anger, "grudge": anger * GameData.rules().tempers[temper].grudge})
+	elif not s.unlimited or d.capital > 0:
+		State.apply(s, {"capital": capital_cost(s, d)})
+	s.taken.append({"id": id, "year": s.year, "forced": mode == "force"})
+	if d.get("election", false):
+		s.nextElection = s.year + 1
+	else:
+		s.pending.append({"year": s.year + delay_of(s, d), "source": id, "effects": d.effects.duplicate()})
+	if d.has("supplier"):
+		s.suppliers[d.supplier.layer] = d.supplier.bloc
+	if d.has("followUp"):
+		s.followUps.append({"year": s.year + d.followUp.after, "event": d.followUp.event, "since": s.year, "unless": d.followUp.unless})
+	return ""
+
+static func can_answer(s: Dictionary, choice: String) -> bool:
+	var e: Variant = current_event(s)
+	return s.over == null and e != null and choice in ["a", "b"] and _can_pay(s, e[choice])
+
+static func _answer(s: Dictionary, choice: String) -> String:
+	if not can_answer(s, choice):
+		return "Réponse impossible"
+	var effects: Dictionary = current_event(s)[choice].duplicate()
+	if s.unlimited:
+		effects.budget = maxf(0, effects.get("budget", 0.0))
+		effects.capital = maxf(0, effects.get("capital", 0.0))
+	State.apply(s, effects)
+	s.event = null
+	return ""
+
+## Applique un changement et mesure son effet : c'est la base des « causes » montrées au joueur.
+static func _measured(s: Dictionary, change: Dictionary) -> Dictionary:
+	var before := State.gauges(s)
+	before.budget = s.vars.budget
+	before.capital = s.vars.capital
+	State.apply(s, change.effects)
+	var after := State.gauges(s)
+	after.budget = s.vars.budget
+	after.capital = s.vars.capital
+	var impact := {}
+	for k in after:
+		impact[k] = after[k] - before[k]
+	return {"source": change.source, "impact": impact}
+
+## Réunit les changements de même cause, par exemple deux effets d'une récession.
+static func _merge(entries: Array) -> Array:
+	var by_source := {}
+	for e in entries:
+		if not by_source.has(e.source):
+			by_source[e.source] = {"source": e.source, "impact": e.impact.duplicate()}
+		else:
+			for k in e.impact:
+				by_source[e.source].impact[k] += e.impact[k]
+	return by_source.values()
+
+static func election_score(s: Dictionary) -> float:
+	var r: Dictionary = GameData.rules().elections
+	var v: Dictionary = s.vars
+	return r.base + (v.stability - 50) * r.stability + s.growth * r.growth - (v.anger - 25) * r.anger - v.grudge * r.grudge \
+		+ (r.hybridBonus if s.country.institutions.regime == "hybride" else 0.0)
+
+static func _end_year(s: Dictionary) -> Dictionary:
+	var rules := GameData.rules()
+	var report := {"year": s.year, "entries": [], "signals": []}
+	var temper: Dictionary = rules.tempers[s.country.population.temper]
+	var start_gdp: float = s.vars.gdp
+	s.year += 1
+	s.energyPrice = Systems.energy_price(s)
+	for p in s.pending.filter(func(x): return x.year == s.year):
+		report.entries.append(_measured(s, p))
+	s.pending = s.pending.filter(func(x): return x.year > s.year)
+	for change in Systems.all(s.duplicate(true)):
+		report.entries.append(_measured(s, change))
+	report.entries = _merge(report.entries)
+	s.growth = (s.vars.gdp / start_gdp - 1) * 100
+	if s.unlimited:
+		s.vars.budget = maxf(s.vars.budget, 0)
+	if s.vars.anger <= rules.ambitions.tranquille.anger:
+		s.calmYears += 1
+	var tension: float = s.vars.anger + s.vars.grudge
+	if tension >= temper.crisisAt:
+		if State.year_rng(s, "crisis").next() < temper.crisisChance:
+			s.over = "censure" if State.is_democracy(s) and s.country.population.temper == "frondeuse" else "revolte"
+		else:
+			report.signals.append("crisis")
+	elif tension >= temper.warnAt:
+		report.signals.append("warn")
+	if s.over == null and s.vars.stability < 5:
+		s.over = "effondrement"
+	if s.over == null and s.year >= rules.startYear + rules.turns:
+		s.over = "mandat"
+	if s.over == null and s.nextElection != null and s.nextElection == s.year:
+		if election_score(s) + State.year_rng(s, "election").bell() * rules.elections.luck >= 50:
+			report.entries.append(_measured(s, {"source": "elections.win", "effects": {"capital": rules.elections.capital, "grudge": -s.vars.grudge / 2}}))
+			report.signals.append("elections.win")
+			s.nextElection = s.year + rules.elections.every
+		else:
+			s.over = "defaite"
+	if s.over == null:
+		_draw_event(s)
+	return report
+
+static func _draw_event(s: Dictionary) -> void:
+	var rules := GameData.rules()
+	var due: Variant = null
+	for f in s.followUps:
+		if f.year == s.year and not s.taken.any(func(t): return t.id == f.unless and t.year >= f.since):
+			due = f
+			break
+	var rng := State.year_rng(s, "event")
+	var happens: bool = rng.next() < rules.eventChance + State.modifier(s, "events")
+	if due != null:
+		s.event = due.event
+	elif happens:
+		var pool: Array = rules.events.filter(func(e): return _possible(s, e))
+		if not pool.is_empty():
+			s.event = rng.pick(pool).id
+	s.followUps = s.followUps.filter(func(f): return f.year > s.year)
+	if s.event != null:
+		s.pastEvents.append({"id": s.event, "year": s.year})
+
+static func _possible(s: Dictionary, e: Dictionary) -> bool:
+	if e.get("special", false):
+		return false
+	if e.has("trait") and not s.country.traits.any(func(t): return t.id == e.trait):
+		return false
+	if s.pastEvents.any(func(p): return p.id == e.id and s.year < p.year + GameData.rules().eventPause):
+		return false
+	for k in e.get("ifBelow", {}):
+		if not s.vars[k] < e.ifBelow[k]:
+			return false
+	for k in e.get("ifAbove", {}):
+		if not s.vars[k] > e.ifAbove[k]:
+			return false
+	return true
+
+## Seule porte d'entrée du moteur : ne modifie jamais l'état reçu.
+## Renvoie { state, report } (report vaut null sauf en fin d'année), ou { error }.
+static func act(state: Dictionary, action: Dictionary) -> Dictionary:
+	if state.over != null:
+		return {"error": "La partie est terminée"}
+	var s := state.duplicate(true)
+	var error := ""
+	var report: Variant = null
+	match action.get("type"):
+		"decide": error = _decide(s, action.get("id", ""), action.get("mode", ""))
+		"answer": error = _answer(s, action.get("choice", ""))
+		"end":
+			if s.event != null:
+				error = "Il faut d'abord répondre à l'événement"
+			else:
+				report = _end_year(s)
+		_: error = "Action inconnue"
+	if error != "":
+		return {"error": error}
+	return {"state": s, "report": report}
+
+## Bilan : on juge le chemin parcouru, car tous les pays ne partent pas du même point.
+static func profile(s: Dictionary) -> String:
+	var end := State.gauges(s)
+	var d := {"pros": end.prosperity - s.startGauges.prosperity, "auto": end.autonomy - s.startGauges.autonomy, "stab": end.stability - s.startGauges.stability}
+	if d.values().all(func(v): return v >= 3): return "equilibre"
+	if d.values().all(func(v): return v < 0): return "desastre"
+	var best := "pros"
+	for k in ["auto", "stab"]:
+		if d[k] > d[best]:
+			best = k
+	return best

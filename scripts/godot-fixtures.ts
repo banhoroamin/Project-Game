@@ -2,6 +2,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRng } from '../src/engine/rng';
 import { generateCountry } from '../src/engine/generator/generate';
+import { AMBITIONS, rules, type Ambition } from '../src/data/rules';
+import { ambitionProgress, ambitionResult, proposeAmbitions, startGame } from '../src/engine/game/ambitions';
+import { setUnlimited } from '../src/engine/game/admin';
+import { mainCauses } from '../src/engine/game/causes';
+import { gauges, newGame, type State } from '../src/engine/game/state';
+import { act, forceAnger, options, profile, type Action, type Report } from '../src/engine/game/turn';
+import { play, playFor } from '../sim/bots';
 
 const dir = 'godot/tests/fixtures';
 mkdirSync(dir, { recursive: true });
@@ -25,4 +32,48 @@ save('rng', rng);
 
 /* Pays */
 save('countries', [...Array.from({ length: 300 }, (_, i) => i), 999_999_999].map(generateCountry));
+/* Ambitions proposées */
+save('ambitions', Array.from({ length: 300 }, (_, seed) => proposeAmbitions(generateCountry(seed))));
+
+/* Parties : actions jouées, et après chaque fin d'année tout ce que le joueur voit. */
+type Game = { seed: number; ambition: Ambition | null; unlimited: boolean; actions: Action[]; checks: Record<string, unknown>[] };
+const look = (s: State, report: Report | null) => {
+  const { country: _, ...state } = s;
+  return {
+    state, report, gauges: gauges(s), forceAnger: forceAnger(s), profile: profile(s),
+    progress: ambitionProgress(s), result: ambitionResult(s),
+    options: s.over ? null : Object.fromEntries(rules.decisions.map(d => [d.id, options(s, d.id)])),
+    causes: report ? mainCauses(report, s.country.institutions.angerHidden) : null,
+  };
+};
+const record = (game: Omit<Game, 'actions' | 'checks'>, start: State, playing: (run: typeof act) => unknown): Game => {
+  const g: Game = { ...game, actions: [], checks: [look(start, null)] };
+  playing((state, action) => {
+    const out = act(state, action);
+    g.actions.push(action);
+    if (action.type === 'end') g.checks.push({ at: g.actions.length - 1, ...look(out.state, out.report) });
+    return out;
+  });
+  return g;
+};
+const games: Game[] = [];
+for (let seed = 0; seed < 30; seed++) for (const strategy of ['negocier', 'forcer', 'hasard']) {
+  const start = newGame(generateCountry(seed));
+  games.push(record({ seed, ambition: null, unlimited: false }, start, run => play(strategy, seed, run, start)));
+}
+for (const id of AMBITIONS) {
+  let found = 0;
+  for (let seed = 0; found < 10; seed++) {
+    const country = generateCountry(seed);
+    if (!proposeAmbitions(country).some(g => g.id === id)) continue;
+    found++;
+    games.push(record({ seed, ambition: id, unlimited: false }, startGame(country, id), run => playFor(id, seed, run)));
+  }
+}
+for (const seed of [3, 7, 12]) {
+  const start = setUnlimited(newGame(generateCountry(seed)), true);
+  games.push(record({ seed, ambition: null, unlimited: true }, start, run => play('forcer', seed, run, start)));
+}
+save('games', games);
+
 console.log('Références écrites dans godot/tests/fixtures.');

@@ -20,14 +20,15 @@ export const STRATEGIES: Record<string, Choose> = {
   },
 };
 
-export function play(strategy: string, seed: number): State {
+/** `run` : par défaut le moteur ; les références de Godot l'enregistrent au passage. */
+export function play(strategy: string, seed: number, run: typeof act = act, start?: State): State {
   const rng = createRng(seed, `bot:${strategy}`), choose = STRATEGIES[strategy]!;
-  let s = newGame(generateCountry(seed));
+  let s = start ?? newGame(generateCountry(seed));
   while (!s.over) {
-    if (s.event) s = act(s, { type: 'answer', choice: canAnswer(s, 'a') && (strategy === 'prudent' || rng.next() < 0.5) ? 'a' : 'b' }).state;
+    if (s.event) s = run(s, { type: 'answer', choice: canAnswer(s, 'a') && (strategy === 'prudent' || rng.next() < 0.5) ? 'a' : 'b' }).state;
     const ids = rules.decisions.map(d => [d.id, rng.next()] as const).sort((a, b) => a[1] - b[1]);
-    for (const [id] of ids) { const mode = choose(s, id, rng.next); if (mode) s = act(s, { type: 'decide', id, mode }).state; }
-    s = act(s, { type: 'end' }).state;
+    for (const [id] of ids) { const mode = choose(s, id, rng.next); if (mode) s = run(s, { type: 'decide', id, mode }).state; }
+    s = run(s, { type: 'end' }).state;
   }
   return s;
 }
@@ -53,20 +54,20 @@ const PLANS: Record<Ambition, string[]> = {
 };
 
 /** Un joueur simple qui vise son ambition et calme la population quand il le faut. */
-export function playFor(id: Ambition, seed: number): State | null {
+export function playFor(id: Ambition, seed: number, run: typeof act = act): State | null {
   const country = generateCountry(seed);
   if (!proposeAmbitions(country).some(g => g.id === id)) return null;
   let s = startGame(country, id);
   while (!s.over) {
-    if (s.event) s = act(s, { type: 'answer', choice: canAnswer(s, 'a') ? 'a' : 'b' }).state;
+    if (s.event) s = run(s, { type: 'answer', choice: canAnswer(s, 'a') ? 'a' : 'b' }).state;
     const wanted = s.vars.anger > 30 ? ['debat', 'impots', ...PLANS[id]] : PLANS[id];
     for (const d of wanted) {
       const o = options(s, d), calm = s.vars.anger + s.vars.grudge < (id === 'indeboulonnable' ? 24 : 18);
       const pushing = id === 'indeboulonnable' && calm && o.force && ambitionProgress(s)!.ratio < 1;
       const mode: Mode | null = pushing ? 'force' : o.negotiate ? (id === 'indeboulonnable' && d !== 'debat' && d !== 'impots' ? null : 'negotiate') : o.force && calm ? 'force' : null;
-      if (mode) s = act(s, { type: 'decide', id: d, mode }).state;
+      if (mode) s = run(s, { type: 'decide', id: d, mode }).state;
     }
-    s = act(s, { type: 'end' }).state;
+    s = run(s, { type: 'end' }).state;
   }
   return s;
 }
