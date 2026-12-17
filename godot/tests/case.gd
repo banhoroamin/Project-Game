@@ -22,6 +22,10 @@ func difference(a: Variant, b: Variant, tolerance: float, path: String) -> Strin
 		if absf(x - y) <= tolerance * maxf(1.0, maxf(absf(x), absf(y))):
 			return ""
 		return "%s : %s au lieu de %s" % [path, a, b]
+	if a is StringName:
+		a = String(a)
+	if b is StringName:
+		b = String(b)
 	if typeof(a) != typeof(b):
 		return "%s : type %s au lieu de %s" % [path, type_string(typeof(a)), type_string(typeof(b))]
 	if a is Array:

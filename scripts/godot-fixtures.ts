@@ -1,6 +1,7 @@
 /** Parties et tirages de référence : le moteur Godot doit retrouver exactement ces nombres. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRng } from '../src/engine/rng';
+import { generateCountry } from '../src/engine/generator/generate';
 
 const dir = 'godot/tests/fixtures';
 mkdirSync(dir, { recursive: true });
@@ -21,4 +22,7 @@ for (const seed of [0, 1, 2034, 999_999_999]) for (const stream of ['game', 'ter
   };
 }
 save('rng', rng);
+
+/* Pays */
+save('countries', [...Array.from({ length: 300 }, (_, i) => i), 999_999_999].map(generateCountry));
 console.log('Références écrites dans godot/tests/fixtures.');
