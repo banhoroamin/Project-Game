@@ -42,3 +42,23 @@ static func hint(s: Dictionary) -> Dictionary:
 	elif announced:
 		key = "event"
 	return {"key": key, "text": State.year_rng(s, "hint").pick(GameData.game_texts().hints[key])}
+
+## Où en est chaque mesure sur l'île : absente (hidden), en travaux (site) ou terminée (done).
+## Traduit de src/ui/island/progress.ts (piecesOf).
+static func pieces(s: Dictionary) -> Dictionary:
+	var out := {}
+	for d in GameData.rules().decisions:
+		var last: Variant = _last_taken(s, d.id)
+		var work: Variant = null
+		for p in s.pending:
+			if p.source == d.id:
+				work = p
+		if last == null:
+			out[d.id] = {"stage": "hidden", "progress": 0.0}
+		elif d.get("election", false):
+			out[d.id] = {"stage": "site" if last.year == s.year else "hidden", "progress": 1.0}
+		elif work == null:
+			out[d.id] = {"stage": "done", "progress": 1.0}
+		else:
+			out[d.id] = {"stage": "site", "progress": (s.year - last.year) / maxf(1, work.year - last.year)}
+	return out

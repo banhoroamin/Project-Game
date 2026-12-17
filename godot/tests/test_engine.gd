@@ -12,7 +12,7 @@ func _look(s: Dictionary, report: Variant) -> Dictionary:
 			options[d.id] = Turn.options(s, d.id)
 	return {
 		state = state, report = report, gauges = State.gauges(s), forceAnger = Turn.force_anger(s), profile = Turn.profile(s),
-		progress = Ambitions.progress(s), result = Ambitions.result(s), options = options,
+		progress = Ambitions.progress(s), result = Ambitions.result(s), options = options, pieces = Field.pieces(s),
 		causes = Causes.main(report, s.country.institutions.angerHidden) if report != null else null,
 	}
 

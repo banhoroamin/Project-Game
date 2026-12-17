@@ -9,6 +9,8 @@ import { mainCauses } from '../src/engine/game/causes';
 import { gauges, newGame, type State } from '../src/engine/game/state';
 import { act, forceAnger, options, profile, type Action, type Report } from '../src/engine/game/turn';
 import { play, playFor } from '../sim/bots';
+import { islandOf } from './island';
+import { piecesOf } from '../src/ui/island/progress';
 
 const dir = 'godot/tests/fixtures';
 mkdirSync(dir, { recursive: true });
@@ -41,7 +43,7 @@ const look = (s: State, report: Report | null) => {
   const { country: _, ...state } = s;
   return {
     state, report, gauges: gauges(s), forceAnger: forceAnger(s), profile: profile(s),
-    progress: ambitionProgress(s), result: ambitionResult(s),
+    progress: ambitionProgress(s), result: ambitionResult(s), pieces: piecesOf(s),
     options: s.over ? null : Object.fromEntries(rules.decisions.map(d => [d.id, options(s, d.id)])),
     causes: report ? mainCauses(report, s.country.institutions.angerHidden) : null,
   };
@@ -75,5 +77,8 @@ for (const seed of [3, 7, 12]) {
   games.push(record({ seed, ambition: null, unlimited: true }, start, run => play('forcer', seed, run, start)));
 }
 save('games', games);
+
+/* Îles */
+save('islands', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 34, 55, 89, 144, 2034, 999_999_999].map(seed => islandOf(generateCountry(seed))));
 
 console.log('Références écrites dans godot/tests/fixtures.');
