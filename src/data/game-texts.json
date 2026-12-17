@@ -1,13 +1,13 @@
 {
   "domains": {
-    "politique": "POLITIQUE",
-    "economique": "ÉCONOMIQUE",
-    "geopolitique": "GÉOPOLITIQUE"
+    "politique": "Politique",
+    "economique": "Économie",
+    "geopolitique": "Géopolitique"
   },
   "decisions": {
     "justice": {
       "name": "Parquet anticorruption",
-      "pitch": "Trois de vos ministres trouvent l'idée « prématurée ».",
+      "pitch": "Trois de vos ministres trouvent l'idée « prématurée ».",
       "done": "Le parquet ouvre. La machine à broyer du ministère des Finances tombe mystérieusement en panne."
     },
     "regions": {
@@ -67,8 +67,8 @@
     }
   },
   "elections.win": [
-    "Élections gagnées ! Votre adversaire dénonce un scandale : vous aviez un programme.",
-    "Victoire ! Le peuple a tranché, entre vous et quelqu'un de pire."
+    "Élections gagnées ! Votre adversaire dénonce un scandale : vous aviez un programme.",
+    "Victoire ! Le peuple a tranché, entre vous et quelqu'un de pire."
   ],
   "elections.lose": [
     "Élections ratées. Vous restez au pouvoir grâce à une erreur dans le formulaire de départ.",
@@ -76,8 +76,8 @@
   ],
   "force": [
     [
-      "49.3 ! Le débat a été remplacé par un point final.",
-      "49.3 ! Les députés ont appris le vote par la presse."
+      "49.3 ! Le débat a été remplacé par un point final.",
+      "49.3 ! Les députés ont appris le vote par la presse."
     ],
     [
       "Deuxième 49.3. L'Assemblée demande si elle doit continuer à venir.",
@@ -104,7 +104,7 @@
       "b": "Attendre que le vent retombe"
     },
     "ministre": {
-      "text": "Votre ministre du Budget est photographié en vacances dans un paradis fiscal. Sa défense : une visite de terrain.",
+      "text": "Votre ministre du Budget est photographié en vacances dans un paradis fiscal. Sa défense : une visite de terrain.",
       "a": "Renvoyer le ministre",
       "b": "Saluer son sens du terrain"
     },
@@ -114,7 +114,7 @@
       "b": "Conseiller un deuxième pull"
     },
     "numerique": {
-      "text": "Un géant du numérique veut s'installer. Il demande peu : un terrain, et toutes les données.",
+      "text": "Un géant du numérique veut s'installer. Il demande peu : un terrain, et toutes les données.",
       "a": "Dérouler le tapis rouge",
       "b": "Refuser poliment les conditions générales"
     },
@@ -136,7 +136,7 @@
     "eruption": {
       "text": "Le volcan touristique a pris son rôle trop à cœur. La boutique de souvenirs a fondu.",
       "a": "Évacuer et reconstruire",
-      "b": "Parler de « spectacle nocturne »"
+      "b": "Parler de « spectacle nocturne »"
     },
     "baleine": {
       "text": "Une baleine s'est installée dans le port. Elle bloque les cargos et a déjà son club de fans.",
@@ -205,7 +205,7 @@
   ],
   "warn": {
     "docile": [
-      "Votre conseiller : « Tout va bien. Les gens sourient moins, sans doute à cause du vent. »",
+      "Votre conseiller : « Tout va bien. Les gens sourient moins, sans doute à cause du vent. »",
       "Un citoyen a soupiré en public. L'affaire a été classée."
     ],
     "frondeuse": [
@@ -239,11 +239,11 @@
     "mandat": "Fin du mandat. Vous quittez le palais avec vos dossiers et une agrafeuse qui ne vous appartient pas."
   },
   "profiles": {
-    "equilibre": "« L'Équilibriste ». Tout tient debout. Les historiens cherchent l'erreur.",
-    "desastre": "« Le Cas d'école ». Votre mandat est déjà étudié à l'université, en cours de gestion de crise.",
-    "pros": "« Le Commerçant ». Le pays est riche. Il n'est pas toujours sûr de s'appartenir, mais il est riche.",
-    "auto": "« L'Insulaire ». Le pays ne dépend de personne. Personne ne l'appelle non plus.",
-    "stab": "« Le Somnifère ». Aucun remous, aucune vague. Le pays s'est doucement assoupi."
+    "equilibre": "« L'Équilibriste ». Tout tient debout. Les historiens cherchent l'erreur.",
+    "desastre": "« Le Cas d'école ». Votre mandat est déjà étudié à l'université, en cours de gestion de crise.",
+    "pros": "« Le Commerçant ». Le pays est riche. Il n'est pas toujours sûr de s'appartenir, mais il est riche.",
+    "auto": "« L'Insulaire ». Le pays ne dépend de personne. Personne ne l'appelle non plus.",
+    "stab": "« Le Somnifère ». Aucun remous, aucune vague. Le pays s'est doucement assoupi."
   },
   "decree": [
     "Décret signé. L'Assemblée a applaudi avant de savoir de quoi il s'agissait.",
@@ -254,8 +254,8 @@
     "Le pays redécouvre le fax, avec une émotion sincère."
   ],
   "hidden": [
-    "Le ministère de l'Opinion signale 99 % de satisfaction. Le 1 % restant est en vacances.",
-    "Votre conseiller : « La population est ravie. Elle le dit très bas, par pudeur. »"
+    "Le ministère de l'Opinion signale 99 % de satisfaction. Le 1 % restant est en vacances.",
+    "Votre conseiller : « La population est ravie. Elle le dit très bas, par pudeur. »"
   ],
   "grudge": [
     "aucune",
@@ -279,7 +279,7 @@
     },
     "amis": {
       "name": "L'Ami de tout le monde",
-      "pitch": "Quatre blocs qui se détestent, et un seul sourire : le vôtre."
+      "pitch": "Quatre blocs qui se détestent, et un seul sourire : le vôtre."
     },
     "tranquille": {
       "name": "La Force tranquille",
@@ -296,15 +296,15 @@
       "Le Parlement vous a choisi parce que personne ne vous détestait encore. C'est un début."
     ],
     "presidentiel": [
-      "Vous avez gagné avec 50,3 % des voix. Les 0,3 % demandent déjà des comptes.",
-      "Vous êtes élu. Votre prédécesseur a laissé un mot sur le bureau : « Bon courage », souligné trois fois."
+      "Vous avez gagné avec 50,3 % des voix. Les 0,3 % demandent déjà des comptes.",
+      "Vous êtes élu. Votre prédécesseur a laissé un mot sur le bureau : « Bon courage », souligné trois fois."
     ],
     "monarchie": [
       "Le souverain vous a nommé entre le fromage et le dessert. Le pays l'a appris au café.",
       "Vous formez le nouveau gouvernement. Le souverain vous a serré la main, puis a demandé votre prénom."
     ],
     "hybride": [
-      "Vous avez gagné avec 104 % des voix. La commission électorale salue une participation enthousiaste.",
+      "Vous avez gagné avec 104 % des voix. La commission électorale salue une participation enthousiaste.",
       "Votre élection était très disputée, entre vous et un candidat parti en voyage la veille."
     ],
     "autoritaire": [

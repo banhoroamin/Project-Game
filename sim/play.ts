@@ -1,13 +1,13 @@
 import { createInterface } from 'node:readline';
 import { ambitionResult, proposeAmbitions, startGame } from '../src/engine/game/ambitions';
-import { arrivalText, effectParts, eventWords, forceName as forceNameOf, forceText, GAUGE_LABELS, goalText, grudgeText, impactParts, number, pick, pointValue, resultText, signed, sourceLabel, story as storyOf, VAR_LABELS, words, type Part } from '../src/text/labels';
+import { arrivalText, effectParts, eventWords, forceName as forceNameOf, forceText, GAUGE_LABELS, goalText, grudgeText, impactParts, number, pointValue, resultText, signalText, signed, sourceLabel, story as storyOf, VAR_LABELS, words, type Part } from '../src/text/labels';
 import { settings, texts as countryTexts } from '../src/data';
 import t from '../src/data/game-texts.json';
 import { BLOCS, rules, VARS, type Decision, type Effects } from '../src/data/rules';
 import { generateCountry, parseSeed } from '../src/engine/generator/generate';
 import { isVar, setUnlimited, setVar, triggerEvent } from '../src/engine/game/admin';
 import { mainCauses } from '../src/engine/game/causes';
-import { gauges, isDemocracy, newGame, type State } from '../src/engine/game/state';
+import { gauges, newGame, type State } from '../src/engine/game/state';
 import { act, canAnswer, capitalCost, currentEvent, delayOf, forceAnger, options, profile, type Action, type Entry, type Report } from '../src/engine/game/turn';
 
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
@@ -64,7 +64,7 @@ function line(s: State, d: Decision, n: number): void {
 const forceName = forceNameOf(newGame(country)).toLowerCase();
 function menu(s: State): void {
   let domain = '';
-  rules.decisions.forEach((d, i) => { if (d.domain !== domain) { domain = d.domain; say(); say(bold((t.domains as Record<string, string>)[domain]!)); } line(s, d, i + 1); });
+  rules.decisions.forEach((d, i) => { if (d.domain !== domain) { domain = d.domain; say(); say(bold(t.domains[d.domain].toUpperCase())); } line(s, d, i + 1); });
   say(); say(`Passer en force (${forceName}) : ${hidden ? 'aucune conséquence, selon le ministère' : red(`Colère +${forceAnger(s)}`)}`); help();
 }
 const help = () => say(dim(`Commandes : 5 = négocier la mesure 5, 5! = passer en force, menu, détails, fin = année suivante, quitter${admin ? ', admin = liste des outils' : ''}`));
@@ -80,8 +80,7 @@ function showReport(s: State, r: Report): void {
   }
   if (others.length) say(dim('   Aussi : ') + others.map(e => `${label(e.source)} (${showImpact(e)})`).join(' ; '));
   for (const signal of r.signals) {
-    if (signal === 'elections.win') say(green(` ! ${pick(t['elections.win'], s)}`));
-    else say(yellow(` ! ${pick(hidden ? t.hidden : t[signal][temper], s)}`));
+    say((signal === 'elections.win' ? green : yellow)(` ! ${signalText(signal, s)}`));
   }
 }
 

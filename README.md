@@ -1,25 +1,25 @@
 # Souveraineté (titre provisoire)
 
-Dirigez un pays imaginaire, entre prospérité, autonomie et stabilité. Version 0.2 : un générateur de pays avec sa fiche, et un moteur de jeu jouable dans le terminal.
+Dirigez un pays imaginaire, entre prospérité, autonomie et stabilité. Version 0.3 : une partie complète de 20 ans dans le navigateur, sur une île en 3D générée pour chaque pays.
 
 ## Lancer le jeu
 Il faut Node 22.18 ou plus récent.
 
 ```bash
 npm install
-npm run dev          # générateur de pays, dans le navigateur
-npm run play         # partie de 20 ans, dans le terminal
+npm run dev          # le jeu, dans le navigateur
+npm run play         # le même jeu, dans le terminal
 npm run play -- 2034 # même chose, avec un pays précis
 ```
 
-Une même graine recrée toujours le même pays, et l'adresse de la page la contient : partager l'adresse, c'est partager le pays.
+Une même graine recrée toujours le même pays, et l'adresse de la page la contient : partager l'adresse, c'est partager le pays. La partie en cours est sauvegardée dans le navigateur.
 
 - `npm test` : tests
 - `npm run bots` : parties automatiques, pour surveiller l'équilibre
 - `npm run build` : vérification des types et version à publier
 
 ## Mode admin
-Pendant une partie, `admin` ouvre les outils de test : ressources illimitées, valeurs modifiables, événements, avance rapide, retour en arrière. La partie est alors marquée « test ».
+Ajoutez `?admin` à l'adresse (`http://localhost:5173/?admin`), ou tapez `admin` dans le terminal. Ce mode ouvre les outils de test : ressources illimitées, valeurs modifiables, événements, avance rapide, retour en arrière. La partie est alors marquée « test ».
 
 ## Ancien prototype en texte
 Aucune installation.

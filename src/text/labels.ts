@@ -2,7 +2,7 @@ import t from '../data/game-texts.json';
 import { rules, type Effects } from '../data/rules';
 import { ambitionProgress, type Result } from '../engine/game/ambitions';
 import { isDemocracy, type State } from '../engine/game/state';
-import type { Entry } from '../engine/game/turn';
+import type { Entry, Signal } from '../engine/game/turn';
 
 /** Textes communs au navigateur et au terminal. */
 export const GAUGE_LABELS: Record<keyof Entry['impact'], string> = { prosperity: 'Prospérité', autonomy: 'Autonomie', stability: 'Stabilité', anger: 'Colère', budget: 'Budget', capital: 'Capital' };
@@ -40,6 +40,8 @@ export const story = (source: string, s: State): string => words(source)?.done
   || (source.startsWith('rupture') ? pick(t.rupture, s) : source === 'strike' ? pick(t.strike, s) : source === 'debt' ? pick(t.debt, s) : '');
 export const forceName = (s: State) => (isDemocracy(s) ? '49.3' : 'Décret');
 export const forceText = (s: State, uses: number) => pick(isDemocracy(s) ? t.force[Math.min(uses, t.force.length - 1)]! : t.decree, s);
+export const signalText = (signal: Signal, s: State) =>
+  pick(signal === 'elections.win' ? t['elections.win'] : isDemocracy(s) ? t[signal][s.country.population.temper] : t.hidden, s);
 export const arrivalText = (s: State) => { const list = t.arrival[s.country.institutions.regime]; return list[s.country.seed % list.length]!; };
 export const grudgeText = (s: State) => t.grudge[s.vars.grudge <= 0 ? 0 : s.vars.grudge < 10 ? 1 : s.vars.grudge < 25 ? 2 : 3]!;
 export const resultText = (r: Result) => t.results[r];
