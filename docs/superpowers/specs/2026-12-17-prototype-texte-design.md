@@ -1,6 +1,6 @@
 # Prototype en texte : document de conception
 
-Date : 17 décembre 2026. Statut : **à valider**.
+Date : 17 décembre 2026. Statut : **validé**.
 
 ## 1. But
 
@@ -137,7 +137,7 @@ prototype/
 ├── texts.json       textes humoristiques
 ├── play.ts          affichage et saisie dans le terminal
 ├── bots.ts          parties automatiques
-└── engine.test.ts   tests
+└── *.test.ts        tests
 ```
 
 - `engine.ts` n'affiche rien et n'utilise ni `Math.random()` ni la date.

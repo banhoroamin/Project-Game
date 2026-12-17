@@ -43,7 +43,7 @@ profile(s: State): string
 ```
 
 ## Tâches
-- [ ] **1. Moteur** (`rng.ts`, `data.json`, `engine.ts`, `engine.test.ts`) : écrire un test par règle de la section 4, constater l'échec, implémenter, `npm test` vert, commit.
-- [ ] **2. Jeu** (`texts.json`, `play.ts`, `play.test.ts`) : tester une partie complète par entrée redirigée, les saisies invalides et l'entrée fermée ; implémenter ; commit.
-- [ ] **3. Bots** (`bots.ts`, `bots.test.ts`) : 1 000 parties par stratégie et par tempérament ; aucune des 4 stratégies n'est la meilleure sur les trois axes dans les deux pays. Ajuster `data.json` si besoin et reporter les changements dans la conception ; commit.
-- [ ] **4. Vérification** : jouer une partie par tempérament dans le terminal et relire les textes.
+- [x] **1. Moteur** (`rng.ts`, `data.json`, `engine.ts`, `engine.test.ts`) : écrire un test par règle de la section 4, constater l'échec, implémenter, `npm test` vert, commit.
+- [x] **2. Jeu** (`texts.json`, `play.ts`, `play.test.ts`) : tester une partie complète par entrée redirigée, les saisies invalides et l'entrée fermée ; implémenter ; commit.
+- [x] **3. Bots** (`bots.ts`, `bots.test.ts`) : 1 000 parties par stratégie et par tempérament ; aucune des 4 stratégies n'est la meilleure sur les trois axes dans les deux pays. Ajuster `data.json` si besoin et reporter les changements dans la conception ; commit.
+- [x] **4. Vérification** : jouer une partie par tempérament dans le terminal et relire les textes.
