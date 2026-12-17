@@ -1,0 +1,80 @@
+extends "res://tests/case.gd"
+
+const PATH := "user://test_partie.json"
+
+func _game(years: int) -> Dictionary:
+	var country := Generator.generate(4)
+	var s := Ambitions.start_game(country, Ambitions.propose(country)[0].id)
+	var report: Variant = null
+	for i in years:
+		for id in ["debat", "impots", "regions"]:
+			var r := Turn.act(s, {"type": "decide", "id": id, "mode": "negotiate"})
+			if not r.has("error"):
+				s = r.state
+		if s.event != null:
+			var r := Turn.act(s, {"type": "answer", "choice": "a" if Turn.can_answer(s, "a") else "b"})
+			if not r.has("error"):
+				s = r.state
+		var end := Turn.act(s, {"type": "end"})
+		s = end.state
+		report = end.report
+	return {"state": s, "report": report, "phase": "season", "season_time": 120.5}
+
+func _finish(s: Dictionary) -> Dictionary:
+	while s.over == null:
+		if s.event != null:
+			s = Turn.act(s, {"type": "answer", "choice": "a" if Turn.can_answer(s, "a") else "b"}).state
+		var r := Turn.act(s, {"type": "decide", "id": "justice", "mode": "negotiate"})
+		if not r.has("error"):
+			s = r.state
+		s = Turn.act(s, {"type": "end"}).state
+	return s
+
+func test_save_roundtrip() -> void:
+	var session := _game(3)
+	Save.write(session, PATH)
+	var back := Save.read(PATH)
+	check(not back.is_empty(), "sauvegarde relue vide")
+	same(back, session, "session relue")
+	same(_finish(back.state), _finish(session.state), "la partie reprise ne finit pas comme l'originale")
+
+func _raw(text: String) -> void:
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+func _altered(change: Callable) -> Dictionary:
+	Save.write(_game(1), PATH)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	change.call(data)
+	_raw(JSON.stringify(data, "", false, true))
+	return Save.read(PATH)
+
+func test_bad_saves_ignored() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	same(Save.read(PATH), {}, "fichier absent")
+	_raw("{ceci n'est pas une partie")
+	same(Save.read(PATH), {}, "texte illisible")
+	_raw("[1, 2, 3]")
+	same(Save.read(PATH), {}, "liste au lieu d'une partie")
+	same(_altered(func(d): d.version = 0), {}, "ancienne version")
+	same(_altered(func(d): d.rules = "autre"), {}, "autres règles")
+	same(_altered(func(d): d.state.country.name = "Ailleurs"), {}, "pays modifié")
+	same(_altered(func(d): d.state.event = "inconnu"), {}, "événement inconnu")
+	same(_altered(func(d): d.state.goal = null), {}, "partie sans promesse")
+	same(_altered(func(d): d.state.vars.gdp = "beaucoup"), {}, "chiffre illisible")
+	same(_altered(func(d): d.phase = "vacances"), {}, "étape inconnue")
+	same(_altered(func(d): d.erase("state")), {}, "partie sans état")
+	check(not _altered(func(d): pass).is_empty(), "une bonne sauvegarde est refusée")
+
+func test_resume_during_season() -> void:
+	var session := _game(2)
+	Save.write(session, PATH)
+	var back := Save.read(PATH)
+	same(back.phase, "season", "la reprise ne revient pas sur le terrain")
+	same(back.state.year, session.state.year, "année différente")
+	var season := Season.new(back)
+	same(season.time(), 120.5, "temps écoulé perdu")
+	season.advance(10.0)
+	same(back.season_time, 130.5, "le temps ne repart pas d'où il était")
+	same(back.state.year, session.state.year, "l'année a avancé en reprenant")

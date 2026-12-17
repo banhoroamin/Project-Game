@@ -58,6 +58,9 @@ func setup(seed_value: int, at: Vector3, ground: Callable) -> void:
 	_phone.visible = false
 	_bubble = Shapes.label("", Vector3(0, 2.7, 0), 40)
 	_bubble.pixel_size = 0.006
+	_bubble.no_depth_test = true
+	_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bubble.width = 700
 	_bubble.visible = false
 	add_child(_bubble)
 

@@ -347,5 +347,9 @@
       "Une dame vous dit que tout va bien, puis vous demande qui vous êtes.",
       "Rien à signaler. Un pigeon fixe la statue du fondateur avec insistance."
     ]
-  }
+  },
+  "reminder": [
+    "Votre conseiller : « Le Conseil vous attend au palais. Il a déjà mangé les biscuits. »",
+    "Votre conseiller : « Le pays tourne très bien sans vous. Rentrez vite, avant que ça se sache. »"
+  ]
 }

@@ -1,0 +1,406 @@
+## La partie complète : fiche → arrivée et promesse → Conseil → vote → saison sur l'île
+## → retour au palais (fin d'année) → bilan → Conseil suivant → … → fin.
+## Options : --seed=N, --admin, --auto=dossier (3 années jouées seules, avec captures).
+extends Node3D
+
+const DOOR_RADIUS := 4.0
+const SITE_RADIUS := 7.0
+const TALK_RADIUS := 3.0
+const SAVE_EVERY := 5.0
+
+var session := {}
+var save_path := Save.PATH
+var country: Dictionary
+var island: Island
+var leader: Leader
+var crowd: Crowd
+var office: Office
+var parliament: Parliament
+var season: Season
+var hud: Hud
+var admin: AdminPanel
+var ui: CanvasLayer
+var council: Council
+var screen: Control
+var _since_save := 0.0
+var _action := {}
+var _rng := RandomNumberGenerator.new()
+var _admin_allowed := false
+
+func _ready() -> void:
+	Leader.setup_inputs()
+	_rng.randomize()
+	var args := Args.read()
+	_admin_allowed = args.has("admin") or OS.is_debug_build()
+	if args.has("auto"):
+		save_path = "user://auto.json"
+		Save.clear(save_path)
+	office = Office.new()
+	add_child(office)
+	parliament = Parliament.new()
+	add_child(parliament)
+	parliament.finished.connect(_after_vote)
+	ui = CanvasLayer.new()
+	add_child(ui)
+	hud = Hud.new()
+	ui.add_child(hud)
+	hud.visible = false
+	council = Council.new()
+	council.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	council.offset_left = -600
+	council.offset_top = 86
+	council.offset_bottom = -16
+	council.offset_right = -16
+	ui.add_child(council)
+	council.visible = false
+	council.decided.connect(_decide)
+	council.answered.connect(_answer)
+	council.leave.connect(_enter_season)
+	admin = AdminPanel.new()
+	ui.add_child(admin)
+	admin.visible = args.has("admin")
+	admin.changed.connect(func(s): _replace_state(s))
+	var saved := Save.read(save_path)
+	var seed_value := int(args.get("seed", str(_rng.randi() % 1000000000)))
+	if not saved.is_empty() and not args.has("seed"):
+		seed_value = int(saved.state.country.seed)
+	_open_country(seed_value)
+	if args.has("auto"):
+		_autoplay(args.auto)
+
+# --- Pays et île -----------------------------------------------------------
+
+func _open_country(seed_value: int) -> void:
+	_build(Generator.generate(seed_value))
+	_show_sheet()
+
+func _build(c: Dictionary) -> void:
+	if not country.is_empty() and country.seed == c.seed:
+		return
+	country = c
+	for n in [island, leader, crowd]:
+		if n:
+			n.queue_free()
+	island = Island.new()
+	add_child(island)
+	island.build(country, Terrain.make(country))
+	leader = Leader.new()
+	add_child(leader)
+	leader.frozen = true
+	crowd = Crowd.new()
+	add_child(crowd)
+	crowd.setup(island, leader, int(country.seed))
+	crowd.process_mode = Node.PROCESS_MODE_DISABLED
+	_overview()
+
+## Vue de l'île depuis le ciel, derrière la fiche du pays.
+func _overview() -> void:
+	var cam := island.get_node_or_null("Overview") as Camera3D
+	if cam == null:
+		cam = Camera3D.new()
+		cam.name = "Overview"
+		cam.fov = 50
+		island.add_child(cam)
+	var c := island.point(island.terrain.places().capital)
+	cam.transform = Transform3D(Basis.looking_at(Vector3(c.x * 0.3, 0, c.z * 0.3) - Vector3(c.x * 0.3, 170, c.z * 0.3 + 190)), Vector3(c.x * 0.3, 170, c.z * 0.3 + 190))
+	cam.current = true
+
+func _show(node: Control) -> void:
+	hud.quiet()
+	if screen:
+		screen.queue_free()
+	screen = node
+	if node:
+		ui.add_child(node)
+		ui.move_child(admin, -1)
+
+func _show_sheet() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.visible = false
+	council.visible = false
+	_overview()
+	var saved := Save.read(save_path)
+	var sheet := Sheet.new(country, saved)
+	sheet.take_power.connect(_show_arrival)
+	sheet.other_country.connect(func(): _open_country(_rng.randi() % 1000000000))
+	sheet.open_seed.connect(_open_country)
+	sheet.resume.connect(func(): _resume(saved))
+	_show(sheet)
+
+func _show_arrival() -> void:
+	var arrival := Arrival.new(country)
+	arrival.chosen.connect(_start)
+	_show(arrival)
+
+func _start(ambition: String) -> void:
+	var s := Ambitions.start_game(country, ambition)
+	session = {"state": s, "report": null, "phase": "council", "season_time": 0.0}
+	_enter_council()
+
+func _resume(saved: Dictionary) -> void:
+	session = saved
+	_build(saved.state.country)
+	match session.phase:
+		"season": _enter_season()
+		"report": _show_report()
+		_: _enter_council()
+
+func _state() -> Dictionary:
+	return session.state
+
+func _save() -> void:
+	if not session.is_empty():
+		Save.write(session, save_path)
+	_since_save = 0.0
+
+func _replace_state(s: Dictionary) -> void:
+	session.state = s
+	_save()
+	hud.show_state(s)
+	if session.phase == "council":
+		council.open(s)
+	elif session.phase == "season":
+		_refresh_field()
+
+# --- Conseil et vote -------------------------------------------------------
+
+func _enter_council() -> void:
+	session.phase = "council"
+	_save()
+	_show(null)
+	hud.quiet()
+	leader.frozen = true
+	crowd.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	office.camera.current = true
+	hud.visible = true
+	hud.prompt("")
+	hud.show_state(_state())
+	admin.show_state(_state())
+	council.open(_state())
+	council.visible = true
+
+func _decide(id: String, mode: String) -> void:
+	var before := _state()
+	var r := Turn.act(before, {"type": "decide", "id": id, "mode": mode})
+	if r.has("error"):
+		hud.say(r.error)
+		return
+	session.state = r.state
+	_save()
+	var s := _state()
+	var w: Dictionary = Labels.words(id)
+	var forced: int = s.taken.filter(func(x): return x.forced).size()
+	council.visible = false
+	parliament.camera.current = true
+	if not State.is_democracy(s):
+		parliament.play("decree", "Décret", "%s : %s" % [w.name, Labels.force_text(s, forced - 1)])
+	elif mode == "force":
+		parliament.play("force", "49.3", "%s : %s" % [w.name, Labels.force_text(s, forced - 1)])
+	else:
+		parliament.play("vote", "Adopté", "%s : %s" % [w.name, w.pitch])
+
+func _after_vote() -> void:
+	if session.get("phase") == "council":
+		_enter_council()
+
+func _answer(choice: String) -> void:
+	var r := Turn.act(_state(), {"type": "answer", "choice": choice})
+	if r.has("error"):
+		hud.say(r.error)
+		return
+	session.state = r.state
+	_enter_council()
+
+# --- Saison sur l'île ------------------------------------------------------
+
+func _enter_season() -> void:
+	if session.phase != "season":
+		session.phase = "season"
+		session.season_time = 0.0
+	_save()
+	_show(null)
+	council.visible = false
+	hud.visible = true
+	hud.show_state(_state())
+	season = Season.new(session)
+	season.reminder.connect(func(): hud.say(Labels.pick(GameData.game_texts().reminder, _state()), 8.0))
+	leader.position = island.door() + Vector3(0, 1, 6)
+	leader.velocity = Vector3.ZERO
+	leader.yaw = PI
+	leader.remember_safe(leader.position)
+	leader.frozen = false
+	leader.camera.current = true
+	crowd.process_mode = Node.PROCESS_MODE_INHERIT
+	_refresh_field()
+	hud.say("Saison %d. Rentrez au palais quand vous voulez terminer l’année." % int(_state().year), 5.0)
+
+func _refresh_field() -> void:
+	var s := _state()
+	crowd.popularity = State.popularity(s)
+	crowd.hidden = s.country.institutions.angerHidden
+	var mood := Crowd.mood_for(crowd.popularity, crowd.hidden)
+	island.show_graffiti(0.6 if mood == "afraid" else (0.3 if mood == "hostile" else 0.0))
+	var names := {}
+	for id in island.sites:
+		var w: Variant = Labels.words(id)
+		names[id] = w.name if w != null else id
+	island.show_progress(s, names)
+
+## Ce que la touche E ferait ici : rentrer, inaugurer ou parler.
+func _nearby() -> Dictionary:
+	var p := leader.global_position
+	var s := _state()
+	if p.distance_to(island.door()) < DOOR_RADIUS:
+		return {"kind": "end", "text": "E : rentrer au palais et terminer l’année %d" % int(s.year)}
+	for id in island.sites:
+		if Field.can_inaugurate(s, id) and p.distance_to(island.stand_of(id)) < SITE_RADIUS:
+			return {"kind": "inaugurate", "id": id, "text": "E : inaugurer %s" % Labels.words(id).name}
+	var c := crowd.nearest(p, TALK_RADIUS)
+	if c:
+		return {"kind": "talk", "citizen": c, "text": "E : parler à l’habitant"}
+	return {}
+
+func _process(delta: float) -> void:
+	if session.get("phase") != "season" or season == null or leader.frozen:
+		return
+	season.advance(delta)
+	_since_save += delta
+	if _since_save > SAVE_EVERY:
+		_save()
+	_action = _nearby()
+	hud.prompt(_action.get("text", ""))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("admin") and _admin_allowed and not session.is_empty():
+		admin.visible = not admin.visible
+		admin.show_state(_state())
+		if admin.visible:
+			hud.say(GameData.game_texts().adminOn, 4.0)
+	elif event.is_action_pressed("ui_cancel") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event.is_action_pressed("interact") and session.get("phase") == "season" and not _action.is_empty():
+		_interact(_action)
+
+func _interact(a: Dictionary) -> void:
+	match a.kind:
+		"end": _end_year()
+		"inaugurate":
+			var r := Turn.act(_state(), {"type": "inaugurate", "id": a.id})
+			if r.has("error"):
+				hud.say(r.error)
+				return
+			session.state = r.state
+			_save()
+			Crowd.confetti(self, island.stand_of(a.id) + Vector3(0, 2, 0))
+			hud.say("%s inauguré. Capital +%d." % [Labels.words(a.id).name, int(GameData.field().inauguration.capital)], 4.0)
+			hud.show_state(_state())
+			_refresh_field()
+		"talk":
+			var hint: String = Field.hint(_state()).text
+			a.citizen.say(hint, 6.0)
+			hud.say("Un habitant : %s" % hint, 7.0)
+
+func _end_year() -> void:
+	var r := Turn.act(_state(), {"type": "end"})
+	if r.has("error"):
+		hud.say(r.error)
+		return
+	leader.frozen = true
+	leader.new_year()
+	crowd.process_mode = Node.PROCESS_MODE_DISABLED
+	session.state = r.state
+	session.report = r.report
+	session.phase = "report"
+	session.season_time = 0.0
+	_save()
+	_show_report()
+
+# --- Bilan et fin ----------------------------------------------------------
+
+func _show_report() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	office.camera.current = true
+	council.visible = false
+	hud.visible = true
+	hud.prompt("")
+	hud.show_state(_state())
+	if session.report == null:
+		_close_report()
+		return
+	var report := YearReport.new(_state(), session.report)
+	report.close.connect(_close_report)
+	_show(report)
+
+func _close_report() -> void:
+	session.report = null
+	if _state().over != null:
+		_show_ending()
+	else:
+		_enter_council()
+
+func _show_ending() -> void:
+	var s := _state()
+	session = {}
+	Save.clear(save_path)
+	council.visible = false
+	var ending := Ending.new(s)
+	ending.new_country.connect(func(): _open_country(_rng.randi() % 1000000000))
+	ending.replay.connect(func():
+		_build(s.country)
+		_show_arrival())
+	_show(ending)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save()
+
+# --- Partie automatique (vérification de bout en bout) ---------------------
+
+func _shot(dir: String, name: String, frames := 20) -> void:
+	for i in frames:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, name])
+	print("capture ", name)
+
+func _press(b: Button) -> void:
+	b.pressed.emit()
+
+func _autoplay(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	await _shot(dir, "01-fiche", 40)
+	_show_arrival()
+	await _shot(dir, "02-arrivee")
+	_start(Ambitions.propose(country)[0].id)
+	for year in 3:
+		var n := "y%d" % (year + 1)
+		await _shot(dir, n + "-a-conseil")
+		if _state().event != null:
+			_answer("a" if Turn.can_answer(_state(), "a") else "b")
+			await _shot(dir, n + "-b-apres-evenement")
+		for id in council.cards:
+			var o := Turn.options(_state(), id)
+			if o.negotiate or o.force:
+				_decide(id, "negotiate" if o.negotiate else "force")
+				await _shot(dir, n + "-c-vote", 90)
+				parliament.skip()
+				break
+		_enter_season()
+		await _shot(dir, n + "-d-terrain", 60)
+		var c: Citizen = crowd.citizens[0] if not crowd.citizens.is_empty() else null
+		if c:
+			leader.position = c.global_position + Vector3(1.5, 1, 1.5)
+			await _shot(dir, n + "-e-habitant", 10)
+			_interact({"kind": "talk", "citizen": c})
+			await _shot(dir, n + "-f-indice", 10)
+		season.advance(300.0)
+		await _shot(dir, n + "-g-rappel", 10)
+		leader.position = island.door() + Vector3(0, 1, 2)
+		await _shot(dir, n + "-h-porte", 10)
+		_end_year()
+		await _shot(dir, n + "-i-bilan")
+		if _state().over != null:
+			break
+		_close_report()
+	print("partie automatique : année ", int(_state().year), ", fin : ", _state().over)
+	get_tree().quit()

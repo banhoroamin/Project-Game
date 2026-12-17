@@ -40,6 +40,9 @@ static func theme() -> Theme:
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(c, "Button", INK)
 	t.set_color("font_disabled_color", "Button", Color("8b979f"))
+	t.set_stylebox("normal", "LineEdit", box(Color.WHITE, INK, 2, 8))
+	t.set_stylebox("focus", "LineEdit", box(Color(0, 0, 0, 0), GOLD, 3, 8))
+	t.set_color("font_color", "LineEdit", INK)
 	t.set_stylebox("panel", "TabContainer", box(PAPER, INK, 0, 6))
 	t.set_color("font_selected_color", "TabContainer", Color.WHITE)
 	t.set_color("font_unselected_color", "TabContainer", INK)

@@ -30,7 +30,7 @@ func _init() -> void:
 	Shapes.part(_hall, Shapes.cylinder(22, 22, 0.4, 48), Vector3(0, -0.2, 0), Color("6e4a34"))
 	Shapes.part(_hall, Shapes.box(Vector3(46, 14, 0.5)), Vector3(0, 7, -8), Color("e8e0cc"))
 	Shapes.part(_hall, Shapes.box(Vector3(4, 1.6, 1.6)), Vector3(0, 0.8, -4), Color("8a5a3c"))
-	Shapes.part(_hall, Shapes.box(Vector3(6, 3, 0.1)), Vector3(0, 6, -7.7), Color("27384d"))
+	Shapes.part(_hall, Shapes.box(Vector3(40, 6.4, 0.1)), Vector3(0, 9.6, -7.7), Color("27384d"))
 	var colors := [Color("b9654c"), Color("4b7f63"), Color("34506b"), Color("d9a441"), Color("8c4a45"), Color("7fb5cb")]
 	for row in 5:
 		var radius := 7.0 + row * 2.4
