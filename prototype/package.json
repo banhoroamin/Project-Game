@@ -1,0 +1,10 @@
+{
+  "name": "prototype-texte",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "play": "node play.ts",
+    "bots": "node bots.ts",
+    "test": "node --test"
+  }
+}
