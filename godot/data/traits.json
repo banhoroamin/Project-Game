@@ -1,0 +1,19 @@
+{
+  "source": "invented",
+  "traits": [
+    { "id": "diaspora", "name": "Diaspora influente", "text": "Vos expatriés dirigent trois banques et tous les groupes de discussion familiaux.", "effect": "Commerce plus facile avec les voisins" },
+    { "id": "finance", "name": "Plaque financière", "text": "Il y a plus de sociétés que d'habitants, et elles partagent la même boîte aux lettres.", "effect": "Emprunts moins chers, crises mondiales plus violentes", "requires": { "minGdp": 22000, "maxPopulation": 8000000 } },
+    { "id": "occupation", "name": "Mémoire d'une occupation", "text": "Le pays se souvient. Toute présence militaire étrangère est un sujet grave.", "effect": "Bases étrangères très impopulaires" },
+    { "id": "paperasse", "name": "Champion du monde de paperasse", "text": "Le dernier audit a été perdu par le service des archives.", "effect": "Mesures plus lentes, mais fraude plus rare", "requires": { "minEducation": 30 } },
+    { "id": "ingenieurs", "name": "Écoles d'ingénieurs réputées", "text": "Même les grille-pain ont une soutenance de thèse.", "effect": "Recherche plus rapide", "requires": { "minEducation": 60 } },
+    { "id": "volcan", "name": "Volcan touristique", "text": "Il gronde un peu. Les visiteurs adorent, les assureurs moins.", "effect": "Plus de tourisme, risque d'éruption" },
+    { "id": "detroit", "name": "Gardien du passage", "text": "Un cargo sur trois vous salue. Les deux autres demandent le prix.", "effect": "Revenus du trafic maritime, pression des grandes puissances", "requires": { "passage": true } },
+    { "id": "petrole", "name": "Rente pétrolière", "text": "Le budget se prépare en regardant le cours du baril, les doigts croisés.", "effect": "Recettes élevées mais instables", "requires": { "minFossil": 60 } },
+    { "id": "jeunesse", "name": "Jeunesse nombreuse", "text": "La moitié du pays demande un emploi. L'autre demande le code du wifi.", "effect": "Croissance possible, chômage explosif", "requires": { "maxMedianAge": 27 } },
+    { "id": "anciens", "name": "Pays d'anciens", "text": "Le conseil des ministres s'interrompt à 13 heures pour la sieste.", "effect": "Vie politique calme, retraites coûteuses", "requires": { "minMedianAge": 39 } },
+    { "id": "fromage", "name": "Fromage diplomatique", "text": "Aucun traité n'a jamais été refusé après le plateau.", "effect": "Négociations plus faciles", "requires": { "minFarmland": 45 } },
+    { "id": "presse", "name": "Presse redoutable", "text": "Elle publie vos discours avant que vous les ayez écrits.", "effect": "Scandales plus fréquents, corruption plus risquée", "requires": { "democracy": true } },
+    { "id": "portrait", "name": "Portraits officiels obligatoires", "text": "Un par bureau, deux par couloir. Le vôtre est déjà encadré.", "effect": "Contestation moins visible", "requires": { "democracy": false } },
+    { "id": "eau", "name": "Rivières généreuses", "text": "Les voisins vous envient l'eau, et vos parapluies.", "effect": "Agriculture résistante aux sécheresses", "requires": { "minWater": 70 } }
+  ]
+}
