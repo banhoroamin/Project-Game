@@ -1,4 +1,5 @@
-import { rules } from '../src/data/rules';
+import { AMBITIONS, rules, type Ambition } from '../src/data/rules';
+import { ambitionProgress, ambitionResult, proposeAmbitions, startGame } from '../src/engine/game/ambitions';
 import { generateCountry } from '../src/engine/generator/generate';
 import { newGame, gauges, type State } from '../src/engine/game/state';
 import { act, canAnswer, options, type Mode } from '../src/engine/game/turn';
@@ -41,7 +42,43 @@ export function simulate(strategy: string, n = 500, keep: (s: State) => boolean 
     censure: rate('censure'), revolte: rate('revolte'), effondrement: rate('effondrement'), decisions: mean(games.map(s => s.taken.length / (s.year - rules.startYear))), budget: mean(done.map(s => s.vars.budget)) };
 }
 
+/** Décisions utiles à chaque ambition, par priorité. */
+const PLANS: Record<Ambition, string[]> = {
+  independant: ['achats', 'eoliennes', 'centrale', 'usines'],
+  fortune: ['puces', 'usines', 'impots', 'regions', 'achats'],
+  nettoyage: ['justice', 'debat', 'regions'],
+  amis: ['tournee', 'achats'],
+  tranquille: ['debat', 'impots', 'justice', 'regions'],
+  indeboulonnable: ['tournee', 'achats', 'eoliennes', 'regions', 'justice', 'usines', 'debat'],
+};
+
+/** Un joueur simple qui vise son ambition et calme la population quand il le faut. */
+export function playFor(id: Ambition, seed: number): State | null {
+  const country = generateCountry(seed);
+  if (!proposeAmbitions(country).some(g => g.id === id)) return null;
+  let s = startGame(country, id);
+  while (!s.over) {
+    if (s.event) s = act(s, { type: 'answer', choice: canAnswer(s, 'a') ? 'a' : 'b' }).state;
+    const wanted = s.vars.anger > 30 ? ['debat', 'impots', ...PLANS[id]] : PLANS[id];
+    for (const d of wanted) {
+      const o = options(s, d), calm = s.vars.anger + s.vars.grudge < (id === 'indeboulonnable' ? 24 : 18);
+      const pushing = id === 'indeboulonnable' && calm && o.force && ambitionProgress(s)!.ratio < 1;
+      const mode: Mode | null = pushing ? 'force' : o.negotiate ? (id === 'indeboulonnable' && d !== 'debat' && d !== 'impots' ? null : 'negotiate') : o.force && calm ? 'force' : null;
+      if (mode) s = act(s, { type: 'decide', id: d, mode }).state;
+    }
+    s = act(s, { type: 'end' }).state;
+  }
+  return s;
+}
+export function chase(id: Ambition, n = 500) {
+  const games = Array.from({ length: n }, (_, seed) => playFor(id, seed)).filter(s => s !== null);
+  const rate = (f: (s: State) => boolean) => (100 * games.filter(f).length) / games.length;
+  return { parties: games.length, tenue: rate(s => ambitionResult(s) === 'tenue'), moitie: rate(s => ambitionResult(s) === 'moitie'), oubliee: rate(s => ambitionResult(s) === 'oubliee'), mandat: rate(s => s.over === 'mandat') };
+}
+
 if (process.argv[1]?.endsWith('bots.ts')) {
+  console.log('Ambitions, pour un joueur simple qui les vise (% des parties)');
+  console.table(Object.fromEntries(AMBITIONS.map(id => [id, Object.fromEntries(Object.entries(chase(id)).map(([k, v]) => [k, Math.round(v)]))])));
   const table = (keep?: (s: State) => boolean) => console.table(Object.fromEntries(Object.keys(STRATEGIES).map(name =>
     [name, Object.fromEntries(Object.entries(simulate(name, 500, keep)).map(([k, v]) => [k, +v.toFixed(1)]))])));
   console.log('Tous les pays (jauges : évolution sur 20 ans ; fins : % des parties ; décisions : par an)'); table();

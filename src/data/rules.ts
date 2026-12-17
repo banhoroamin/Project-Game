@@ -4,6 +4,7 @@ import rulesJson from './rules.json';
 
 export const BLOCS = ['nord', 'sud', 'est', 'ouest'] as const;
 export const LAYERS = ['materials', 'chips', 'software'] as const;
+export const AMBITIONS = ['independant', 'fortune', 'nettoyage', 'amis', 'tranquille', 'indeboulonnable'] as const;
 export const DOMAINS = ['politique', 'economique', 'geopolitique'] as const;
 /** Valeurs simulées. Dans un effet, `gdp` est un pourcentage ; tout le reste s'ajoute. */
 export const VARS = ['population', 'medianAge', 'education', 'gdp', 'corruption', 'budget', 'capital', 'revenue', 'stability', 'anger', 'grudge', 'energy', ...LAYERS, ...BLOCS] as const;
@@ -17,7 +18,7 @@ const decision = z.strictObject({
   supplier: z.strictObject({ layer, bloc }).optional(),
   followUp: z.strictObject({ event: text, after: n.int().positive(), unless: text }).optional(),
 });
-const event = z.strictObject({ id: text, a: effects, b: effects, ifBelow: effects.optional(), trait: text.optional(), special: z.literal(true).optional() });
+const event = z.strictObject({ id: text, a: effects, b: effects, ifBelow: effects.optional(), ifAbove: effects.optional(), trait: text.optional(), special: z.literal(true).optional() });
 const modifier = z.strictObject({ growth: n, noise: n, revenue: n, anger: n, price: n, technology: n, relations: n, corruption: n, delay: n, diplomacy: n, events: n, base: n }).partial();
 const temper = z.strictObject({ force: n, grudge: n, strikeAt: n.nullable(), crisisAt: n, crisisChance: n, warnAt: n });
 const numbers = <K extends string>(...keys: K[]) => z.strictObject(Object.fromEntries(keys.map(k => [k, n])) as Record<K, typeof n>);
@@ -34,6 +35,10 @@ export const rules = z.strictObject({
   technology: z.strictObject({ erosion: n, chance: n, spread: n, damage: n, difficulty: z.record(layer, n), suppliers: z.record(layer, bloc) }),
   politics: numbers('calm', 'recession', 'corruptionFrom', 'corruptionAnger', 'stabilityBase', 'stabilityAnger', 'stabilityCorruption', 'stabilitySpeed', 'capital', 'capitalBonusAt', 'strikeCost', 'debtStability'),
   diplomacy: z.strictObject({ return: n, noise: n, rivals: z.record(bloc, bloc), rivalFrom: n, rivalCost: n }),
+  ambitions: z.strictObject({
+    choices: n.int().positive(), independant: numbers('gain', 'max'), fortune: numbers('factor'), nettoyage: numbers('drop', 'min', 'stabilityMargin'),
+    amis: numbers('relation'), tranquille: numbers('anger', 'years'), indeboulonnable: numbers('forced'),
+  }),
   decisions: z.array(decision), events: z.array(event), traits: z.record(text, modifier),
 }).superRefine((r, ctx) => {
   const fail = (message: string) => ctx.addIssue({ code: 'custom', message });
@@ -46,6 +51,7 @@ export const rules = z.strictObject({
 }).parse(rulesJson);
 
 export type Var = (typeof VARS)[number];
+export type Ambition = (typeof AMBITIONS)[number];
 export type Bloc = (typeof BLOCS)[number];
 export type Layer = (typeof LAYERS)[number];
 export type Effects = Partial<Record<Var, number>>;

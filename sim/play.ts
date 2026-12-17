@@ -1,4 +1,6 @@
 import { createInterface } from 'node:readline';
+import { ambitionResult, proposeAmbitions, startGame } from '../src/engine/game/ambitions';
+import { arrivalText, effectParts, eventWords, forceName as forceNameOf, forceText, GAUGE_LABELS, goalText, grudgeText, impactParts, number, pick, pointValue, resultText, signed, sourceLabel, story as storyOf, VAR_LABELS, words, type Part } from '../src/text/labels';
 import { settings, texts as countryTexts } from '../src/data';
 import t from '../src/data/game-texts.json';
 import { BLOCS, rules, VARS, type Decision, type Effects } from '../src/data/rules';
@@ -12,26 +14,14 @@ const color = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code: number) => (x: string) => (color ? `\x1b[${code}m${x}\x1b[0m` : x);
 const bold = paint(1), dim = paint(2), red = paint(31), green = paint(32), yellow = paint(33), magenta = paint(35);
 const say = (x = '') => console.log(x);
-const number = (v: number) => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
-const signed = (v: number) => `${v > 0 ? '+' : '−'}${number(Math.abs(v))}`;
-
-const GAUGES: Record<keyof Entry['impact'], string> = { prosperity: 'Prospérité', autonomy: 'Autonomie', stability: 'Stabilité', anger: 'Colère', budget: 'Budget', capital: 'Capital' };
-const NAMES: Partial<Record<keyof Effects, string>> = { gdp: 'Richesse', corruption: 'Corruption', budget: 'Budget', capital: 'Capital', revenue: 'Recettes par an', stability: 'Stabilité', anger: 'Colère', energy: 'Énergie locale',
-  materials: 'Matériaux', chips: 'Puces', software: 'Logiciels', nord: 'Bloc Nord', sud: 'Bloc Sud', est: 'Bloc Est', ouest: 'Bloc Ouest' };
-const BAD = new Set(['anger', 'corruption']);
-const tint = (k: string, v: number, x: string) => ((BAD.has(k) ? v < 0 : v > 0) ? green(x) : red(x));
-/** En régime autoritaire, aucun effet sur la colère n'est montré. */
-const showEffects = (e: Effects) => (Object.entries(e) as [keyof Effects, number][]).filter(([k]) => !(hidden && k === 'anger')).map(([k, v]) => tint(k, v, `${NAMES[k] ?? k} ${signed(v)}${k === 'gdp' ? ' %' : ''}`)).join(', ');
-const showImpact = (e: Entry) => (Object.entries(e.impact) as [keyof Entry['impact'], number][]).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => tint(k, v, `${GAUGES[k]} ${signed(v)}`)).join(', ');
-
-type Words = { name: string; pitch: string; done: string };
-const words = (id: string): Words | undefined => (t.decisions as Record<string, Words>)[id];
-const label = (source: string) => (t.sources as Record<string, string>)[source] ?? words(source)?.name ?? source;
+const tint = (parts: Part[]) => parts.map(x => (x.good ? green : red)(x.text)).join(', ');
+const showEffects = (e: Effects) => tint(effectParts(e, hidden));
+const showImpact = (e: Entry) => tint(impactParts(e));
+const GAUGES = GAUGE_LABELS, NAMES = VAR_LABELS, label = sourceLabel;
 
 const seedArg = process.argv[2], seed = seedArg === undefined ? Math.floor(Math.random() * 1e6) : parseSeed(seedArg);   // hors moteur
 if (seed === null) { console.error('Utilisation : npm run play -- [graine, un nombre de 1 à 9 chiffres]'); process.exit(1); }
 const country = generateCountry(seed), hidden = country.institutions.angerHidden, temper = country.population.temper;
-const pick = (list: string[], s: State) => list[(s.year + seed) % list.length]!;
 
 const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: !!process.stdin.isTTY, prompt: '> ' });
 const lines = rl[Symbol.asyncIterator]();
@@ -45,15 +35,15 @@ async function ask(): Promise<string> {
 }
 
 function status(s: State): void {
-  const g = gauges(s), v = s.vars, point = rules.pointShareOfGdp * v.gdp * v.population;
-  const money = point >= 1e9 ? `${number(point / 1e9)} Md $` : `${number(point / 1e6)} M $`;
+  const g = gauges(s), v = s.vars, money = pointValue(s), goal = goalText(s);
   say(); say(bold(`═══ ${country.name.toUpperCase()}, ${s.year} ═══`) + (s.test ? magenta('  [partie test]') : ''));
   say(`Budget ${bold(s.unlimited ? 'illimité' : number(v.budget))} ${dim(`(1 point = ${money})`)}   Capital politique ${bold(s.unlimited ? 'illimité' : number(v.capital))}`);
   const anger = hidden ? dim('Colère : donnée non disponible') : (v.anger >= rules.tempers[temper].warnAt ? red : (x: string) => x)(`Colère ${Math.round(v.anger)}`);
   say(`Prospérité ${Math.round(g.prosperity)}   Autonomie ${Math.round(g.autonomy)}   Stabilité ${Math.round(g.stability)}   ${anger}`);
   const notes = [`Prix de l'énergie ${s.energyPrice}`, s.nextElection ? `Élections fin ${s.nextElection - 1}` : 'Pas d’élections'];
-  if (temper === 'rancuniere' && !hidden) notes.push(`Rancune ${t.grudge[v.grudge <= 0 ? 0 : v.grudge < 10 ? 1 : v.grudge < 25 ? 2 : 3]}`);
+  if (temper === 'rancuniere' && !hidden) notes.push(`Rancune ${grudgeText(s)}`);
   say(dim(notes.join('   ')));
+  if (goal) say(dim(`Promesse : ${goal.target} (actuellement : ${goal.now})`));
 }
 function details(s: State): void {
   const v = s.vars, i = (x: number) => Math.round(x);
@@ -71,7 +61,7 @@ function line(s: State, d: Decision, n: number): void {
   say(`    ${d.election ? `fin ${s.year} : victoire, Capital ${signed(rules.elections.capital)} ; défaite, fin de partie` : `dans ${delay} an${delay > 1 ? 's' : ''} : ${showEffects(d.effects)}`}`);
   say(dim(`    ${w.pitch}`));
 }
-const forceName = isDemocracy(newGame(country)) ? '49.3' : 'décret';
+const forceName = forceNameOf(newGame(country)).toLowerCase();
 function menu(s: State): void {
   let domain = '';
   rules.decisions.forEach((d, i) => { if (d.domain !== domain) { domain = d.domain; say(); say(bold((t.domains as Record<string, string>)[domain]!)); } line(s, d, i + 1); });
@@ -85,7 +75,7 @@ function showReport(s: State, r: Report): void {
   say(); say(bold(`Ce qui a changé en ${r.year}`));
   for (const e of main) {
     say(` • ${label(e.source)} : ${showImpact(e)}`);
-    const story = words(e.source)?.done || (e.source.startsWith('rupture') ? pick(t.rupture, s) : e.source === 'strike' ? pick(t.strike, s) : e.source === 'debt' ? pick(t.debt, s) : '');
+    const story = storyOf(e.source, s);
     if (story) say(dim(`   ${story}`));
   }
   if (others.length) say(dim('   Aussi : ') + others.map(e => `${label(e.source)} (${showImpact(e)})`).join(' ; '));
@@ -95,8 +85,7 @@ function showReport(s: State, r: Report): void {
   }
 }
 
-say(t.intro[0]);
-say(bold(`\n${country.name}`) + `, « ${country.motto} »`);
+say(bold(`${country.name}`) + `, « ${country.motto} »`);
 say(`${country.location.place}. ${settings.regimes[country.institutions.regime].label}. Difficulté ${country.difficulty.score} : ${country.difficulty.label}.`);
 say(`Population ${countryTexts.tempers[temper].label.toLowerCase()} : ${countryTexts.tempers[temper].text}`);
 if (hidden) say(yellow(countryTexts.hiddenAnger));
@@ -104,6 +93,10 @@ for (const trait of country.traits) say(`${bold(trait.name)} : ${trait.effect}.`
 say(dim(`Graine ${seed}`));
 
 let s = newGame(country), admin = false;
+say(); say(arrivalText(s)); say(bold('\nQuelle promesse faites-vous au pays ?'));
+const proposals = proposeAmbitions(country);
+proposals.forEach((g, i) => { const w = goalText({ ...s, goal: g })!; say(` ${i + 1}. ${bold(w.name)} : ${w.target}`); say(dim(`    ${w.pitch}`)); });
+while (!s.goal) { const g = proposals[Number(await ask()) - 1]; if (g) s = startGame(country, g.id); else say('Je n’ai pas compris. Répondez 1, 2 ou 3.'); }
 const history: State[] = [];
 const play = (a: Action) => { const r = act(s, a); s = r.state; return r.report; };
 
@@ -132,7 +125,7 @@ let shown = -1;
 while (!s.over) {
   const event = currentEvent(s);
   if (event) {
-    const w = (t.events as Record<string, { text: string; a: string; b: string }>)[event.id]!, view = (e: Effects) => showEffects(e) || 'aucun effet officiel';
+    const w = eventWords(event.id), view = (e: Effects) => showEffects(e) || 'aucun effet officiel';
     if (shown !== s.year) status(s);
     say(); say(yellow(w.text)); say(` a. ${w.a} : ${view(event.a)}${canAnswer(s, 'a') ? '' : dim(' (trop cher)')}`); say(` b. ${w.b} : ${view(event.b)}`);
     const before = s;
@@ -159,7 +152,7 @@ while (!s.over) {
   else {
     const uses = s.taken.filter(x => x.forced).length;
     play({ type: 'decide', id: d.id, mode });
-    if (mode === 'force') say(yellow(pick(isDemocracy(s) ? t.force[Math.min(uses, t.force.length - 1)]! : t.decree, s)));
+    if (mode === 'force') say(yellow(forceText(s, uses)));
     say(`C’est décidé : ${bold(words(d.id)!.name)}.${mode === 'force' && !hidden ? ` ${red(`Colère +${anger}`)}` : ''}`);
     say(`Budget ${s.unlimited ? 'illimité' : number(s.vars.budget)}   Capital politique ${s.unlimited ? 'illimité' : number(s.vars.capital)}${hidden ? '' : `   Colère ${Math.round(s.vars.anger)}`}`);
   }
@@ -170,6 +163,8 @@ say(); say(bold('═══ BILAN ═══')); say(t.endings[s.over!]);
 say(`De ${rules.startYear} à fin ${s.year - 1} : ${path('prosperity')}, ${path('autonomy')}, ${path('stability')}`);
 say(`Colère finale : ${Math.round(s.vars.anger)}${hidden ? ' (chiffre retrouvé dans un tiroir du ministère)' : ''}`);
 say(`Mesures prises : ${s.taken.length}, dont ${s.taken.filter(x => x.forced).length} en force`);
+const result = ambitionResult(s);
+if (result) { const w = resultText(result); say(bold(`${w.title}. `) + w.text); say(`${goalText(s)!.target} ; résultat : ${goalText(s)!.now}`); }
 if (s.over === 'mandat') say(bold(`Votre surnom : ${t.profiles[profile(s)]}`));
 if (s.test) say(magenta('Partie test : elle ne compte pas.'));
 say(dim(`Pour rejouer ce pays : npm run play -- ${seed}`));

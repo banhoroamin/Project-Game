@@ -1,5 +1,5 @@
 import { settings } from '../../data';
-import { BLOCS, LAYERS, rules, VARS, type Bloc, type Effects, type Layer, type Modifier, type Var } from '../../data/rules';
+import { BLOCS, LAYERS, rules, VARS, type Ambition, type Bloc, type Effects, type Layer, type Modifier, type Var } from '../../data/rules';
 import type { Country } from '../generator/types';
 import { createRng, type Rng } from '../rng';
 
@@ -15,6 +15,9 @@ export type State = {
   pending: Pending[]; followUps: { year: number; event: string; since: number; unless: string }[];
   nextElection: number | null;
   event: string | null; pastEvents: { id: string; year: number }[];
+  /** Promesse faite en arrivant au pouvoir : valeur de départ et valeur à atteindre. */
+  goal: { id: Ambition; start: number; target: number } | null;
+  calmYears: number;
   startGauges: Gauges; over: Ending | null;
   /** Partie modifiée par le mode admin. */
   test: boolean; unlimited: boolean;
@@ -41,7 +44,8 @@ export function technologyLevels(v: State['vars']): Record<Layer, number> {
 
 export function gauges(s: State): Gauges {
   const v = s.vars, { min, max } = settings.gdp;
-  const balance = 100 - clamp((Math.max(...BLOCS.map(b => v[b])) - 50) * 1.4, 0, 70);
+  // Dépendre, c'est pencher vers un seul bloc : être proche des quatre n'enlève pas d'autonomie.
+  const ties = BLOCS.map(b => v[b]), balance = 100 - clamp((Math.max(...ties) - average(ties)) * 2, 0, 70);
   return {
     prosperity: clamp((Math.log(v.gdp / min) / Math.log(max / min)) * 100, 0, 100),
     autonomy: 0.4 * v.energy + 0.35 * average(Object.values(technologyLevels(v))) + 0.25 * balance,
@@ -75,7 +79,7 @@ export function newGame(country: Country): State {
   const s: State = {
     country, year: rules.startYear, vars, growth: 0, energyPrice: 100, suppliers: { ...rules.technology.suppliers },
     taken: [], pending: [], followUps: [], nextElection: i.regime === 'autoritaire' ? null : rules.startYear + rules.elections.every,
-    event: null, pastEvents: [], startGauges: { prosperity: 0, autonomy: 0, stability: 0, anger: 0 }, over: null, test: false, unlimited: false,
+    event: null, pastEvents: [], goal: null, calmYears: 0, startGauges: { prosperity: 0, autonomy: 0, stability: 0, anger: 0 }, over: null, test: false, unlimited: false,
   };
   s.startGauges = gauges(s);
   return s;

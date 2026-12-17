@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { expect, test } from 'vitest';
 import { generateCountry } from '../src/engine/generator/generate';
 
-const run = (input: string, seed = '12') => spawnSync(process.execPath, ['--import', 'tsx', 'sim/play.ts', seed], { input, encoding: 'utf8', timeout: 20000 });
+const run = (input: string, seed = '12') => spawnSync(process.execPath, ['--import', 'tsx', 'sim/play.ts', seed], { input: `1\n${input}`, encoding: 'utf8', timeout: 20000 });
 const seedWhere = (f: (c: ReturnType<typeof generateCountry>) => boolean) => { for (let i = 0; ; i++) if (f(generateCountry(i))) return String(i); };
 
 test('une partie entière se joue et se reproduit', { timeout: 30000 }, () => {

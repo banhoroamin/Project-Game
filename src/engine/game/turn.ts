@@ -117,6 +117,8 @@ function endYear(s: State): Report {
   s.growth = (s.vars.gdp / startGdp - 1) * 100;
   if (s.unlimited) { s.vars.budget = Math.max(s.vars.budget, 0); }
 
+  if (s.vars.anger <= rules.ambitions.tranquille.anger) s.calmYears++;
+
   const tension = s.vars.anger + s.vars.grudge;
   if (tension >= temper.crisisAt) {
     if (yearRng(s, 'crisis').next() < temper.crisisChance) s.over = isDemocracy(s) && s.country.population.temper === 'frondeuse' ? 'censure' : 'revolte';
@@ -142,7 +144,8 @@ function drawEvent(s: State): void {
   else if (happens) {
     const pool = rules.events.filter(e => !e.special && (!e.trait || s.country.traits.some(t => t.id === e.trait))
       && !s.pastEvents.some(p => p.id === e.id && s.year < p.year + rules.eventPause)
-      && Object.entries(e.ifBelow ?? {}).every(([k, max]) => s.vars[k as keyof State['vars']] < max));
+      && Object.entries(e.ifBelow ?? {}).every(([k, max]) => s.vars[k as keyof State['vars']] < max)
+      && Object.entries(e.ifAbove ?? {}).every(([k, min]) => s.vars[k as keyof State['vars']] > min));
     if (pool.length) s.event = rng.pick(pool).id;
   }
   s.followUps = s.followUps.filter(f => f.year > s.year);

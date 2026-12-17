@@ -24,12 +24,15 @@
     {"id": "justice", "domain": "politique", "budget": -3, "capital": -4, "delay": 1, "pause": 8, "effects": {"corruption": -14, "stability": 6, "anger": -5}},
     {"id": "regions", "domain": "politique", "budget": -5, "capital": -3, "delay": 2, "pause": null, "effects": {"stability": 7, "anger": -6, "gdp": 2, "revenue": -0.5}},
     {"id": "elections", "domain": "politique", "budget": -1, "capital": -2, "delay": 1, "pause": 4, "noForce": true, "democracy": true, "election": true, "effects": {}},
+    {"id": "debat", "domain": "politique", "budget": -1, "capital": -1, "delay": 1, "pause": 4, "effects": {"anger": -9, "stability": 3}},
     {"id": "centrale", "domain": "economique", "budget": -10, "capital": -4, "delay": 6, "pause": 6, "effects": {"energy": 28}},
     {"id": "eoliennes", "domain": "economique", "budget": -6, "capital": -2, "delay": 2, "pause": 3, "effects": {"energy": 12}},
     {"id": "impots", "domain": "economique", "budget": -2, "capital": 2, "delay": 1, "pause": 6, "effects": {"gdp": 3, "anger": -8, "revenue": -0.6}},
+    {"id": "usines", "domain": "economique", "budget": -7, "capital": -2, "delay": 3, "pause": 5, "effects": {"gdp": 5, "materials": 8, "chips": 10, "energy": -4}},
     {"id": "puces", "domain": "geopolitique", "budget": 3, "capital": 0, "delay": 1, "pause": 8, "effects": {"gdp": 5, "chips": -25, "nord": 10, "sud": -8}, "supplier": {"layer": "chips", "bloc": "nord"}, "followUp": {"event": "chantage", "after": 3, "unless": "achats"}},
     {"id": "achats", "domain": "geopolitique", "budget": -6, "capital": -2, "delay": 1, "pause": 5, "effects": {"chips": 16, "materials": 12, "software": 8, "nord": 3, "sud": 3, "est": 3, "ouest": 3}},
-    {"id": "base", "domain": "geopolitique", "budget": 6, "capital": -3, "delay": 2, "pause": null, "effects": {"ouest": 18, "est": -18, "stability": -3, "anger": 6}}
+    {"id": "base", "domain": "geopolitique", "budget": 6, "capital": -3, "delay": 2, "pause": null, "effects": {"ouest": 18, "est": -18, "stability": -3, "anger": 6}},
+    {"id": "tournee", "domain": "geopolitique", "budget": -3, "capital": -1, "delay": 1, "pause": 3, "effects": {"nord": 6, "sud": 6, "est": 6, "ouest": 6, "anger": 2}}
   ],
   "events": [
     {"id": "tempete", "a": {"budget": -3}, "b": {"gdp": -3, "anger": 5}},
@@ -39,6 +42,13 @@
     {"id": "formulaire", "a": {"budget": -1, "stability": 3}, "b": {"anger": 4}},
     {"id": "blocs", "a": {"capital": -1}, "b": {"budget": 2, "nord": 12, "sud": -12}},
     {"id": "eruption", "trait": "volcan", "a": {"budget": -4}, "b": {"gdp": -4, "anger": 7}},
+    {"id": "baleine", "a": {"budget": -2, "anger": -5}, "b": {"anger": 6}},
+    {"id": "statue", "a": {"budget": -2, "stability": 4, "corruption": 3}, "b": {"stability": -2}},
+    {"id": "football", "a": {"budget": -1, "anger": -7}, "b": {"anger": 5}},
+    {"id": "stagiaire", "a": {"budget": -2}, "b": {"software": -8, "stability": -3}},
+    {"id": "sommet", "a": {"budget": -3, "nord": 4, "sud": 4, "est": 4, "ouest": 4}, "b": {"nord": -2, "sud": -2, "est": -2, "ouest": -2}},
+    {"id": "gisement", "a": {"budget": 4, "anger": 6, "corruption": 3}, "b": {"anger": -3}},
+    {"id": "rapport", "ifAbove": {"corruption": 45}, "a": {"capital": -2, "corruption": -8}, "b": {"anger": 7, "corruption": 3}},
     {"id": "chantage", "special": true, "a": {"budget": -5, "nord": 4}, "b": {"gdp": -6, "chips": -10, "nord": -12}}
   ],
   "traits": {
@@ -56,5 +66,14 @@
     "presse": {"corruption": -0.6, "events": 0.15},
     "portrait": {"anger": -1, "growth": -0.2},
     "eau": {"growth": 0.25}
+  },
+  "ambitions": {
+    "choices": 3,
+    "independant": {"gain": 14, "max": 90},
+    "fortune": {"factor": 1.4},
+    "nettoyage": {"drop": 36, "min": 8, "stabilityMargin": 5},
+    "amis": {"relation": 58},
+    "tranquille": {"anger": 8, "years": 16},
+    "indeboulonnable": {"forced": 8}
   }
 }
