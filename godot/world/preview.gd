@@ -1,4 +1,5 @@
-## Aperçu de l'île vue du ciel : godot --path godot res://world/preview.tscn -- --seed=2034 [--shot=fichier.png] [--all]
+## Aperçu : godot --path godot res://world/preview.tscn -- --seed=2034 [--all] [--pop=20 --hidden] [--shot=fichier.png]
+## Sans --pop : l'île vue du ciel. Avec --pop : le dirigeant devant le palais, entouré de la foule.
 extends Node3D
 
 func _ready() -> void:
@@ -12,11 +13,26 @@ func _ready() -> void:
 		for id in island.sites:
 			s.taken.append({"id": id, "year": s.year - 10, "forced": false})
 		island.show_progress(s, {})
-	var cam := Camera3D.new()
-	cam.fov = 50
-	add_child(cam)
-	var c := island.point(island.terrain.places().capital)
-	cam.position = Vector3(c.x * 0.3, 170, c.z * 0.3 + 190)
-	cam.look_at(Vector3(c.x * 0.3, 0, c.z * 0.3))
+	if args.has("pop"):
+		var leader := Leader.new()
+		add_child(leader)
+		leader.position = island.door() + Vector3(0, 1, 14)
+		leader.yaw = PI
+		leader.camera.current = true
+		var crowd := Crowd.new()
+		add_child(crowd)
+		crowd.popularity = int(args.pop)
+		crowd.hidden = args.has("hidden")
+		crowd.setup(island, leader, 1)
+		for c in crowd.citizens.slice(0, 14):
+			c.position = leader.position + Vector3(randf_range(-12, 12), 0, randf_range(-14, 4))
+		island.show_graffiti(0.8 if crowd.hidden else 0.0)
+	else:
+		var cam := Camera3D.new()
+		cam.fov = 50
+		add_child(cam)
+		var c := island.point(island.terrain.places().capital)
+		cam.position = Vector3(c.x * 0.3, 170, c.z * 0.3 + 190)
+		cam.look_at(Vector3(c.x * 0.3, 0, c.z * 0.3))
 	if args.has("shot"):
-		Args.shot_later(self, args.shot)
+		Args.shot_later(self, args.shot, int(args.get("frames", "40")))
