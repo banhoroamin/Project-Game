@@ -1,0 +1,10 @@
+.DS_Store
+.Rhistory
+node_modules/
+dist/
+.env
+.claude/settings.local.json
+
+# Notes de conception, gardées en local
+IDEES.md
+PROJET.md
