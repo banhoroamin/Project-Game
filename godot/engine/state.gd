@@ -58,6 +58,10 @@ static func apply(s: Dictionary, effects: Dictionary) -> void:
 			"budget", "revenue": v[k] += delta
 			_: v[k] = Calc.clamp_num(v[k] + delta, 0, 100)
 
+## Popularité du dirigeant dans la rue, de 5 à 95 : elle règle l'humeur de la foule.
+static func popularity(s: Dictionary) -> int:
+	return int(Calc.js_round(Calc.clamp_num(100 - 1.2 * s.vars.anger - 0.3 * (100 - s.vars.stability), 5, 95)))
+
 static func new_game(country: Dictionary) -> Dictionary:
 	var rules := GameData.rules()
 	var r: Dictionary = country.resources
@@ -80,6 +84,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"suppliers": rules.technology.suppliers.duplicate(), "taken": [], "pending": [], "followUps": [],
 		"nextElection": null if country.institutions.regime == "autoritaire" else rules.startYear + rules.elections.every,
 		"event": null, "pastEvents": [], "goal": null, "calmYears": 0, "startGauges": {}, "over": null, "test": false, "unlimited": false,
+		"inaugurated": [],
 	}
 	s.startGauges = gauges(s)
 	return s

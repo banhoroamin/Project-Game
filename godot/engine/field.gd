@@ -1,0 +1,44 @@
+## Ce que le dirigeant fait sur le terrain pendant la saison : inaugurer, écouter les habitants.
+## Nouveau en 0.4 : n'existe pas dans la version TypeScript. Chiffres dans data/field.json.
+class_name Field
+extends RefCounted
+
+static func _last_taken(s: Dictionary, id: String) -> Variant:
+	var last: Variant = null
+	for t in s.taken:
+		if t.id == id:
+			last = t
+	return last
+
+## Un chantier s'inaugure une fois, quand il est terminé. On le note « mesure:année ».
+static func _site_key(s: Dictionary, id: String) -> String:
+	return "%s:%d" % [id, int(_last_taken(s, id).year)]
+
+static func can_inaugurate(s: Dictionary, id: String) -> bool:
+	if s.over != null or s.event != null or id not in GameData.field().sites or _last_taken(s, id) == null:
+		return false
+	if s.pending.any(func(p): return p.source == id):
+		return false
+	return _site_key(s, id) not in s.inaugurated
+
+## Appelée par Turn.act sur une copie de l'état. Renvoie une erreur, ou "".
+static func inaugurate(s: Dictionary, id: String) -> String:
+	if not can_inaugurate(s, id):
+		return "Rien à inaugurer : " + id
+	s.inaugurated.append(_site_key(s, id))
+	State.apply(s, {"capital": GameData.field().inauguration.capital})
+	return ""
+
+## Ce qu'on entend dans la rue : un indice sur l'année qui vient, jamais un chiffre.
+static func hint(s: Dictionary) -> Dictionary:
+	var key := "calm"
+	var temper: Dictionary = GameData.rules().tempers[s.country.population.temper]
+	var shortage := State.LAYERS.any(func(l): return Systems.layer_risk(s, l) * GameData.rules().technology.chance >= GameData.field().shortageChance)
+	var announced: bool = s.followUps.any(func(f): return f.year == s.year + 1 and not s.taken.any(func(t): return t.id == f.unless and t.year >= f.since))
+	if s.vars.anger + s.vars.grudge >= temper.warnAt:
+		key = "crisisHidden" if s.country.institutions.angerHidden else "crisis"
+	elif shortage:
+		key = "shortage"
+	elif announced:
+		key = "event"
+	return {"key": key, "text": State.year_rng(s, "hint").pick(GameData.game_texts().hints[key])}

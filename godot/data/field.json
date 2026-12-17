@@ -1,0 +1,9 @@
+{
+  "source": "invented",
+  "note": "Jeu sur le terrain (version Godot). sites : mesures qui laissent un bâtiment à inaugurer.",
+  "sites": ["justice", "regions", "centrale", "eoliennes", "usines", "base"],
+  "inauguration": { "capital": 1 },
+  "shortageChance": 0.1,
+  "seasonSeconds": 300,
+  "reminderSeconds": 300
+}

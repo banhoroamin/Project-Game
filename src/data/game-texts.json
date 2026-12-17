@@ -325,5 +325,27 @@
       "title": "Promesse oubliée dans un tiroir",
       "text": "Le tiroir a été retrouvé. Il contenait aussi celle de votre prédécesseur."
     }
+  },
+  "hints": {
+    "crisis": [
+      "Ça gronde au marché. On parle de vous, et pas pour vous féliciter.",
+      "Un retraité peint une pancarte depuis trois semaines. Elle n'est pas finie, mais le message est clair."
+    ],
+    "crisisHidden": [
+      "« Tout va très bien, Excellence. » Il regarde ses chaussures en le disant.",
+      "Personne ne se plaint. Personne ne parle non plus. Le silence est un peu trop poli."
+    ],
+    "shortage": [
+      "Un artisan attend une pièce qui ne vient plus. Son fournisseur étranger ne répond plus au téléphone.",
+      "Le vendeur d'électronique dit que ses cartons sont « en route depuis un moment »."
+    ],
+    "event": [
+      "Un fonctionnaire vous glisse qu'un vieux dossier va revenir sur votre bureau. Avec des intérêts.",
+      "Dans les couloirs, on murmure qu'une ancienne décision va bientôt faire parler d'elle."
+    ],
+    "calm": [
+      "Une dame vous dit que tout va bien, puis vous demande qui vous êtes.",
+      "Rien à signaler. Un pigeon fixe la statue du fondateur avec insistance."
+    ]
   }
 }

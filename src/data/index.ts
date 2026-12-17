@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import fieldJson from './field.json';
 import generatorJson from './generator.json';
 import locationsJson from './locations.json';
 import textsJson from './texts.json';
@@ -49,6 +50,11 @@ export const { locations } = z.strictObject({ source, note: text, locations: z.a
 export const { traits } = z.strictObject({ source, traits: z.array(traitSchema).min(2) }).parse(traitsJson);
 export const settings = generatorSchema.parse(generatorJson);
 export const texts = textsSchema.parse(textsJson);
+/** Jeu sur le terrain : seule la version Godot s'en sert, mais ses chiffres sont vérifiés ici. */
+export const field = z.strictObject({
+  source, note: text, sites: z.array(text).min(1), inauguration: z.strictObject({ capital: z.number().int() }),
+  shortageChance: ratio, seasonSeconds: z.number().positive(), reminderSeconds: z.number().positive(),
+}).parse(fieldJson);
 
 export type Location = z.infer<typeof locationSchema>;
 export type Trait = z.infer<typeof traitSchema>;

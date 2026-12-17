@@ -211,6 +211,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	match action.get("type"):
 		"decide": error = _decide(s, action.get("id", ""), action.get("mode", ""))
 		"answer": error = _answer(s, action.get("choice", ""))
+		"inaugurate": error = Field.inaugurate(s, action.get("id", ""))
 		"end":
 			if s.event != null:
 				error = "Il faut d'abord répondre à l'événement"
