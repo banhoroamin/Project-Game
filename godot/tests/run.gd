@@ -22,7 +22,13 @@ func _initialize() -> void:
 			continue
 		if only != "" and not file.contains(only):
 			continue
-		var case: RefCounted = load("res://tests/" + file).new()
+		var script: Script = load("res://tests/" + file)
+		if script == null or not script.can_instantiate():
+			count += 1
+			failed.append("%s : le fichier ne se charge pas (%s)" % [file, " ; ".join(errors.messages)])
+			errors.messages.clear()
+			continue
+		var case: RefCounted = script.new()
 		for method in case.get_method_list():
 			var name: String = method.name
 			if not name.begins_with("test_"):
