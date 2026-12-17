@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "note": "Îles fictives posées en pleine mer. Coordonnées et aptitudes approximatives, choisies à la main.",
+  "locations": [
+    { "id": "gascogne", "place": "Golfe de Gascogne", "lat": 45.5, "lon": -6, "neighbours": ["France", "Espagne"], "passage": null, "maxArea": 60000, "humidity": 0.7, "fossil": 0.15, "wind": 0.7 },
+    { "id": "mer-du-nord", "place": "Mer du Nord", "lat": 56.5, "lon": 3, "neighbours": ["Royaume-Uni", "Danemark", "Norvège"], "passage": "Pas de Calais", "maxArea": 50000, "humidity": 0.75, "fossil": 0.75, "wind": 0.95 },
+    { "id": "norvege", "place": "Mer de Norvège", "lat": 68, "lon": 2, "neighbours": ["Norvège", "Islande"], "passage": "Route de l'Arctique", "maxArea": 200000, "humidity": 0.6, "fossil": 0.6, "wind": 0.9 },
+    { "id": "ionienne", "place": "Mer Ionienne", "lat": 36.5, "lon": 18.5, "neighbours": ["Italie", "Grèce", "Libye"], "passage": "Canal de Sicile", "maxArea": 40000, "humidity": 0.4, "fossil": 0.35, "wind": 0.5 },
+    { "id": "atlantique", "place": "Atlantique Nord", "lat": 50, "lon": -30, "neighbours": ["Irlande", "Portugal"], "passage": null, "maxArea": 300000, "humidity": 0.85, "fossil": 0.2, "wind": 0.95 },
+    { "id": "caraibes", "place": "Mer des Caraïbes", "lat": 15, "lon": -76, "neighbours": ["Jamaïque", "Colombie", "Haïti"], "passage": "Canal de Panama", "maxArea": 120000, "humidity": 0.8, "fossil": 0.4, "wind": 0.6 },
+    { "id": "guinee", "place": "Golfe de Guinée", "lat": 0.5, "lon": 2, "neighbours": ["Ghana", "Nigeria", "Bénin"], "passage": null, "maxArea": 120000, "humidity": 0.85, "fossil": 0.7, "wind": 0.3 },
+    { "id": "arabie", "place": "Mer d'Arabie", "lat": 15, "lon": 62, "neighbours": ["Oman", "Yémen", "Inde"], "passage": "Golfe d'Aden", "maxArea": 250000, "humidity": 0.2, "fossil": 0.8, "wind": 0.6 },
+    { "id": "bengale", "place": "Golfe du Bengale", "lat": 14, "lon": 88, "neighbours": ["Inde", "Sri Lanka", "Birmanie"], "passage": "Détroit de Malacca", "maxArea": 250000, "humidity": 0.85, "fossil": 0.4, "wind": 0.45 },
+    { "id": "philippines", "place": "Mer des Philippines", "lat": 19, "lon": 131, "neighbours": ["Philippines", "Japon"], "passage": "Détroit de Luçon", "maxArea": 250000, "humidity": 0.8, "fossil": 0.25, "wind": 0.6 },
+    { "id": "pacifique", "place": "Pacifique Sud-Est", "lat": -34, "lon": -84, "neighbours": ["Chili", "Pérou"], "passage": null, "maxArea": 300000, "humidity": 0.4, "fossil": 0.15, "wind": 0.75 },
+    { "id": "tasman", "place": "Mer de Tasman", "lat": -38, "lon": 161, "neighbours": ["Australie", "Nouvelle-Zélande"], "passage": null, "maxArea": 400000, "humidity": 0.7, "fossil": 0.3, "wind": 0.85 }
+  ]
+}

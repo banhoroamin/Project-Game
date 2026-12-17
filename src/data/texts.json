@@ -1,0 +1,35 @@
+{
+  "nameStarts": ["Val", "Ostr", "Carv", "Isv", "Tess", "Orv", "Kerl", "Brév", "Solm", "Drav", "Fenn", "Belv", "Astr", "Quor", "Lys", "Varn", "Elb", "Norv", "Thal", "Ombr"],
+  "nameEnds": ["ane", "erne", "arie", "onie", "ande", "ora", "elle", "évie", "ilde", "ésie", "une", "oise"],
+  "capitalStarts": ["Port-", "Saint-", "Haute", "Belle", "Mont", "Roche", "Grand", "Clair", "Vieux-", "Fort-"],
+  "capitalEnds": { "hyphen": ["Aubin", "Orme", "Lazare", "Corail", "Brume", "Alban", "Sable", "Éloi"], "joined": ["val", "rive", "mont", "combe", "fort", "lune", "roc", "court"] },
+  "mottos": [
+    "Unité, dignité, formulaire B-12",
+    "Toujours debout, souvent en réunion",
+    "Petit pays, grands dossiers",
+    "La mer nous protège, l'administration aussi",
+    "Demain, sans faute",
+    "Ensemble, mais chacun son tour",
+    "Nul n'est censé ignorer le guichet 4",
+    "Plutôt rompre que remplir deux fois",
+    "Par le travail, la pause et l'honneur",
+    "Nous avions dit non, puis nous avons voté",
+    "Fiers de nos falaises, prudents au bord",
+    "Le vent tourne, nous aussi"
+  ],
+  "tempers": {
+    "docile": { "label": "Docile", "text": "Elle dit merci quand le bus est en retard. Sa patience a pourtant une limite, qu'elle n'annoncera pas." },
+    "frondeuse": { "label": "Frondeuse", "text": "Elle manifeste contre les réformes, puis contre leur retrait. Au moins, elle prévient." },
+    "rancuniere": { "label": "Rancunière", "text": "Elle ne dit rien, mais elle note tout. Les élections servent de relevé de comptes." }
+  },
+  "hiddenAnger": "La colère de la population ne sera pas affichée : selon le ministère, elle n'existe pas.",
+  "advantages": {
+    "hydrocarbures": "Hydrocarbures", "renouvelables": "Énergies renouvelables", "mines": "Minerais", "agriculture": "Agriculture",
+    "commerce": "Commerce maritime", "tourisme": "Tourisme", "technologies": "Technologies", "industrie": "Industrie manufacturière",
+    "finance": "Services financiers", "peche": "Pêche"
+  },
+  "causes": {
+    "poverty": "peu de richesse par habitant", "instability": "institutions fragiles", "corruption": "corruption élevée",
+    "energy": "énergie à importer", "food": "eau et terres limitées", "education": "main-d'œuvre peu formée"
+  }
+}

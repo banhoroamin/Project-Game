@@ -1,0 +1,30 @@
+{
+  "source": "invented",
+  "area": { "min": 1500 },
+  "climates": {
+    "froid": { "label": "Froid", "density": 7, "farmland": 12, "water": 80, "solar": 0.1 },
+    "oceanique": { "label": "Océanique", "density": 95, "farmland": 68, "water": 78, "solar": 0.3 },
+    "mediterraneen": { "label": "Méditerranéen", "density": 100, "farmland": 52, "water": 38, "solar": 0.75 },
+    "subtropical": { "label": "Subtropical humide", "density": 85, "farmland": 64, "water": 70, "solar": 0.6 },
+    "aride": { "label": "Aride", "density": 22, "farmland": 14, "water": 12, "solar": 1 },
+    "tropical": { "label": "Tropical humide", "density": 125, "farmland": 60, "water": 84, "solar": 0.65 }
+  },
+  "population": { "min": 80000, "maxDensity": 650, "spread": 0.55 },
+  "gdp": { "min": 1500, "max": 70000 },
+  "regimes": {
+    "parlementaire": { "label": "Démocratie parlementaire", "base": 0.4, "education": 2.6, "oil": -0.5 },
+    "presidentiel": { "label": "Démocratie présidentielle", "base": 1.1, "education": 0.4, "oil": 0 },
+    "monarchie": { "label": "Monarchie constitutionnelle", "base": 0.4, "education": 0.6, "oil": 0.4 },
+    "hybride": { "label": "Régime hybride", "base": 1.4, "education": -1.1, "oil": 0.4 },
+    "autoritaire": { "label": "Régime autoritaire", "base": 1.3, "education": -0.9, "oil": 0.9 }
+  },
+  "difficulty": {
+    "weights": { "poverty": 24, "instability": 22, "corruption": 14, "energy": 16, "food": 12, "education": 12 },
+    "levels": [
+      { "upTo": 34, "label": "Promenade de santé" },
+      { "upTo": 46, "label": "Exigeant" },
+      { "upTo": 57, "label": "Périlleux" },
+      { "upTo": 100, "label": "Cauchemar administratif" }
+    ]
+  }
+}
