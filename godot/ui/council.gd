@@ -1,0 +1,129 @@
+## Le Conseil des ministres : d'abord l'affaire urgente de l'année, puis les mesures par domaine.
+## N'agit jamais sur la partie : il émet les choix du joueur.
+class_name Council
+extends PanelContainer
+
+signal decided(id: String, mode: String)
+signal answered(choice: String)
+signal leave
+
+## Carte de chaque mesure affichée, par identifiant.
+var cards := {}
+var event_panel: Control = null
+var _body: VBoxContainer
+
+func _init() -> void:
+	theme = Style.theme()
+	custom_minimum_size = Vector2(560, 0)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 12)
+	scroll.add_child(_body)
+
+func open(s: Dictionary) -> void:
+	cards.clear()
+	event_panel = null
+	for c in _body.get_children():
+		c.free()
+	_body.add_child(Style.label("Conseil des ministres, %d" % int(s.year), 30))
+	if s.event != null:
+		event_panel = _event(s)
+		_body.add_child(event_panel)
+		return
+	var tabs := TabContainer.new()
+	tabs.custom_minimum_size = Vector2(0, 460)
+	_body.add_child(tabs)
+	for domain in GameData.game_texts().domains:
+		var list := VBoxContainer.new()
+		list.name = GameData.game_texts().domains[domain]
+		list.add_theme_constant_override("separation", 10)
+		tabs.add_child(list)
+		for d in GameData.rules().decisions:
+			if d.domain == domain:
+				var card := _card(s, d)
+				cards[d.id] = card
+				list.add_child(card)
+	var out := Style.button("Sortir sur le terrain", "La saison commence : le pays vous attend.")
+	out.pressed.connect(func(): leave.emit())
+	_body.add_child(out)
+
+func _event(s: Dictionary) -> Control:
+	var e: Dictionary = Turn.current_event(s)
+	var w := Labels.event_words(e.id)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	box.add_child(Style.label("Une affaire urgente", 24, Style.FORCE))
+	box.add_child(Style.label(w.text, 19))
+	for choice in ["a", "b"]:
+		var possible := Turn.can_answer(s, choice)
+		var b := Style.button(w[choice])
+		b.disabled = not possible
+		b.pressed.connect(func(): answered.emit(choice))
+		box.add_child(b)
+		box.add_child(Style.parts(Labels.effect_parts(e[choice], s.country.institutions.angerHidden), "Aucun effet officiel"))
+		if not possible:
+			box.add_child(Style.label("Vous n’en avez pas les moyens.", 16, Style.SOFT))
+	return box
+
+## Ce qu'on dit d'une mesure qu'on ne peut pas prendre maintenant (traduit de panels.tsx).
+static func status(s: Dictionary, d: Dictionary, o: Dictionary) -> String:
+	var work: Variant = null
+	for p in s.pending:
+		if p.source == d.id:
+			work = p
+			break
+	var closed: bool = o.reason in ["pause", "regime"]
+	if o.reason == "regime": return "Impossible sous ce régime."
+	if work != null: return "En cours, effet fin %d." % (int(work.year) - 1)
+	if d.get("election", false) and s.nextElection != null and s.nextElection == s.year + 1 and closed: return "Vote à la fin de %d." % int(s.year)
+	if o.until != null: return "De nouveau possible en %d." % int(o.until)
+	return "Déjà fait." if closed else ""
+
+static func _years(n: int) -> String:
+	return "%d an%s" % [n, "s" if n > 1 else ""]
+
+func _card(s: Dictionary, d: Dictionary) -> Control:
+	var o := Turn.options(s, d.id)
+	var w: Dictionary = Labels.words(d.id)
+	var hidden: bool = s.country.institutions.angerHidden
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Style.box(Color.WHITE, Color("bccdd0"), 2, 12))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(box)
+	box.add_child(Style.label(w.name, 21))
+	var why := status(s, d, o)
+	if o.reason in ["pause", "regime"]:
+		box.add_child(Style.label(why, 16, Style.SOFT))
+		panel.modulate = Color(1, 1, 1, 0.7)
+		return panel
+	box.add_child(Style.label("Budget %s" % Labels.signed(d.budget), 16, Style.SOFT))
+	if d.get("election", false):
+		box.add_child(Style.parts([{"good": true, "text": "victoire, capital %s" % Labels.signed(GameData.rules().elections.capital)}, {"good": false, "text": "défaite, fin de partie"}], ""))
+	else:
+		var row := HBoxContainer.new()
+		row.add_child(Style.label("Dans %s :" % _years(int(Turn.delay_of(s, d))), 16, Style.SOFT, false))
+		var effects := Style.parts(Labels.effect_parts(d.effects, hidden), "aucun effet officiel")
+		effects.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(effects)
+		box.add_child(row)
+	box.add_child(Style.label(w.pitch, 16, Style.SOFT))
+	if o.reason == "budget":
+		box.add_child(Style.label("Budget insuffisant.", 16, Style.BAD))
+		return panel
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	box.add_child(actions)
+	var capital := Turn.capital_cost(s, d)
+	var talk := Style.button("Négocier" if capital < 0 else "Décider", "Capital %s" % Labels.signed(capital) if capital != 0 else "Sans débat")
+	talk.disabled = not o.negotiate
+	talk.pressed.connect(func(): decided.emit(d.id, "negotiate"))
+	actions.add_child(talk)
+	if o.force:
+		var force := Style.button(Labels.force_name(s), "Aucune conséquence officielle" if hidden else "Colère +%d" % int(Turn.force_anger(s)), Style.FORCE)
+		force.pressed.connect(func(): decided.emit(d.id, "force"))
+		actions.add_child(force)
+	return panel

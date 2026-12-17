@@ -1,0 +1,154 @@
+## Textes affichés au joueur, traduits de src/text/labels.ts (mêmes textes, au caractère près).
+class_name Labels
+extends RefCounted
+
+const GAUGE_LABELS := {"prosperity": "Prospérité", "autonomy": "Autonomie", "stability": "Stabilité", "anger": "Colère", "budget": "Budget", "capital": "Capital"}
+const VAR_LABELS := {
+	"gdp": "Richesse", "corruption": "Corruption", "budget": "Budget", "capital": "Capital", "revenue": "Recettes par an", "stability": "Stabilité",
+	"anger": "Colère", "energy": "Énergie locale", "materials": "Matériaux", "chips": "Puces", "software": "Logiciels",
+	"nord": "Bloc Nord", "sud": "Bloc Sud", "est": "Bloc Est", "ouest": "Bloc Ouest",
+}
+const BAD := ["anger", "corruption"]
+const BLOCS := ["nord", "sud", "est", "ouest"]
+const THIN_SPACE := " "
+
+static func _t() -> Dictionary:
+	return GameData.game_texts()
+
+## Groupe les milliers à la française : 12 345.
+static func _thousands(n: int) -> String:
+	var digits := str(n)
+	var out := ""
+	while digits.length() > 3:
+		out = THIN_SPACE + digits.right(3) + out
+		digits = digits.left(digits.length() - 3)
+	return digits + out
+
+## Nombre arrondi au dixième, écrit à la française (12 345,6). Comme toLocaleString('fr-FR').
+static func number(v: float) -> String:
+	var r := Calc.js_round(v * 10) / 10
+	var negative := r < 0 or (r == 0 and v < 0 and v >= -0.05)
+	var tenths := int(Calc.js_round(absf(r) * 10))
+	var text := _thousands(tenths / 10)
+	if tenths % 10 != 0:
+		text += ",%d" % (tenths % 10)
+	return ("-" if negative else "") + text
+
+## Entier écrit à la française, comme Math.round(v).toLocaleString('fr-FR').
+static func whole(v: float) -> String:
+	var r := Calc.js_round(v)
+	return ("-" if r < 0 else "") + _thousands(int(absf(r)))
+
+static func signed(v: float) -> String:
+	return ("+" if v > 0 else "−") + number(absf(v))
+
+static func _part(key: String, label: String, v: float, unit := "") -> Dictionary:
+	return {"key": key, "text": "%s %s%s" % [label, signed(v), unit], "good": v < 0 if key in BAD else v > 0}
+
+## Effets d'une mesure. En régime autoritaire, l'effet sur la colère n'est jamais montré.
+static func effect_parts(effects: Dictionary, hide_anger: bool) -> Array:
+	var list := []
+	for k in effects:
+		if not (hide_anger and k == "anger"):
+			list.append([String(k), effects[k]])
+	var blocs := list.filter(func(e): return e[0] in BLOCS)
+	var all_same := blocs.size() == 4 and blocs.all(func(e): return e[1] == blocs[0][1])
+	var parts := []
+	for e in list:
+		if all_same and e[0] in BLOCS:
+			continue
+		parts.append(_part(e[0], VAR_LABELS.get(e[0], e[0]), e[1], " %" if e[0] == "gdp" else ""))
+	if all_same:
+		parts.append(_part("blocs", "Les 4 blocs", blocs[0][1]))
+	return parts
+
+static func impact_parts(entry: Dictionary) -> Array:
+	var parts := []
+	for k in entry.impact:
+		if absf(entry.impact[k]) >= 0.05:
+			parts.append(_part(k, GAUGE_LABELS[k], entry.impact[k]))
+	return parts
+
+static func words(id: String) -> Variant:
+	return _t().decisions.get(id)
+
+static func event_words(id: String) -> Dictionary:
+	return _t().events[id]
+
+static func source_label(source: String) -> String:
+	if _t().sources.has(source):
+		return _t().sources[source]
+	var w: Variant = words(source)
+	return w.name if w != null else source
+
+## Varie les textes sans toucher au hasard du moteur.
+static func pick(list: Array, s: Dictionary) -> String:
+	return list[(int(s.year) + int(s.country.seed)) % list.size()]
+
+static func story(source: String, s: Dictionary) -> String:
+	var w: Variant = words(source)
+	if w != null and w.done != "":
+		return w.done
+	if source.begins_with("rupture"): return pick(_t().rupture, s)
+	if source == "strike": return pick(_t().strike, s)
+	if source == "debt": return pick(_t().debt, s)
+	return ""
+
+static func force_name(s: Dictionary) -> String:
+	return "49.3" if State.is_democracy(s) else "Décret"
+
+static func force_text(s: Dictionary, uses: int) -> String:
+	var lists: Array = _t().force
+	return pick(lists[mini(uses, lists.size() - 1)] if State.is_democracy(s) else _t().decree, s)
+
+static func signal_text(kind: String, s: Dictionary) -> String:
+	if kind == "elections.win":
+		return pick(_t()["elections.win"], s)
+	return pick(_t()[kind][s.country.population.temper] if State.is_democracy(s) else _t().hidden, s)
+
+static func arrival_text(s: Dictionary) -> String:
+	var list: Array = _t().arrival[s.country.institutions.regime]
+	return list[int(s.country.seed) % list.size()]
+
+static func grudge_text(s: Dictionary) -> String:
+	var g: float = s.vars.grudge
+	return _t().grudge[0 if g <= 0 else (1 if g < 10 else (2 if g < 25 else 3))]
+
+static func result_text(r: String) -> Dictionary:
+	return _t().results[r]
+
+## Valeur d'un point de budget, en dollars.
+static func point_value(s: Dictionary) -> String:
+	var v: float = GameData.rules().pointShareOfGdp * s.vars.gdp * s.vars.population
+	return "%s Md $" % number(v / 1e9) if v >= 1e9 else "%s M $" % number(v / 1e6)
+
+## Promesse et avancement, en clair ; null sans promesse.
+static func goal_text(s: Dictionary) -> Variant:
+	var p: Variant = Ambitions.progress(s)
+	if s.goal == null or p == null:
+		return null
+	var g: Dictionary = s.goal
+	var w: Dictionary = _t().ambitions[g.id]
+	var a: Dictionary = GameData.rules().ambitions
+	var target := ""
+	var now := ""
+	match g.id:
+		"independant":
+			target = "Autonomie à %s" % whole(g.target)
+			now = whole(p.value)
+		"fortune":
+			target = "Richesse par habitant à %s $" % whole(g.target)
+			now = "%s $" % whole(p.value)
+		"nettoyage":
+			target = "Corruption à %s, sans perdre plus de %d de stabilité" % [whole(g.target), int(a.nettoyage.stabilityMargin)]
+			now = whole(p.value) + (", mais stabilité trop basse" if p.blocked else "")
+		"amis":
+			target = "Les 4 blocs à %s en même temps" % whole(g.target)
+			now = "le plus froid est à %s" % whole(p.value)
+		"tranquille":
+			target = "%d années avec une colère de %d au plus" % [int(g.target), int(a.tranquille.anger)]
+			now = "%d année%s" % [int(p.value), "s" if p.value > 1 else ""]
+		_:
+			target = "%d passages en force, et rester au pouvoir" % int(g.target)
+			now = whole(p.value)
+	return {"name": w.name, "pitch": w.pitch, "target": target, "now": now}

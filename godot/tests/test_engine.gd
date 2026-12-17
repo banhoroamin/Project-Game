@@ -12,8 +12,16 @@ func _look(s: Dictionary, report: Variant) -> Dictionary:
 			options[d.id] = Turn.options(s, d.id)
 	return {
 		state = state, report = report, gauges = State.gauges(s), forceAnger = Turn.force_anger(s), profile = Turn.profile(s),
-		progress = Ambitions.progress(s), result = Ambitions.result(s), options = options, pieces = Field.pieces(s),
+		progress = Ambitions.progress(s), result = Ambitions.result(s), options = options, pieces = Field.pieces(s), labels = _labels(s, report),
 		causes = Causes.main(report, s.country.institutions.angerHidden) if report != null else null,
+	}
+
+func _labels(s: Dictionary, report: Variant) -> Dictionary:
+	return {
+		goal = Labels.goal_text(s), point = Labels.point_value(s), grudge = Labels.grudge_text(s), arrival = Labels.arrival_text(s),
+		forceName = Labels.force_name(s), force = range(7).map(func(n): return Labels.force_text(s, n)),
+		signals = report.signals.map(func(x): return Labels.signal_text(x, s)) if report != null else [],
+		entries = report.entries.map(func(e): return {source = Labels.source_label(e.source), story = Labels.story(e.source, s), parts = Labels.impact_parts(e)}) if report != null else [],
 	}
 
 func _start(game: Dictionary) -> Dictionary:

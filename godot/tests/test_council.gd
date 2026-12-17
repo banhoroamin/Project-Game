@@ -1,0 +1,61 @@
+extends "res://tests/case.gd"
+
+func _country(regime: String) -> Dictionary:
+	for seed in 400:
+		var c := Generator.generate(seed)
+		if c.institutions.regime == regime:
+			return c
+	return {}
+
+func _texts(node: Node) -> String:
+	var out := ""
+	for n in node.find_children("*", "", true, false):
+		if n is Label or n is Button:
+			out += n.text + "\n"
+	return out
+
+func test_council_lists_every_decision() -> void:
+	var council := Council.new()
+	council.open(State.new_game(Generator.generate(4)))
+	same(council.cards.size(), GameData.rules().decisions.size(), "une carte par mesure")
+	check(council.event_panel == null, "événement affiché sans événement")
+	council.free()
+
+func test_event_comes_first() -> void:
+	var s := Admin.trigger_event(State.new_game(Generator.generate(4)), "formulaire")
+	var council := Council.new()
+	council.open(s)
+	check(council.event_panel != null, "l'événement n'est pas affiché")
+	same(council.cards.size(), 0, "mesures proposées avant de répondre à l'événement")
+	check(_texts(council).contains(Labels.event_words("formulaire").a), "réponse a absente")
+	council.free()
+
+func test_force_button_hides_anger_in_dictatorship() -> void:
+	var council := Council.new()
+	council.open(State.new_game(_country("autoritaire")))
+	var text := _texts(council)
+	check(text.contains("Décret"), "pas de bouton Décret en dictature")
+	check(not text.contains("Colère"), "la colère est montrée en dictature")
+	check(not text.contains("49.3"), "49.3 proposé en dictature")
+	council.free()
+
+func test_no_buttons_without_budget() -> void:
+	var s := State.new_game(Generator.generate(4))
+	s.vars.budget = 0.0
+	var council := Council.new()
+	council.open(s)
+	var expensive: Dictionary = GameData.rules().decisions.filter(func(d): return d.budget < 0)[0]
+	var card: Control = council.cards[expensive.id]
+	check(_texts(card).contains("Budget insuffisant."), "raison absente")
+	same(card.find_children("*", "Button", true, false).size(), 0, "bouton proposé sans budget")
+	council.free()
+
+func test_decision_emits_choice() -> void:
+	var council := Council.new()
+	council.open(State.new_game(Generator.generate(4)))
+	var got := []
+	council.decided.connect(func(id, mode): got.append([id, mode]))
+	var button: Button = council.cards["debat"].find_children("*", "Button", true, false)[0]
+	button.pressed.emit()
+	same(got, [["debat", "negotiate"]], "choix transmis")
+	council.free()

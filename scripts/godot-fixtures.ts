@@ -11,6 +11,7 @@ import { act, forceAnger, options, profile, type Action, type Report } from '../
 import { play, playFor } from '../sim/bots';
 import { islandOf } from './island';
 import { piecesOf } from '../src/ui/island/progress';
+import { arrivalText, effectParts, forceName, forceText, goalText, grudgeText, impactParts, number, pointValue, signalText, sourceLabel, story } from '../src/text/labels';
 
 const dir = 'godot/tests/fixtures';
 mkdirSync(dir, { recursive: true });
@@ -46,6 +47,12 @@ const look = (s: State, report: Report | null) => {
     progress: ambitionProgress(s), result: ambitionResult(s), pieces: piecesOf(s),
     options: s.over ? null : Object.fromEntries(rules.decisions.map(d => [d.id, options(s, d.id)])),
     causes: report ? mainCauses(report, s.country.institutions.angerHidden) : null,
+    labels: {
+      goal: goalText(s), point: pointValue(s), grudge: grudgeText(s), arrival: arrivalText(s), forceName: forceName(s),
+      force: [0, 1, 2, 3, 4, 5, 6].map(n => forceText(s, n)),
+      signals: report ? report.signals.map(x => signalText(x, s)) : [],
+      entries: report ? report.entries.map(e => ({ source: sourceLabel(e.source), story: story(e.source, s), parts: impactParts(e) })) : [],
+    },
   };
 };
 const record = (game: Omit<Game, 'actions' | 'checks'>, start: State, playing: (run: typeof act) => unknown): Game => {
@@ -77,6 +84,13 @@ for (const seed of [3, 7, 12]) {
   games.push(record({ seed, ambition: null, unlimited: true }, start, run => play('forcer', seed, run, start)));
 }
 save('games', games);
+
+/* Effets affichés de chaque mesure et de chaque réponse, colère montrée ou cachée */
+save('labels', {
+  numbers: [0, 0.04, 0.05, -0.05, 1.25, -3.25, 12345.6, 1234, 999.95, -0.3].map(v => number(v)),
+  decisions: Object.fromEntries(rules.decisions.map(d => [d.id, [effectParts(d.effects, false), effectParts(d.effects, true)]])),
+  events: Object.fromEntries(rules.events.map(e => [e.id, [effectParts(e.a, false), effectParts(e.a, true), effectParts(e.b, false), effectParts(e.b, true)]])),
+});
 
 /* Îles */
 save('islands', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 34, 55, 89, 144, 2034, 999_999_999].map(seed => islandOf(generateCountry(seed))));

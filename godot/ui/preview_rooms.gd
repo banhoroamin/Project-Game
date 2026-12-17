@@ -1,0 +1,36 @@
+## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|vote|force|decree --seed=4 --shot=f.png
+extends Node3D
+
+func _ready() -> void:
+	var args := Args.read()
+	var view: String = args.get("view", "council")
+	var s := State.new_game(Generator.generate(int(args.get("seed", "4"))))
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color("37565f")
+	env.environment.ambient_light_color = Color.WHITE
+	env.environment.ambient_light_energy = 0.5
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	add_child(env)
+	if view in ["council", "event"]:
+		var office := Office.new()
+		add_child(office)
+		office.camera.current = true
+		if view == "event":
+			s = Admin.trigger_event(s, "formulaire")
+		var layer := CanvasLayer.new()
+		add_child(layer)
+		var council := Council.new()
+		layer.add_child(council)
+		council.open(s)
+		council.position = Vector2(get_viewport().get_visible_rect().size.x - 600, 20)
+		council.size = Vector2(580, get_viewport().get_visible_rect().size.y - 40)
+	else:
+		var room := Parliament.new()
+		add_child(room)
+		room.camera.current = true
+		var w: Dictionary = Labels.words("impots")
+		room.play(view, "Adopté" if view == "vote" else Labels.force_name(s) if view == "force" else "Décret", w.name + " : " + (Labels.force_text(s, 0) if view != "vote" else w.pitch))
+	if args.has("shot"):
+		Args.shot_later(self, args.shot, 30)
