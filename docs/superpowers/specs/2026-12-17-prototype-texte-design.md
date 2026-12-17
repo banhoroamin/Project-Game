@@ -49,8 +49,8 @@ ISVARNE, 2036     Budget 7   Capital politique 3
 Prospérité 54   Autonomie 41   Stabilité 49   Colère 32
 
 ÉCONOMIQUE
- 4. Construire une centrale       8 Md, capital 2   prête 6 ans après
- 5. Éoliennes en mer              5 Md, capital 1   prêtes 2 ans après
+ 4. Construire une centrale       10 Md, capital 4  prête 6 ans après
+ 5. Éoliennes en mer              6 Md, capital 2   prêtes 2 ans après
 
 Commandes : 5 = négocier, 5! = passer en force (49.3), fin = année suivante
 ```
@@ -60,11 +60,11 @@ La colère est visible dans ce prototype, car les deux pays testés ne sont pas 
 ## 4. Règles
 
 ### Départ
-Budget 10, capital politique 5, prospérité 50, autonomie 45, stabilité 52, colère 20.
+Budget 10, capital politique 2, prospérité 50, autonomie 45, stabilité 52, colère 20.
 Les quatre jauges vont de 0 à 100. Le capital politique est plafonné à 10.
 
 ### Chaque année
-- Recettes : 1 + prospérité ÷ 25, arrondi à l'entier inférieur, moins les charges permanentes.
+- Recettes : prospérité ÷ 25, arrondi à l'entier inférieur, moins les charges permanentes.
 - Capital politique : +1.
 - Colère : −3.
 - Si le budget devient négatif : stabilité −5 par an, et aucune dépense possible.
@@ -74,15 +74,15 @@ Chaque décision ne peut être prise qu'une fois. Montants en milliards (Md). To
 
 | Décision | Domaine | Budget | Capital | Délai | Effets |
 |---|---|---|---|---|---|
-| Parquet anticorruption | Politique | −2 | −3 | 1 an | Stabilité +8, prospérité +2, colère −5 |
-| Pouvoir aux régions | Politique | −3 | −2 | 2 ans | Stabilité +5, prospérité +3 |
-| Avancer les élections | Politique | −1 | −2 | 1 an | Si colère < 40 : capital +5. Sinon : stabilité −8 |
-| Centrale | Économique | −8 | −2 | 6 ans | Autonomie +12, prospérité +4 |
-| Éoliennes en mer | Économique | −5 | −1 | 2 ans | Autonomie +7 |
+| Parquet anticorruption | Politique | −3 | −4 | 1 an | Stabilité +8, prospérité +2, colère −5 |
+| Pouvoir aux régions | Politique | −5 | −3 | 2 ans | Stabilité +5, prospérité +3, recettes −1 par an |
+| Avancer les élections | Politique | −1 | −2 | 1 an | Si colère < 40 : capital +3. Sinon : stabilité −8 |
+| Centrale | Économique | −10 | −4 | 6 ans | Autonomie +12, prospérité +4 |
+| Éoliennes en mer | Économique | −6 | −2 | 2 ans | Autonomie +7 |
 | Baisser les impôts | Économique | −2 | +2 | 1 an | Prospérité +4, colère −8, recettes −1 par an |
 | Puces à prix réduit | Géopolitique | +3 | 0 | 1 an | Prospérité +5, autonomie −10, déclenche le chantage |
-| Diversifier les achats | Géopolitique | −5 | −1 | 1 an | Autonomie +8, met fin au chantage |
-| Base navale alliée | Géopolitique | +6 | −2 | 2 ans | Autonomie −8, stabilité −3, colère +6 |
+| Diversifier les achats | Géopolitique | −6 | −2 | 1 an | Autonomie +8, met fin au chantage |
+| Base navale alliée | Géopolitique | +6 | −3 | 2 ans | Autonomie −8, stabilité −3, colère +6 |
 
 **Chantage :** 3 ans après avoir accepté les puces, le Bloc Nord exige 5 Md ou inflige prospérité −10. Le joueur y échappe si les achats ont été diversifiés.
 
@@ -160,6 +160,6 @@ prototype/
 ## 8. Choix à relire
 
 - Les recettes ont été réduites par rapport à la maquette, où l'argent s'accumulait au point de pouvoir tout acheter.
-- Tous les chiffres de départ sont des hypothèses et seront ajustés après les simulations.
+- **Ajustement après 1 000 parties automatiques par cas :** avec les premiers chiffres, négocier permettait de tout acheter dans 100 % des parties. Les coûts ont augmenté, et le capital de départ est passé de 5 à 2.
 - La centrale, les éoliennes et la diversification coûtent maintenant du capital politique, sinon le 49.3 n'aurait aucun intérêt pour elles.
 - La population frondeuse s'énerve plus vite, mais prévient. La docile prévient peu, et sa révolte est plus dangereuse.
