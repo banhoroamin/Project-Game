@@ -1,0 +1,220 @@
+{
+  "domains": {
+    "politique": "POLITIQUE",
+    "economique": "ÉCONOMIQUE",
+    "geopolitique": "GÉOPOLITIQUE"
+  },
+  "decisions": {
+    "justice": {
+      "name": "Parquet anticorruption",
+      "pitch": "Trois de vos ministres trouvent l'idée « prématurée ».",
+      "done": "Le parquet ouvre. La machine à broyer du ministère des Finances tombe mystérieusement en panne."
+    },
+    "regions": {
+      "name": "Pouvoir aux régions",
+      "pitch": "Moins de décisions dans la capitale, plus de ronds-points ailleurs.",
+      "done": "Les régions sont autonomes. Elles votent à l'unanimité un deuxième rond-point."
+    },
+    "elections": {
+      "name": "Avancer les élections",
+      "pitch": "Les sondages disent oui, votre mère aussi. En cas de défaite, vous partez.",
+      "done": ""
+    },
+    "centrale": {
+      "name": "Centrale électrique",
+      "pitch": "Vous paierez. Votre successeur coupera le ruban.",
+      "done": "La centrale démarre à l'heure prévue. Une enquête est ouverte pour comprendre comment."
+    },
+    "eoliennes": {
+      "name": "Éoliennes en mer",
+      "pitch": "Les mouettes ont déposé un recours.",
+      "done": "Les éoliennes tournent. Les mouettes ont perdu en appel."
+    },
+    "impots": {
+      "name": "Baisser les impôts",
+      "pitch": "Tout le monde est pour. Le budget n'a pas été consulté.",
+      "done": "Les impôts baissent. Le ministre du Budget est vu en train de compter les trombones."
+    },
+    "puces": {
+      "name": "Puces à prix réduit",
+      "pitch": "Le Bloc Nord offre un rabais, un sourire et un contrat de 900 pages.",
+      "done": "Les puces sont livrées. Le mode d'emploi contient l'hymne du Bloc Nord."
+    },
+    "achats": {
+      "name": "Diversifier les achats",
+      "pitch": "Trois fournisseurs, trois fuseaux horaires, trois types de prises.",
+      "done": "Trois fournisseurs au lieu d'un. Le pays importe désormais surtout des adaptateurs."
+    },
+    "base": {
+      "name": "Base navale alliée",
+      "pitch": "Ils promettent d'être discrets. Leur porte-avions mesure 300 mètres.",
+      "done": "La base ouvre. Les alliés ont repeint le phare sans demander."
+    }
+  },
+  "elections.win": [
+    "Élections gagnées ! Votre adversaire dénonce un scandale : vous aviez un programme.",
+    "Victoire ! Le peuple a tranché, entre vous et quelqu'un de pire."
+  ],
+  "elections.lose": [
+    "Élections ratées. Vous restez au pouvoir grâce à une erreur dans le formulaire de départ.",
+    "Défaite. Le bulletin blanc demande à former un gouvernement."
+  ],
+  "force": [
+    [
+      "49.3 ! Le débat a été remplacé par un point final.",
+      "49.3 ! Les députés ont appris le vote par la presse."
+    ],
+    [
+      "Deuxième 49.3. L'Assemblée demande si elle doit continuer à venir.",
+      "Deuxième 49.3. La buvette reste ouverte, c'est l'essentiel."
+    ],
+    [
+      "Troisième 49.3. Un tampon automatique a été acheté, par souci d'efficacité.",
+      "Troisième 49.3. Les députés apportent des mots croisés."
+    ],
+    [
+      "Quatrième 49.3. L'Assemblée envisage de remplacer les députés par des plantes vertes. Le débat n'a pas pu avoir lieu."
+    ],
+    [
+      "Cinquième 49.3. Les plantes vertes déposent une motion."
+    ],
+    [
+      "Encore un passage en force. Plus personne ne compte, sauf les historiens."
+    ]
+  ],
+  "events": {
+    "tempete": {
+      "text": "Une tempête arrache le toit du port et celui du ministère de la Prévention des tempêtes.",
+      "a": "Réparer",
+      "b": "Attendre que le vent retombe"
+    },
+    "ministre": {
+      "text": "Votre ministre du Budget est photographié en vacances dans un paradis fiscal. Sa défense : une visite de terrain.",
+      "a": "Renvoyer le ministre",
+      "b": "Saluer son sens du terrain"
+    },
+    "energie": {
+      "text": "Le prix de l'énergie s'envole. Vos fournisseurs étrangers envoient une carte de vœux.",
+      "a": "Aider les ménages",
+      "b": "Conseiller un deuxième pull"
+    },
+    "numerique": {
+      "text": "Un géant du numérique veut s'installer. Il demande peu : un terrain, et toutes les données.",
+      "a": "Dérouler le tapis rouge",
+      "b": "Refuser poliment les conditions générales"
+    },
+    "formulaire": {
+      "text": "Un citoyen découvre qu'il faut un formulaire pour obtenir le formulaire. Il est bloqué au guichet depuis mardi.",
+      "a": "Simplifier les démarches",
+      "b": "Créer une commission sur les formulaires"
+    },
+    "blocs": {
+      "text": "Le Bloc Nord et le Bloc Sud ne se parlent plus. Chacun vous demande qui vous préférez.",
+      "a": "Rester neutre et fixer ses chaussures",
+      "b": "Choisir un camp, contre un petit geste"
+    },
+    "chantage": {
+      "text": "Le Bloc Nord a relu le contrat des puces. Page 847, il peut tout couper. Il propose d'en parler.",
+      "a": "Payer",
+      "b": "Refuser et ressortir les machines à écrire"
+    },
+    "eruption": {
+      "text": "Le volcan touristique a pris son rôle trop à cœur. La boutique de souvenirs a fondu.",
+      "a": "Évacuer et reconstruire",
+      "b": "Parler de « spectacle nocturne »"
+    }
+  },
+  "sources": {
+    "demography": "Vieillissement et éducation",
+    "pensions": "Retraites à payer",
+    "growth": "Croissance de l'année",
+    "recession": "Récession",
+    "revenue": "Recettes de l'État",
+    "energy.import": "Facture d'énergie importée",
+    "energy.shock": "Flambée de l'énergie",
+    "energy.ageing": "Réseau électrique vieillissant",
+    "tech.ageing": "Retard technologique",
+    "rupture.materials": "Pénurie de matériaux",
+    "rupture.chips": "Pénurie de puces",
+    "rupture.software": "Panne de logiciels étrangers",
+    "calm": "Le temps passe",
+    "corruption": "Scandales de corruption",
+    "climate": "Climat politique",
+    "strike": "Grève générale",
+    "debt": "Budget dans le rouge",
+    "blocs": "Humeur des blocs",
+    "elections.win": "Élections gagnées"
+  },
+  "strike": [
+    "Tout est bloqué, sauf la fabrication des banderoles, en plein essor.",
+    "Même les grévistes professionnels demandent une pause."
+  ],
+  "debt": [
+    "La banque centrale vous appelle par votre prénom. Ce n'est pas bon signe.",
+    "Le palais est passé aux ampoules à une bougie."
+  ],
+  "warn": {
+    "docile": [
+      "Votre conseiller : « Tout va bien. Les gens sourient moins, sans doute à cause du vent. »",
+      "Un citoyen a soupiré en public. L'affaire a été classée."
+    ],
+    "frondeuse": [
+      "La rue gronde, chante et vend des merguez. Encore un effort et le gouvernement tombe.",
+      "Votre portrait est brûlé sur trois places. La quatrième attend une autorisation."
+    ],
+    "rancuniere": [
+      "Tout est calme. Quelqu'un, quelque part, remplit un carnet.",
+      "On vous sourit dans la rue. On note aussi l'heure."
+    ]
+  },
+  "crisis": {
+    "docile": [
+      "Une foule s'est réunie devant le palais, puis s'est excusée. Elle pourrait revenir.",
+      "Quelqu'un a haussé le ton. Le pays est sous le choc. Vous restez en place, de peu."
+    ],
+    "frondeuse": [
+      "Motion de censure rejetée de justesse. Un député s'était trompé de bouton.",
+      "Vous survivez à la motion de censure. Ils ont déjà imprimé la suivante."
+    ],
+    "rancuniere": [
+      "Le carnet a failli être publié. Vous gardez votre poste, pas vos illusions.",
+      "On vous a rappelé une promesse d'il y a six ans, avec la date et la météo."
+    ]
+  },
+  "endings": {
+    "censure": "Motion de censure adoptée. L'Assemblée découvre qu'elle pouvait voter, et y prend goût.",
+    "revolte": "La foule est entrée dans le palais. Elle s'est essuyé les pieds, puis vous a raccompagné à la porte.",
+    "defaite": "Élections perdues. Votre successeur promet la même chose que vous, mais avec un meilleur éclairage.",
+    "effondrement": "Plus aucune institution ne tient debout. Le dernier fonctionnaire a éteint la lumière, en trois exemplaires.",
+    "mandat": "Fin du mandat. Vous quittez le palais avec vos dossiers et une agrafeuse qui ne vous appartient pas."
+  },
+  "profiles": {
+    "equilibre": "« L'Équilibriste ». Tout tient debout. Les historiens cherchent l'erreur.",
+    "desastre": "« Le Cas d'école ». Votre mandat est déjà étudié à l'université, en cours de gestion de crise.",
+    "pros": "« Le Commerçant ». Le pays est riche. Il n'est pas toujours sûr de s'appartenir, mais il est riche.",
+    "auto": "« L'Insulaire ». Le pays ne dépend de personne. Personne ne l'appelle non plus.",
+    "stab": "« Le Somnifère ». Aucun remous, aucune vague. Le pays s'est doucement assoupi."
+  },
+  "intro": [
+    "Vous venez d'être nommé à la tête du pays. Personne d'autre n'avait rempli le formulaire."
+  ],
+  "decree": [
+    "Décret signé. L'Assemblée a applaudi avant de savoir de quoi il s'agissait.",
+    "Décret signé. Le Journal officiel salue votre calligraphie."
+  ],
+  "rupture": [
+    "Les usines attendent une pièce de deux centimètres. Elle attend un tampon.",
+    "Le pays redécouvre le fax, avec une émotion sincère."
+  ],
+  "hidden": [
+    "Le ministère de l'Opinion signale 99 % de satisfaction. Le 1 % restant est en vacances.",
+    "Votre conseiller : « La population est ravie. Elle le dit très bas, par pudeur. »"
+  ],
+  "grudge": [
+    "aucune",
+    "légère",
+    "tenace",
+    "gravée dans le marbre"
+  ],
+  "adminOn": "Mode admin activé. Vous avez désormais plus de pouvoir qu'un ministre, donc un peu de pouvoir."
+}
