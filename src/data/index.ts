@@ -33,6 +33,7 @@ const generatorSchema = z.strictObject({
   gdp: z.strictObject({ min: z.number().positive(), max: z.number().positive() }),
   regimes: z.record(z.enum(REGIMES), z.strictObject({ label: text, base: z.number(), education: z.number(), oil: z.number() })),
   difficulty: z.strictObject({
+    center: score, stretch: z.number().positive(),
     weights: z.record(z.enum(CAUSES), z.number().positive()),
     levels: z.array(z.strictObject({ upTo: score, label: text })).min(1),
   }),

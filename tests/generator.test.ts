@@ -86,6 +86,13 @@ test('le moteur reste pur : ni React, ni hasard caché, ni date', () => {
   for (const f of files) expect(readFileSync(`src/engine/${f}`, 'utf8'), f).not.toMatch(/from ['"]react|Math\.random|Date\b|\.\.\/ui/);
 });
 
+test('les difficultés occupent toute l’échelle, sans se tasser au milieu', () => {
+  const between = (a: number, b: number) => share(c => c.difficulty.score >= a && c.difficulty.score < b);
+  expect(between(0, 35)).toBeGreaterThan(0.2);
+  expect(between(70, 101)).toBeGreaterThan(0.12);
+  expect(between(45, 60)).toBeLessThan(0.3);
+});
+
 test('les causes de difficulté varient : aucune ne figure partout', () => {
   for (const id of Object.keys(texts.causes)) { const s = share(c => c.difficulty.causes.some(x => x === id)); expect(s, id).toBeGreaterThan(0.2); expect(s, id).toBeLessThan(0.8); }
 });

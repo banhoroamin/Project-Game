@@ -39,7 +39,7 @@ function makeResources(location: Location, climate: Climate, rng: Rng): Resource
 }
 
 function makePopulation(area: number, climate: Climate, r: Resources, rng: Rng, temperRng: Rng): Population {
-  const p = settings.population, development = clamp(0.52 + rng.bell() * 0.24, 0, 1);
+  const p = settings.population, development = rng.next();   // tirage uniforme : autant de pays en retard que de pays avancés
   const fertility = 0.5 + (r.farmland + r.water) / 160;
   const density = Math.min(p.maxDensity, settings.climates[climate].density * fertility * Math.exp(rng.bell() * p.spread));
   const raw = Math.min(Math.max(area * density, p.min), area * p.maxDensity);
@@ -112,7 +112,7 @@ function makeTraits(c: TraitContext, rng: Rng): Trait[] {
 }
 
 function rate(r: Resources, p: Population, e: Economy, i: Institutions): Difficulty {
-  const { weights, levels } = settings.difficulty;
+  const { weights, levels, center, stretch } = settings.difficulty;
   const risks: Record<Cause, number> = {
     poverty: 1 - logRatio(e.gdpPerCapita, settings.gdp.min, settings.gdp.max),
     instability: 1 - i.stability / 100,
@@ -123,7 +123,9 @@ function rate(r: Resources, p: Population, e: Economy, i: Institutions): Difficu
   };
   const parts = (Object.entries(risks) as [Cause, number][]).map(([id, risk]) => [id, risk * weights[id]] as const);
   const total = Object.values(weights).reduce((a, b) => a + b, 0);
-  const value = score((parts.reduce((sum, [, v]) => sum + v, 0) / total) * 100);
+  const average = (parts.reduce((sum, [, v]) => sum + v, 0) / total) * 100;
+  // Une moyenne de 6 risques se tasse au milieu : on l'étire pour utiliser toute l'échelle.
+  const value = score(50 + (average - center) * stretch);
   return {
     score: value, label: (levels.find(l => value <= l.upTo) ?? levels.at(-1)!).label,
     // Classées par risque brut : pondérées, les mêmes causes reviendraient presque toujours.
