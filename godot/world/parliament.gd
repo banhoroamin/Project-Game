@@ -44,10 +44,8 @@ func _init() -> void:
 	Shapes.part(_hall, Shapes.box(Vector3(46, 14, 0.5)), Vector3(0, 7, -8), Color("e8e0cc"))
 	Shapes.part(_hall, Shapes.box(Vector3(4, 1.6, 1.6)), Vector3(0, 0.8, -4), Color("8a5a3c"))
 	Shapes.part(_hall, Shapes.box(Vector3(40, 6.4, 0.1)), Vector3(0, 9.6, -7.7), Color("27384d"))
-	var colors := [Color("b9654c"), Color("4b7f63"), Color("34506b"), Color("d9a441"), Color("8c4a45"), Color("7fb5cb")]
 	for row in 5:
 		var radius := 7.0 + row * 2.4
-		Shapes.part(_hall, Shapes.cylinder(radius + 1, radius + 1, 0.5 + row * 0.6, 40), Vector3(0, 0.25 + row * 0.3, 4), Color("7a4a34"))
 		var seats := 9 + row * 3
 		for k in seats:
 			var a := PI * (0.12 + 0.76 * k / float(seats - 1))
@@ -55,8 +53,10 @@ func _init() -> void:
 			deputy.position = Vector3(cos(a) * radius, 0.5 + row * 0.6, 2 + sin(a) * radius * 0.9)
 			deputy.transform = Transform3D(Basis.looking_at(Vector3(0, deputy.position.y, -4) - deputy.position, Vector3.UP, true), deputy.position)
 			_hall.add_child(deputy)
-			Shapes.part(deputy, Shapes.capsule(0.27, 1.0), Vector3(0, 0.6, 0), colors[(k + row) % colors.size()])
-			Shapes.part(deputy, Shapes.sphere(0.16, 10), Vector3(0, 1.3, 0), Color("dcae88"))
+			# Une marche sous chaque siège : les rangées montent vers le fond sans cacher celles de devant.
+			Shapes.part(_hall, Shapes.box(Vector3(1.6, deputy.position.y, 1.6)), Vector3(deputy.position.x, deputy.position.y / 2, deputy.position.z), Color("7a4a34"))
+			var look: String = Models.CHARACTERS[(k * 5 + row * 3) % Models.CHARACTERS.size()]
+			deputy.add_child(Models.spawn(look, 1.5))
 			_deputies.append(deputy)
 	_banner = Shapes.label("", Vector3(0, 10.5, -7.4), 160)
 	_banner.billboard = BaseMaterial3D.BILLBOARD_DISABLED
@@ -155,9 +155,11 @@ func advance(delta: float) -> void:
 		var d := _deputies[i]
 		var body: Node3D = d.get_child(0)
 		if mood == "cheer":
-			body.position.y = 0.6 + absf(sin(_time * 8 + i)) * 0.25
+			Models.play(body, "emote-yes")
+			body.position.y = absf(sin(_time * 8 + i)) * 0.2
 		elif mood == "boo":
-			body.position.y = 0.6
+			Models.play(body, "emote-no")
+			body.position.y = 0.0
 			d.rotation.z = sin(_time * 14 + i) * 0.12
 	if _left <= 0:
 		_playing = false

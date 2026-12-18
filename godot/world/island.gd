@@ -152,19 +152,24 @@ func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color
 		st.add_vertex(v)
 
 func _trees() -> void:
-	var round_crowns: bool = country.climate in ["tropical", "subtropical"]
-	var trunks: Array[Transform3D] = []
-	var crowns: Array[Transform3D] = []
+	var kinds: Array = Models.PALMS if country.climate in ["tropical", "subtropical"] else Models.LEAFY
+	var groups := {}
+	var k := 0
 	for t in terrain.trees():
 		var s: float = t[2]
-		var y := ground(t[0], t[1]) - 0.1
-		var turn := Basis(Vector3.UP, fposmod(t[0] * 1.7 + t[1], TAU)).scaled(Vector3(s, s, s))
-		trunks.append(Transform3D(turn, Vector3(t[0], y + 1.1 * s, t[1])))
-		crowns.append(Transform3D(turn, Vector3(t[0], y + (3.0 if round_crowns else 3.4) * s, t[1])))
-	_many(Shapes.cylinder(0.16, 0.24, 2.2, 7), Color("7a5a3c"), trunks)
-	_many(Shapes.sphere(1.7, 10) if round_crowns else Shapes.cylinder(0.0, 1.5, 4.4, 8), Color(_palette.tree), crowns)
+		var path: String = kinds[k % kinds.size()]
+		k += 1
+		var m := Models.mesh(path)
+		var grow := 5.5 * s / maxf(m.get_aabb().size.y, 0.01)
+		var turn := Basis(Vector3.UP, fposmod(t[0] * 1.7 + t[1], TAU)).scaled(Vector3.ONE * grow)
+		if not groups.has(path):
+			groups[path] = [] as Array[Transform3D]
+		groups[path].append(Transform3D(turn, Vector3(t[0], ground(t[0], t[1]) - 0.1, t[1])))
+	for path in groups:
+		_many(Models.mesh(path), null, groups[path])
 
-func _many(mesh: Mesh, color: Color, transforms: Array[Transform3D]) -> void:
+## Des centaines d'exemplaires d'un même maillage ; `color` null garde les couleurs du modèle.
+func _many(mesh: Mesh, color: Variant, transforms: Array[Transform3D]) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -173,11 +178,11 @@ func _many(mesh: Mesh, color: Color, transforms: Array[Transform3D]) -> void:
 		mm.set_instance_transform(k, transforms[k])
 	var inst := MultiMeshInstance3D.new()
 	inst.multimesh = mm
-	inst.material_override = Shapes.material(color)
+	if color != null:
+		inst.material_override = Shapes.material(color)
 	add_child(inst)
 
 func _houses() -> void:
-	var walls := [Shapes.IVORY, Color("f1e4c8"), Color("e8d2b0"), Color("dfe6e1")]
 	var k := 0
 	for h in terrain.houses():
 		var s: float = h[3]
@@ -185,10 +190,13 @@ func _houses() -> void:
 		house.position = Vector3(h[0], ground(h[0], h[1]) - 0.15, h[1])
 		house.rotation.y = h[2]
 		add_child(house)
-		var tall := s * (0.75 + fposmod(h[0] * 0.37, 0.5))
-		Shapes.solid(house, Vector3(s, tall, s * 1.2), Vector3(0, tall / 2, 0), walls[k % walls.size()])
-		Shapes.part(house, Shapes.prism(Vector3(s * 1.15, s * 0.6, s * 1.32)), Vector3(0, tall + s * 0.3, 0), Color(_palette.roof))
-		Shapes.part(house, Shapes.box(Vector3(0.9, 1.9, 0.06)), Vector3(0, 0.95, s * 0.6), Color("5b4636"))
+		var model := Models.spawn(Models.HOUSES[k % Models.HOUSES.size()])
+		var size := Models.bounds(model).size
+		model.scale = Vector3.ONE * (s * 1.3 / maxf(size.x, size.z))
+		house.add_child(model)
+		var box := Models.bounds(model)
+		var tall := box.size.y
+		_wall(house, box)
 		if k % 4 == 0:
 			var tag := Label3D.new()
 			tag.text = GRAFFITI[(k / 4) % GRAFFITI.size()]
@@ -196,11 +204,22 @@ func _houses() -> void:
 			tag.pixel_size = 0.008
 			tag.modulate = Color("a8321c")
 			tag.outline_size = 0
-			tag.position = Vector3(0, tall * 0.55, s * 0.6 + 0.04)
+			tag.position = Vector3(0, tall * 0.35, box.end.z + 0.05)
 			tag.visible = false
 			house.add_child(tag)
 			graffiti.append(tag)
 		k += 1
+
+## Un mur invisible autour d'un modèle : on ne traverse pas les maisons.
+func _wall(parent: Node3D, box: AABB) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var b := BoxShape3D.new()
+	b.size = box.size * Vector3(0.9, 1, 0.9)
+	shape.shape = b
+	shape.position = box.get_center()
+	body.add_child(shape)
+	parent.add_child(body)
 
 ## En dictature, la colère cachée s'écrit sur les murs : `share` de 0 à 1.
 func show_graffiti(share: float) -> void:
@@ -244,8 +263,14 @@ func _boat(parent: Node3D, p: Dictionary, along: float, across: float, hull: Col
 	boat.position = Vector3(p.x + p.dx * along - p.dz * across, 0.1, p.z + p.dz * along + p.dx * across)
 	boat.rotation.y = atan2(p.dx, p.dz)
 	parent.add_child(boat)
-	Shapes.part(boat, Shapes.box(Vector3(3, 1.2, 9) * size), Vector3(0, 0.3, 0), hull)
-	Shapes.part(boat, Shapes.box(Vector3(2.4, 1.6, 2.4) * size), Vector3(0, 1.7 * size, -2.5 * size), Shapes.IVORY)
+	# Coque grise : bateau de la base navale ; sinon un bateau de pêche ou de croisière.
+	var navy := hull.s < 0.25
+	var path: String = Models.BOATS[3] if navy else Models.BOATS[int(absf(along * 7 + across)) % 3]
+	var model := Models.spawn(path)
+	var b := Models.bounds(model)
+	model.scale = Vector3.ONE * (9.0 * size / maxf(b.size.z, 0.01))
+	model.position.y = -0.4
+	boat.add_child(model)
 	return boat
 
 func _site(id: String, spot: Vector3) -> Node3D:

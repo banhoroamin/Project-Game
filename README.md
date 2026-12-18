@@ -39,6 +39,8 @@ La partie en cours est sauvegardée automatiquement. Une sauvegarde faite avec d
 - `npm run godot:test` : tests de la version Godot, qui doit donner exactement les mêmes résultats que la version navigateur
 - `npm run godot:export` : versions à partager dans `godot/export/web/` et `godot/export/mac/` (il faut d'abord installer les modèles d'export de Godot 4.8)
 
+Modèles 3D : Kenney (https://kenney.nl), licence CC0. Détail dans `godot/assets/CREDITS.md`.
+
 ## Mode admin
 Ajoutez `?admin` à l'adresse (`http://localhost:5173/?admin`), ou tapez `admin` dans le terminal. Ce mode ouvre les outils de test : ressources illimitées, valeurs modifiables, événements, avance rapide, retour en arrière. La partie est alors marquée « test ».
 

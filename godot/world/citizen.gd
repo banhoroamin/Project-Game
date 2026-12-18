@@ -11,8 +11,6 @@ const LINES := {
 	"calm": ["Bonjour.", "Tiens, c'est vous.", "Vous visitez ?"],
 }
 const SIGNS := ["Démission !", "Rendez le budget", "Non au 49.3", "Moins de ronds-points"]
-const CLOTHES := ["b9654c", "4b7f63", "d9a441", "34506b", "8c4a45", "7fb5cb", "e8e0cc"]
-const SKINS := ["f1c9a5", "dcae88", "b07a52", "7a4f33", "5a3a26"]
 
 var mood := "calm"
 var home := Vector3.ZERO
@@ -22,7 +20,8 @@ var _target := Vector3.ZERO
 var _wait := 0.0
 var _angle := 0.0
 var _time := 0.0
-var _torso: MeshInstance3D
+var _model: Node3D
+var _gesture_left := 0.0
 var _sign: Node3D
 var _phone: Node3D
 var _bubble: Label3D
@@ -37,8 +36,9 @@ func setup(seed_value: int, at: Vector3, ground: Callable) -> void:
 	_ground = ground
 	_angle = rng.randf() * TAU
 	_time = rng.randf() * 10
-	_torso = Shapes.part(self, Shapes.capsule(0.27, 1.2), Vector3(0, 0.78, 0), Color(CLOTHES[rng.randi() % CLOTHES.size()]))
-	Shapes.part(self, Shapes.sphere(0.16, 10), Vector3(0, 1.55, 0), Color(SKINS[rng.randi() % SKINS.size()]))
+	var looks: Array = Models.CHARACTERS.filter(func(p): return p != Models.LEADER)
+	_model = Models.spawn(looks[rng.randi() % looks.size()], rng.randf_range(1.6, 1.85))
+	add_child(_model)
 	_sign = Node3D.new()
 	add_child(_sign)
 	Shapes.part(_sign, Shapes.cylinder(0.03, 0.03, 1.7, 6), Vector3(0.32, 1.35, 0), Color("8a6a45"))
@@ -93,13 +93,20 @@ func think(delta: float, leader: Vector3, crowd_mood: String, near: bool) -> voi
 	step.y = 0
 	if _ground.call(_target.x, _target.z) < 0.4:
 		step = Vector3.ZERO   # personne ne se jette à l'eau
-	if step.length() > 0.3:
+	var walking := step.length() > 0.3
+	_gesture_left -= delta
+	if _gesture_left > 0:
+		pass   # le geste du lancer va jusqu'au bout
+	elif walking:
+		Models.play(_model, "walk", speed / 2.0)
+	else:
+		Models.play(_model, {"fans": "emote-yes", "hostile": "emote-no", "afraid": "crouch"}.get(mood, "idle"))
+	if walking:
 		position += step.normalized() * minf(speed * delta, step.length())
 		rotation.y = atan2(step.x, step.z)
 	elif mood != "calm":
 		rotation.y = atan2(to_leader.x, to_leader.z)
 	position.y = _ground.call(position.x, position.z)
-	_torso.position.y = 0.78 + (absf(sin(_time * 7.0)) * 0.18 if mood == "fans" else 0.0)   # applaudit en sautillant
 	_sign.visible = mood == "hostile"
 	_sign.position.y = sin(_time * 4.0) * 0.12 if mood == "hostile" else 0.0
 	_phone.visible = mood == "fans" and to_leader.length() < 5
@@ -108,6 +115,11 @@ func think(delta: float, leader: Vector3, crowd_mood: String, near: bool) -> voi
 		_bubble.visible = false
 		if near and rng.randf() < delta * 0.25:
 			say(LINES[mood][rng.randi() % LINES[mood].size()])
+
+## Le bras qui lance une tomate ou un œuf.
+func throw_gesture() -> void:
+	Models.play(_model, "interact-right")
+	_gesture_left = 0.8
 
 func say(text: String, seconds := 2.8) -> void:
 	_bubble.text = text

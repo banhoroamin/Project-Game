@@ -17,10 +17,8 @@ var yaw := 0.0
 var pitch := -0.38
 var camera: Camera3D
 var body: Node3D
-var _torso: MeshInstance3D
+var _model: Node3D
 var _pivot: Node3D
-var _legs: Array[MeshInstance3D] = []
-var _stride := 0.0
 var _safe := Vector3.ZERO
 
 ## ZQSD et WASD (touches physiques), flèches et manette.
@@ -63,15 +61,9 @@ func _init() -> void:
 	floor_snap_length = 0.7
 	body = Node3D.new()
 	add_child(body)
-	for side in [-0.13, 0.13]:
-		_legs.append(Shapes.part(body, Shapes.capsule(0.12, 0.95), Vector3(side, 0.47, 0), Color("1d2733")))
-	_torso = Shapes.part(body, Shapes.box(Vector3(0.62, 0.72, 0.34)), Vector3(0, 1.24, 0), SUIT)
-	Shapes.part(body, Shapes.box(Vector3(0.24, 0.3, 0.02)), Vector3(0, 1.42, 0.172), Color("f4f1ea"))
-	Shapes.part(body, Shapes.box(Vector3(0.09, 0.42, 0.02)), Vector3(0, 1.3, 0.185), Color("b3262e"))
-	for side in [-0.38, 0.38]:
-		Shapes.part(body, Shapes.capsule(0.09, 0.7), Vector3(side, 1.2, 0), SUIT)
-	Shapes.part(body, Shapes.sphere(0.18), Vector3(0, 1.76, 0), Color("dcae88"))
-	Shapes.part(body, Shapes.box(Vector3(0.38, 0.1, 0.38)), Vector3(0, 1.9, -0.02), Color("3b2a20"))
+	_model = Models.spawn(Models.LEADER, 1.85)
+	body.add_child(_model)
+	Models.play(_model, "idle")
 	_pivot = Node3D.new()
 	_pivot.top_level = true
 	add_child(_pivot)
@@ -145,9 +137,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	rescue_if_needed()
 	var moving := Vector2(velocity.x, velocity.z).length()
-	_stride += moving * delta * 2.2
-	for k in _legs.size():
-		_legs[k].rotation.x = sin(_stride + k * PI) * clampf(moving / 6.0, 0, 0.7)
+	if not is_on_floor() and absf(velocity.y) > 1.0:
+		Models.play(_model, "jump")
+	elif moving > WALK + 1.0:
+		Models.play(_model, "sprint")
+	elif moving > 0.3:
+		Models.play(_model, "walk", moving / WALK)
+	else:
+		Models.play(_model, "idle")
 
 func _process(_delta: float) -> void:
 	_pivot.global_position = global_position + Vector3(0, 1.6, 0)

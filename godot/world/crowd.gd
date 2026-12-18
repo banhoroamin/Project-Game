@@ -68,6 +68,7 @@ func _process(delta: float) -> void:
 	if _cooldown <= 0 and not throwers.is_empty():
 		_cooldown = THROW_EVERY + _rng.randf() * 1.5
 		var who := throwers[_rng.randi() % throwers.size()]
+		who.throw_gesture()
 		Projectile.throw(get_parent(), "tomato" if _rng.randf() < 0.65 else "egg", who.position + Vector3(0, 1.8, 0), _leader)
 		who.say("Tenez, c'est de saison !" if _rng.randf() < 0.5 else "Pour le budget !", 1.6)
 

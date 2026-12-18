@@ -1,4 +1,4 @@
-## Aperçu : godot --path godot res://world/preview.tscn -- --seed=2034 [--all] [--pop=20 --hidden] [--shot=fichier.png]
+## Aperçu : godot --path godot res://world/preview.tscn -- --seed=2034 [--all] [--pop=20 --hidden --yaw=0] [--shot=fichier.png]
 ## Sans --pop : l'île vue du ciel. Avec --pop : le dirigeant devant le palais, entouré de la foule.
 extends Node3D
 
@@ -17,7 +17,7 @@ func _ready() -> void:
 		var leader := Leader.new()
 		add_child(leader)
 		leader.position = island.door() + Vector3(0, 1, 14)
-		leader.yaw = PI
+		leader.yaw = float(args.get("yaw", str(PI)))
 		leader.camera.current = true
 		var crowd := Crowd.new()
 		add_child(crowd)
