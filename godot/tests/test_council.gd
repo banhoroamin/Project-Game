@@ -59,3 +59,13 @@ func test_decision_emits_choice() -> void:
 	button.pressed.emit()
 	same(got, [["debat", "negotiate"]], "choix transmis")
 	council.free()
+
+func test_answer_can_reopen_council() -> void:
+	var s := Admin.trigger_event(State.new_game(Generator.generate(4)), "formulaire")
+	var council := Council.new()
+	council.open(s)
+	council.answered.connect(func(choice): council.open((Turn.act(s, {type = "answer", choice = choice}).state)))
+	var button: Button = council.event_panel.find_children("*", "Button", true, false)[0]
+	button.pressed.emit()
+	same(council.cards.size(), GameData.rules().decisions.size(), "le Conseil ne s'ouvre pas après la réponse")
+	council.free()

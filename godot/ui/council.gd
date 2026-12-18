@@ -27,7 +27,8 @@ func open(s: Dictionary) -> void:
 	cards.clear()
 	event_panel = null
 	for c in _body.get_children():
-		c.free()
+		_body.remove_child(c)
+		c.queue_free()
 	_body.add_child(Style.label("Conseil des ministres, %d" % int(s.year), 30))
 	if s.event != null:
 		event_panel = _event(s)
