@@ -79,7 +79,9 @@ func think(delta: float, leader: Vector3, crowd_mood: String, near: bool) -> voi
 			_target = leader + Vector3(sin(_angle), 0, cos(_angle)) * (3.5 + fmod(_angle, 1.5))
 			speed = 4.0
 		"afraid":
-			_target = position - to_leader.normalized() * 6.0
+			# S'écarte en silence, sans s'enfuir : reste à 4-5 m, à portée de parole.
+			var away := -to_leader.normalized() if to_leader.length() > 0.01 else Vector3(sin(_angle), 0, cos(_angle))
+			_target = leader + away * (4.0 + fmod(_angle, 1.0))
 			speed = 2.6
 		_:
 			_wait -= delta

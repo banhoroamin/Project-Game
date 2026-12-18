@@ -5,7 +5,6 @@ extends Node3D
 
 const DOOR_RADIUS := 4.0
 const SITE_RADIUS := 7.0
-const TALK_RADIUS := 3.0
 const SAVE_EVERY := 5.0
 
 var session := {}
@@ -225,7 +224,7 @@ func _enter_season() -> void:
 	hud.show_state(_state())
 	season = Season.new(session)
 	season.reminder.connect(func(): hud.say(Labels.pick(GameData.game_texts().reminder, _state()), 8.0))
-	leader.position = island.door() + Vector3(0, 1, 6)
+	leader.position = island.season_start() + Vector3(0, 1, 0)
 	leader.velocity = Vector3.ZERO
 	leader.yaw = PI
 	leader.remember_safe(leader.position)
@@ -256,7 +255,7 @@ func _nearby() -> Dictionary:
 	for id in island.sites:
 		if Field.can_inaugurate(s, id) and p.distance_to(island.stand_of(id)) < SITE_RADIUS:
 			return {"kind": "inaugurate", "id": id, "text": "E : inaugurer %s" % Labels.words(id).name}
-	var c := crowd.nearest(p, TALK_RADIUS)
+	var c := crowd.nearest(p, Crowd.TALK_RADIUS)
 	if c:
 		return {"kind": "talk", "citizen": c, "text": "E : parler à l’habitant"}
 	return {}

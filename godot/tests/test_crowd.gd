@@ -59,3 +59,16 @@ func test_projectiles_only_cosmetic() -> void:
 	if is_instance_valid(p):
 		p.free()
 	leader.free()
+
+## Un habitant fâché ou apeuré reste à portée de parole d'un dirigeant immobile.
+func test_angry_and_afraid_citizens_stay_in_talk_range() -> void:
+	for mood in ["hostile", "afraid"]:
+		for i in 12:
+			var c := Citizen.new()
+			_root().add_child(c)
+			c.setup(i, Vector3(cos(i) * 2.0, 0, sin(i) * 2.0), func(_x, _z): return 1.0)
+			for k in 200:
+				c.think(0.05, Vector3.ZERO, mood, true)
+			var d := Vector2(c.position.x, c.position.z).length()
+			check(d <= Crowd.TALK_RADIUS, "%s %d : à %.1f m, trop loin pour parler" % [mood, i, d])
+			c.free()

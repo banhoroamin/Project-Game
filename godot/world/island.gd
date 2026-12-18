@@ -43,6 +43,11 @@ func point(p: Dictionary) -> Vector3:
 func door() -> Vector3:
 	return point(terrain.places().capital) + Vector3(0, 0, 7)
 
+## Où le dirigeant commence sa saison, sur la terre ferme près de la porte.
+func season_start() -> Vector3:
+	var p := terrain.season_start()
+	return Vector3(p.x, maxf(0, ground(p.x, p.y)), p.y)
+
 func _environment() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()

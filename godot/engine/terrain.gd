@@ -330,3 +330,13 @@ func reachable_spot(x: float, z: float) -> Vector2:
 			best_distance = d
 			best = p
 	return best
+
+## Où le dirigeant commence sa saison : 6 m devant la porte du palais, ou plus près
+## si la plage y descend déjà dans la mer. Toujours sur la terre ferme.
+func season_start() -> Vector2:
+	var c: Dictionary = places().capital
+	for step in range(6, -1, -1):
+		var p := Vector2(c.x, c.z + 7 + step)
+		if height(p.x, p.y) >= 0.3 and walkable(p.x, p.y):
+			return p
+	return reachable_spot(c.x, c.z + 7)

@@ -3,6 +3,8 @@ class_name Crowd
 extends Node3D
 
 const NEAR := 24.0
+## Distance à laquelle on peut parler à un habitant (touche E).
+const TALK_RADIUS := 5.5
 const THROW_EVERY := 1.6
 const MAX_CITIZENS := 60
 

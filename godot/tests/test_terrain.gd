@@ -70,3 +70,13 @@ func test_islet_site_is_reached_from_the_shore() -> void:
 	check(not t.walkable(town.x, town.z), "la ville de la graine 5 est sur un îlot : elle ne devrait pas être accessible")
 	var spot := t.reachable_spot(town.x, town.z)
 	check(t.height(spot.x, spot.y) >= 0, "le point d'inauguration est dans l'eau")
+
+func test_season_starts_on_dry_land_near_door() -> void:
+	for seed in 300:
+		var t := Terrain.make(Generator.generate(seed))
+		var c: Dictionary = t.places().capital
+		var door := Vector2(c.x, c.z + 7)
+		var p := t.season_start()
+		check(t.height(p.x, p.y) >= 0.3, "graine %d : départ de saison dans l'eau (%.1f m)" % [seed, t.height(p.x, p.y)])
+		check(t.walkable(p.x, p.y), "graine %d : départ de saison inaccessible" % seed)
+		check(p.distance_to(door) <= 8.0, "graine %d : départ loin de la porte" % seed)
