@@ -66,13 +66,20 @@ func _environment() -> void:
 	env.fog_light_color = Color("d4e5ea")
 	env.fog_density = 0.00018
 	env.fog_sky_affect = 0.3
+	# Le rendu du navigateur (Compatibility) éclaire beaucoup plus fort : sans ce
+	# réglage, l'île y paraît presque blanche.
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		env.glow_enabled = false
+		env.ambient_light_energy = 0.3
+		env.tonemap_exposure = 0.75
+	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
 	sun.light_color = Color("fff0d4")
-	sun.light_energy = 1.1
+	sun.light_energy = 0.75 if compat else 1.1
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 300
 	add_child(sun)

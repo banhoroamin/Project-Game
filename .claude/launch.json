@@ -28,6 +28,21 @@
       ],
       "port": 8123,
       "url": "http://127.0.0.1:8123"
+    },
+    {
+      "name": "godot-web",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8124",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "godot/export/web"
+      ],
+      "port": 8124,
+      "url": "http://127.0.0.1:8124"
     }
   ]
 }
