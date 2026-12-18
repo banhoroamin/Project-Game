@@ -32,3 +32,61 @@ func test_force_makes_deputies_boo() -> void:
 	p.advance(1.0)
 	same(p.mood, "cheer", "les députés n'applaudissent pas le vote")
 	p.free()
+
+func _decree() -> Array:
+	var p := Parliament.new()
+	var ends := []
+	p.finished.connect(func(): ends.append(true))
+	p.play("decree", "Décret", "Texte")
+	return [p, ends]
+
+func test_decree_waits_for_signature() -> void:
+	var r := _decree()
+	r[0].advance(20.0)
+	same(r[1].size(), 0, "le décret se signe tout seul")
+	r[0].free()
+
+func test_mouse_signature_ends_decree() -> void:
+	var r := _decree()
+	var p: Parliament = r[0]
+	p.pen_down(Vector2(-0.3, 0.3))
+	p.pen_move(Vector2(-0.1, 0.4))
+	p.advance(2.0)
+	same(r[1].size(), 0, "un petit trait suffit à signer")
+	for k in 8:
+		p.pen_move(Vector2(-0.3 + 0.08 * k, 0.3 + 0.1 * (k % 2)))
+	p.pen_up()
+	check(p.ink >= Parliament.INK_NEEDED, "le trait n'a pas été compté")
+	check(p.strokes() > 0, "la signature n'est pas dessinée")
+	p.advance(0.5)
+	same(r[1].size(), 0, "la signature disparaît sans laisser le temps de la voir")
+	p.advance(1.0)
+	same(r[1].size(), 1, "le décret signé ne se termine pas")
+	p.free()
+
+func test_moving_without_pen_down_draws_nothing() -> void:
+	var r := _decree()
+	var p: Parliament = r[0]
+	for k in 10:
+		p.pen_move(Vector2(-0.4 + 0.08 * k, 0.3))
+	same(p.ink, 0.0, "la souris dessine sans bouton appuyé")
+	p.free()
+
+func test_holding_key_signs() -> void:
+	var r := _decree()
+	var p: Parliament = r[0]
+	for k in 60:
+		p.scribble(0.05)
+	p.advance(1.5)
+	same(r[1].size(), 1, "maintenir la touche ne signe pas")
+	p.free()
+
+func test_new_decree_starts_blank() -> void:
+	var r := _decree()
+	var p: Parliament = r[0]
+	for k in 60:
+		p.scribble(0.05)
+	p.play("decree", "Décret", "Autre")
+	same(p.ink, 0.0, "l'encre du décret précédent reste")
+	same(p.strokes(), 0, "le dessin du décret précédent reste")
+	p.free()

@@ -1,4 +1,4 @@
-## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|vote|force|decree --seed=4 --shot=f.png
+## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|vote|force|decree [--sign=N] --seed=4 --shot=f.png
 extends Node3D
 
 func _ready() -> void:
@@ -32,5 +32,8 @@ func _ready() -> void:
 		room.camera.current = true
 		var w: Dictionary = Labels.words("impots")
 		room.play(view, "Adopté" if view == "vote" else Labels.force_name(s) if view == "force" else "Décret", w.name + " : " + (Labels.force_text(s, 0) if view != "vote" else w.pitch))
+		if args.has("sign"):
+			for k in int(args.sign):
+				room.scribble(0.05)
 	if args.has("shot"):
 		Args.shot_later(self, args.shot, 30)

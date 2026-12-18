@@ -1,5 +1,6 @@
-## Le vote d'une mesure, en 5 secondes : hémicycle qui applaudit, 49.3 sous les huées,
-## ou signature d'un décret. Échap passe la scène. Purement visuel.
+## Le vote d'une mesure, en 5 secondes : hémicycle qui applaudit, 49.3 sous les huées.
+## Un décret attend la signature du joueur, à la souris ou en maintenant Entrée.
+## Échap passe la scène. Purement visuel.
 class_name Parliament
 extends Node3D
 
@@ -7,6 +8,13 @@ signal finished
 
 const SPOT := Vector3(0, 400, 200)
 const LENGTH := 5.0
+## Longueur de trait, en mètres de feuille, pour qu'une signature compte.
+const INK_NEEDED := 0.8
+## Temps pour admirer la signature avant de quitter la scène.
+const ADMIRE := 1.0
+## La feuille, en mètres : x de gauche à droite, y de haut en bas.
+const SHEET := Rect2(-0.45, -0.6, 0.9, 1.2)
+const SHEET_TOP := 1.115
 
 var mood := ""
 var kind := ""
@@ -20,6 +28,11 @@ var _desk: Node3D
 var _pen: Node3D
 var _hall: Node3D
 var _time := 0.0
+var ink := 0.0
+var _last = null
+var _scribble_time := 0.0
+var _ink_node: Node3D
+var _hint: Label3D
 var _rng := RandomNumberGenerator.new()
 
 func _init() -> void:
@@ -64,7 +77,15 @@ func _init() -> void:
 	add_child(_desk)
 	Shapes.part(_desk, Shapes.box(Vector3(4, 0.2, 2.2)), Vector3(0, 1, 0), Color("8a5a3c"))
 	Shapes.part(_desk, Shapes.box(Vector3(0.9, 0.01, 1.2)), Vector3(0, 1.11, 0), Shapes.IVORY)
-	Shapes.part(_desk, Shapes.box(Vector3(0.5, 0.01, 0.04)), Vector3(0.1, 1.12, 0.35), Shapes.INK)
+	Shapes.part(_desk, Shapes.box(Vector3(0.6, 0.005, 0.01)), Vector3(0, 1.113, 0.5), Shapes.INK)
+	_ink_node = Node3D.new()
+	_desk.add_child(_ink_node)
+	_hint = Shapes.label("Signez avec la souris (ou maintenez Entrée)", Vector3(0, 1.2, 0.72), 90)
+	_hint.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	_hint.rotation_degrees.x = -30
+	_hint.pixel_size = 0.001
+	_hint.outline_size = 24
+	_desk.add_child(_hint)
 	_pen = Node3D.new()
 	_desk.add_child(_pen)
 	Shapes.part(_pen, Shapes.cylinder(0.02, 0.025, 0.5, 8), Vector3(0, 0.25, 0), Color("c9a13f"))
@@ -81,6 +102,13 @@ func _init() -> void:
 func play(what: String, title: String, text: String) -> void:
 	kind = what
 	_left = LENGTH
+	ink = 0.0
+	_last = null
+	for stroke in _ink_node.get_children():
+		_ink_node.remove_child(stroke)
+		stroke.queue_free()
+	_hint.visible = what == "decree"
+	_hint.text = "Signez avec la souris (ou maintenez Entrée)"
 	_playing = true
 	_time = 0.0
 	mood = "boo" if what == "force" else ("cheer" if what == "vote" else "")
@@ -88,20 +116,25 @@ func play(what: String, title: String, text: String) -> void:
 	_banner.text = title
 	_subtitle.text = text
 	if what == "decree":
-		_banner.position = _desk.position + Vector3(0, 3.0, -1.5)
-		_subtitle.position = _desk.position + Vector3(0, 2.55, -1.5)
-		_banner.font_size = 56
-		_subtitle.font_size = 20
-		_subtitle.width = 900
-		_aim(_desk.position + Vector3(0, 2.9, 3.4), _desk.position + Vector3(0, 1.8, -0.6))
+		_banner.position = _desk.position + Vector3(0, 1.8, -0.85)
+		_subtitle.position = _desk.position + Vector3(0, 1.6, -0.85)
+		_sharp(_banner, 0.001, 300, 50)
+		_sharp(_subtitle, 0.001, 110, 30)
+		_subtitle.width = 15000
+		_aim(_desk.position + Vector3(0, 2.45, 1.25), _desk.position + Vector3(0, 1.2, -0.1))
 	else:
 		_banner.position = Vector3(0, 10.5, -7.4)
 		_subtitle.position = Vector3(0, 8.6, -7.4)
-		_banner.font_size = 160
-		_subtitle.font_size = 80
+		_sharp(_banner, 0.01, 160, 14)
+		_sharp(_subtitle, 0.01, 80, 14)
 		_subtitle.width = 3600
 		_aim(Vector3(0, 9, 22), Vector3(0, 4, -4))
 	_banner.modulate = Style.FORCE if what == "force" else Color.WHITE
+
+func _sharp(l: Label3D, pixel: float, font: int, outline: int) -> void:
+	l.pixel_size = pixel
+	l.font_size = font
+	l.outline_size = outline
 
 ## Place la caméra en `from`, tournée vers `to` (coordonnées de la salle).
 func _aim(from: Vector3, to: Vector3) -> void:
@@ -116,7 +149,8 @@ func advance(delta: float) -> void:
 	if not _playing:
 		return
 	_time += delta
-	_left -= delta
+	if kind != "decree" or signed():
+		_left -= delta
 	for i in _deputies.size():
 		var d := _deputies[i]
 		var body: Node3D = d.get_child(0)
@@ -125,16 +159,99 @@ func advance(delta: float) -> void:
 		elif mood == "boo":
 			body.position.y = 0.6
 			d.rotation.z = sin(_time * 14 + i) * 0.12
-	if kind == "decree":
-		_pen.position = Vector3(-0.2 + fmod(_time, 1.2) * 0.4, 1.12, 0.3 + sin(_time * 12) * 0.04)
 	if _left <= 0:
 		_playing = false
 		finished.emit()
 
+func signed() -> bool:
+	return ink >= INK_NEEDED
+
+## Nombre de traits d'encre posés sur la feuille.
+func strokes() -> int:
+	return _ink_node.get_child_count()
+
+## La plume se pose en `p` (coordonnées de feuille, en mètres).
+func pen_down(p: Vector2) -> void:
+	if _playing and kind == "decree" and not signed():
+		_last = _on_sheet(p)
+		_put_pen(_last)
+
+func pen_move(p: Vector2) -> void:
+	if _last == null or not _playing or signed():
+		return
+	var to := _on_sheet(p)
+	var from: Vector2 = _last
+	if from.distance_to(to) < 0.005:
+		return
+	_draw(from, to)
+	ink += from.distance_to(to)
+	_last = to
+	_put_pen(to)
+	if signed():
+		_last = null
+		_left = ADMIRE
+		_hint.text = "Signé. Le pays n'a plus qu'à suivre."
+
+func pen_up() -> void:
+	_last = null
+
+## Signature automatique, tant qu'on maintient Entrée ou le bouton de la manette.
+func scribble(delta: float) -> void:
+	if not _playing or kind != "decree" or signed():
+		return
+	if _last == null:
+		_scribble_time = 0.0
+		pen_down(_scribble_at(0.0))
+	_scribble_time += delta
+	pen_move(_scribble_at(_scribble_time))
+
+func _scribble_at(t: float) -> Vector2:
+	return Vector2(-0.3 + 0.2 * t, 0.42 + 0.06 * sin(t * 14.0))
+
+func _on_sheet(p: Vector2) -> Vector2:
+	return Vector2(clampf(p.x, SHEET.position.x, SHEET.end.x), clampf(p.y, SHEET.position.y, SHEET.end.y))
+
+func _draw(from: Vector2, to: Vector2) -> void:
+	var length := from.distance_to(to)
+	var middle := (from + to) / 2
+	var stroke := Shapes.part(_ink_node, Shapes.box(Vector3(length + 0.012, 0.002, 0.012)), Vector3(middle.x, SHEET_TOP, middle.y), Shapes.INK)
+	stroke.rotation.y = -atan2(to.y - from.y, to.x - from.x)
+
+func _put_pen(p: Vector2) -> void:
+	_pen.position = Vector3(p.x, SHEET_TOP, p.y)
+
+## Point de la feuille sous la souris, ou null si la souris n'est pas sur la feuille.
+func _sheet_point(screen: Vector2):
+	var origin := camera.project_ray_origin(screen)
+	var dir := camera.project_ray_normal(screen)
+	var top := _desk.global_position.y + SHEET_TOP
+	if absf(dir.y) < 0.0001:
+		return null
+	var hit := origin + dir * ((top - origin.y) / dir.y)
+	var local := hit - _desk.global_position
+	var p := Vector2(local.x, local.z)
+	return p if SHEET.grow(0.05).has_point(p) else null
+
 func _process(delta: float) -> void:
+	if _playing and kind == "decree" and Input.is_action_pressed("ui_accept"):
+		scribble(delta)
 	advance(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _playing and event.is_action_pressed("ui_cancel"):
+	if not _playing:
+		return
+	if event.is_action_pressed("ui_cancel"):
 		skip()
+		get_viewport().set_input_as_handled()
+	elif kind == "decree" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var p = _sheet_point(event.position)
+		if event.pressed and p != null:
+			pen_down(p)
+		elif not event.pressed:
+			pen_up()
+		get_viewport().set_input_as_handled()
+	elif kind == "decree" and event is InputEventMouseMotion and _last != null:
+		var p = _sheet_point(event.position)
+		if p != null:
+			pen_move(p)
 		get_viewport().set_input_as_handled()

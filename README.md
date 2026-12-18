@@ -28,7 +28,7 @@ Il faut Godot 4.8, installé dans `/Applications/Godot.app` (sinon, indiquez son
 ```
 
 Une année se joue en trois temps :
-- au palais, le Conseil des ministres : les mesures, par domaine, et l'affaire urgente de l'année. Une mesure négociée passe devant le Parlement ; un 49.3 aussi, sous les huées ; en dictature, vous signez un décret ;
+- au palais, le Conseil des ministres : les mesures, par domaine, et l'affaire urgente de l'année. Une mesure négociée passe devant le Parlement ; un 49.3 aussi, sous les huées ; en dictature, vous signez le décret vous-même, à la souris ou en maintenant Entrée ;
 - sur l'île, la saison : les habitants réagissent à votre popularité. Ils applaudissent, manifestent, lancent des tomates ou s'écartent en silence. Ils ne vous ralentissent jamais. Allez inaugurer vos chantiers terminés, et écoutez ce qu'on vous dit ;
 - de retour au palais, le bilan de l'année.
 
