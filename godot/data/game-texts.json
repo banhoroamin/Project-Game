@@ -351,5 +351,9 @@
   "reminder": [
     "Votre conseiller : « Le Conseil vous attend au palais. Il a déjà mangé les biscuits. »",
     "Votre conseiller : « Le pays tourne très bien sans vous. Rentrez vite, avant que ça se sache. »"
+  ],
+  "forceHidden": [
+    "Le peuple est ravi. Officiellement.",
+    "Le ministère du Bonheur confirme : tout va bien"
   ]
 }

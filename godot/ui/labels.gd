@@ -97,6 +97,12 @@ static func story(source: String, s: Dictionary) -> String:
 static func force_name(s: Dictionary) -> String:
 	return "49.3" if State.is_democracy(s) else "Décret"
 
+## Ce que coûte le passage en force, tel qu'on l'annonce au joueur.
+static func force_cost(s: Dictionary) -> String:
+	if s.country.institutions.angerHidden:
+		return pick(_t().forceHidden, s)
+	return "Colère +%d" % int(Turn.force_anger(s))
+
 static func force_text(s: Dictionary, uses: int) -> String:
 	var lists: Array = _t().force
 	return pick(lists[mini(uses, lists.size() - 1)] if State.is_democracy(s) else _t().decree, s)

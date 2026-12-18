@@ -124,7 +124,7 @@ func _card(s: Dictionary, d: Dictionary) -> Control:
 	talk.pressed.connect(func(): decided.emit(d.id, "negotiate"))
 	actions.add_child(talk)
 	if o.force:
-		var force := Style.button(Labels.force_name(s), "Aucune conséquence officielle" if hidden else "Colère +%d" % int(Turn.force_anger(s)), Style.FORCE)
+		var force := Style.button(Labels.force_name(s), Labels.force_cost(s), Style.FORCE)
 		force.pressed.connect(func(): decided.emit(d.id, "force"))
 		actions.add_child(force)
 	return panel

@@ -19,7 +19,7 @@ func _look(s: Dictionary, report: Variant) -> Dictionary:
 func _labels(s: Dictionary, report: Variant) -> Dictionary:
 	return {
 		goal = Labels.goal_text(s), point = Labels.point_value(s), grudge = Labels.grudge_text(s), arrival = Labels.arrival_text(s),
-		forceName = Labels.force_name(s), force = range(7).map(func(n): return Labels.force_text(s, n)),
+		forceName = Labels.force_name(s), forceCost = Labels.force_cost(s), force = range(7).map(func(n): return Labels.force_text(s, n)),
 		signals = report.signals.map(func(x): return Labels.signal_text(x, s)) if report != null else [],
 		entries = report.entries.map(func(e): return {source = Labels.source_label(e.source), story = Labels.story(e.source, s), parts = Labels.impact_parts(e)}) if report != null else [],
 	}

@@ -4,8 +4,8 @@ import { BLOCS, LAYERS, rules, type Ambition, type Decision, type Effects } from
 import { ambitionResult, proposeAmbitions } from '../engine/game/ambitions';
 import { mainCauses } from '../engine/game/causes';
 import { gauges, isDemocracy, type State } from '../engine/game/state';
-import { canAnswer, capitalCost, currentEvent, delayOf, forceAnger, options, profile, type Mode, type Report } from '../engine/game/turn';
-import { arrivalText, effectParts, eventWords, forceName, GAUGE_LABELS, goalText, grudgeText, impactParts, number, resultText, signalText, signed, sourceLabel, story, VAR_LABELS, words, type Part } from '../text/labels';
+import { canAnswer, capitalCost, currentEvent, delayOf, options, profile, type Mode, type Report } from '../engine/game/turn';
+import { arrivalText, effectParts, eventWords, forceCost, forceName, GAUGE_LABELS, goalText, grudgeText, impactParts, number, resultText, signalText, signed, sourceLabel, story, VAR_LABELS, words, type Part } from '../text/labels';
 
 const masked = (s: State) => s.country.institutions.angerHidden;
 const round = (v: number) => Math.round(v).toLocaleString('fr-FR');
@@ -58,7 +58,7 @@ function DecisionCard({ s, d, onPreview, onDecide }: { s: State; d: Decision; on
             {capital < 0 ? 'Négocier' : 'Décider'}<small>{capital ? `Capital ${signed(capital)}` : 'Sans débat'}</small>
           </button>
           {o.force && <button type="button" className="force" onClick={() => onDecide(d.id, 'force')}>
-            {forceName(s)}<small>{masked(s) ? 'Aucune conséquence officielle' : `Colère +${forceAnger(s)}`}</small>
+            {forceName(s)}<small>{forceCost(s)}</small>
           </button>}
         </div>
       )}

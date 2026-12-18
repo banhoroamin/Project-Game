@@ -11,7 +11,7 @@ import { act, forceAnger, options, profile, type Action, type Report } from '../
 import { play, playFor } from '../sim/bots';
 import { islandOf } from './island';
 import { piecesOf } from '../src/ui/island/progress';
-import { arrivalText, effectParts, forceName, forceText, goalText, grudgeText, impactParts, number, pointValue, signalText, sourceLabel, story } from '../src/text/labels';
+import { arrivalText, effectParts, forceCost, forceName, forceText, goalText, grudgeText, impactParts, number, pointValue, signalText, sourceLabel, story } from '../src/text/labels';
 
 const dir = 'godot/tests/fixtures';
 mkdirSync(dir, { recursive: true });
@@ -48,7 +48,7 @@ const look = (s: State, report: Report | null) => {
     options: s.over ? null : Object.fromEntries(rules.decisions.map(d => [d.id, options(s, d.id)])),
     causes: report ? mainCauses(report, s.country.institutions.angerHidden) : null,
     labels: {
-      goal: goalText(s), point: pointValue(s), grudge: grudgeText(s), arrival: arrivalText(s), forceName: forceName(s),
+      goal: goalText(s), point: pointValue(s), grudge: grudgeText(s), arrival: arrivalText(s), forceName: forceName(s), forceCost: forceCost(s),
       force: [0, 1, 2, 3, 4, 5, 6].map(n => forceText(s, n)),
       signals: report ? report.signals.map(x => signalText(x, s)) : [],
       entries: report ? report.entries.map(e => ({ source: sourceLabel(e.source), story: story(e.source, s), parts: impactParts(e) })) : [],

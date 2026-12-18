@@ -2,7 +2,7 @@ import t from '../data/game-texts.json';
 import { rules, type Effects } from '../data/rules';
 import { ambitionProgress, type Result } from '../engine/game/ambitions';
 import { isDemocracy, type State } from '../engine/game/state';
-import type { Entry, Signal } from '../engine/game/turn';
+import { forceAnger, type Entry, type Signal } from '../engine/game/turn';
 
 /** Textes communs au navigateur et au terminal. */
 export const GAUGE_LABELS: Record<keyof Entry['impact'], string> = { prosperity: 'Prospérité', autonomy: 'Autonomie', stability: 'Stabilité', anger: 'Colère', budget: 'Budget', capital: 'Capital' };
@@ -39,6 +39,8 @@ export const pick = (list: string[], s: State) => list[(s.year + s.country.seed)
 export const story = (source: string, s: State): string => words(source)?.done
   || (source.startsWith('rupture') ? pick(t.rupture, s) : source === 'strike' ? pick(t.strike, s) : source === 'debt' ? pick(t.debt, s) : '');
 export const forceName = (s: State) => (isDemocracy(s) ? '49.3' : 'Décret');
+/** Ce que coûte le passage en force, tel qu'on l'annonce au joueur. */
+export const forceCost = (s: State) => (s.country.institutions.angerHidden ? pick(t.forceHidden, s) : `Colère +${forceAnger(s)}`);
 export const forceText = (s: State, uses: number) => pick(isDemocracy(s) ? t.force[Math.min(uses, t.force.length - 1)]! : t.decree, s);
 export const signalText = (signal: Signal, s: State) =>
   pick(signal === 'elections.win' ? t['elections.win'] : isDemocracy(s) ? t[signal][s.country.population.temper] : t.hidden, s);
