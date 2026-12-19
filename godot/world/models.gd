@@ -19,6 +19,11 @@ const HOUSES := [
 	"res://assets/houses/building-type-e.glb", "res://assets/houses/building-type-f.glb",
 	"res://assets/houses/building-type-g.glb", "res://assets/houses/building-type-h.glb",
 ]
+const TOWERS := [
+	"res://assets/city/building-skyscraper-a.glb", "res://assets/city/building-skyscraper-b.glb",
+	"res://assets/city/building-skyscraper-c.glb", "res://assets/city/building-skyscraper-d.glb",
+	"res://assets/city/building-skyscraper-e.glb",
+]
 const BOATS := [
 	"res://assets/boats/boat-fishing-small.glb", "res://assets/boats/boat-sail-a.glb",
 	"res://assets/boats/boat-tug-a.glb", "res://assets/boats/ship-small.glb",
@@ -36,7 +41,7 @@ const FURNITURE := {
 static var _meshes := {}
 
 static func all() -> Array:
-	return CHARACTERS + HOUSES + BOATS + TREES + FURNITURE.values()
+	return CHARACTERS + HOUSES + TOWERS + BOATS + TREES + FURNITURE.values()
 
 ## Le modèle `path`, mis à l'échelle pour mesurer `tall` mètres de haut (0 : taille d'origine).
 static func spawn(path: String, tall := 0.0) -> Node3D:

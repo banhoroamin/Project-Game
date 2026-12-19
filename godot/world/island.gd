@@ -18,6 +18,11 @@ var terrain: Terrain
 ## Bâtiment de chaque mesure : { node, spot (position), stand (où se tenir pour l'inaugurer, accessible à pied), label }.
 var sites := {}
 var graffiti: Array[Label3D] = []
+## Pièces que le décor repeint ou penche selon le palier.
+var house_models: Array[Node3D] = []
+var palace: Node3D
+var crown: Node3D
+var decor: Decor
 var _palette: Dictionary
 
 func build(c: Dictionary, t: Terrain) -> void:
@@ -31,6 +36,13 @@ func build(c: Dictionary, t: Terrain) -> void:
 	_palace()
 	_port()
 	_sites()
+	decor = Decor.new()
+	add_child(decor)
+	decor.setup(self)
+
+## Décor du palier, de 0 (ruine) à 6 (superpuissance).
+func show_tier(i: int) -> void:
+	decor.show_tier(i)
 
 ## Hauteur du sol en mètres (négative : mer).
 func ground(x: float, z: float) -> float:
@@ -194,6 +206,7 @@ func _houses() -> void:
 		var size := Models.bounds(model).size
 		model.scale = Vector3.ONE * (s * 1.3 / maxf(size.x, size.z))
 		house.add_child(model)
+		house_models.append(model)
 		var box := Models.bounds(model)
 		var tall := box.size.y
 		_wall(house, box)
@@ -228,21 +241,24 @@ func show_graffiti(share: float) -> void:
 
 func _palace() -> void:
 	var c := point(terrain.places().capital)
-	var palace := Node3D.new()
+	palace = Node3D.new()
 	palace.position = c - Vector3(0, 0.1, 0)
 	add_child(palace)
 	Shapes.solid(palace, Vector3(17, 1.2, 13), Vector3(0, 0.6, 0), Color("e6dcc4"))
 	Shapes.solid(palace, Vector3(14, 6, 8), Vector3(0, 4.2, -1), Shapes.IVORY)
 	Shapes.part(palace, Shapes.box(Vector3(14.6, 0.8, 8.6)), Vector3(0, 7.6, -1), Color("e6dcc4"))
 	Shapes.part(palace, Shapes.cylinder(3.0, 3.3, 2.4, 28), Vector3(0, 9.2, -1), Shapes.IVORY)
+	crown = Node3D.new()   # dôme et drapeau, qui penchent ensemble dans un pays en ruine
+	crown.position = Vector3(0, 9.6, -1)
+	palace.add_child(crown)
 	var gold: bool = country.institutions.angerHidden
-	var dome := Shapes.part(palace, Shapes.sphere(3.0, 24), Vector3(0, 10.4, -1), Color("c9a13f") if gold else Color("5f8f94"))
+	var dome := Shapes.part(crown, Shapes.sphere(3.0, 24), Vector3(0, 0.8, 0), Color("c9a13f") if gold else Color("5f8f94"))
 	dome.scale = Vector3(1, 0.85, 1)
 	for i in 7:
 		Shapes.solid(palace, Vector3(0.5, 5.4, 0.5), Vector3(-6 + i * 2, 3.9, 3.6), Shapes.IVORY)
 	Shapes.part(palace, Shapes.box(Vector3(2.0, 3.4, 0.1)), Vector3(0, 2.9, 3.05), Color("4a3426"))
-	Shapes.part(palace, Shapes.cylinder(0.06, 0.06, 4.5, 8), Vector3(0, 14.5, -1), Shapes.IVORY)
-	Shapes.part(palace, Shapes.box(Vector3(2.2, 1.3, 0.06)), Vector3(1.1, 15.9, -1), Color("d9a441"))
+	Shapes.part(crown, Shapes.cylinder(0.06, 0.06, 4.5, 8), Vector3(0, 4.9, 0), Shapes.IVORY)
+	Shapes.part(crown, Shapes.box(Vector3(2.2, 1.3, 0.06)), Vector3(1.1, 6.3, 0), Color("d9a441"))
 	for side in [-1, 1]:
 		Shapes.part(palace, Shapes.box(Vector3(5, 0.4, 3)), Vector3(side * 4.5, 0.9, 8.2), Color("d3c29c"))
 	add_child(Shapes.label(String(country.capital), c + Vector3(0, 19, -1), 72))

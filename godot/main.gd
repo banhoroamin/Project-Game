@@ -25,6 +25,7 @@ var _since_save := 0.0
 var _action := {}
 var _rng := RandomNumberGenerator.new()
 var _admin_allowed := false
+var _talks := 0
 
 func _ready() -> void:
 	Leader.setup_inputs()
@@ -86,6 +87,7 @@ func _build(c: Dictionary) -> void:
 	island = Island.new()
 	add_child(island)
 	island.build(country, Terrain.make(country))
+	island.show_tier(Tiers.index(State.new_game(country)))
 	leader = Leader.new()
 	add_child(leader)
 	leader.frozen = true
@@ -270,7 +272,9 @@ func _refresh_field() -> void:
 	crowd.popularity = State.popularity(s)
 	crowd.hidden = s.country.institutions.angerHidden
 	var mood := Crowd.mood_for(crowd.popularity, crowd.hidden)
-	island.show_graffiti(0.6 if mood == "afraid" else (0.3 if mood == "hostile" else 0.0))
+	var tier := Tiers.index(s)
+	island.show_tier(tier)
+	island.show_graffiti(0.6 if mood == "afraid" or tier <= 1 else (0.3 if mood == "hostile" else 0.0))
 	var names := {}
 	for id in island.sites:
 		var w: Variant = Labels.words(id)
@@ -327,7 +331,9 @@ func _interact(a: Dictionary) -> void:
 			hud.show_state(_state())
 			_refresh_field()
 		"talk":
-			var hint: String = Field.hint(_state()).text
+			# Une fois sur deux un indice sur l'année, sinon une plainte du moment.
+			var hint: String = Field.hint(_state()).text if _talks % 2 == 0 else Field.complaint(_state(), _talks / 2)
+			_talks += 1
 			a.citizen.say(hint, 6.0)
 			hud.say("Un habitant : %s" % hint, 7.0)
 

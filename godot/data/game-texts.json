@@ -524,5 +524,48 @@
   ],
   "title.last": [
     "195e sur 195. La remise du prix a lieu dans le noir, par conviction et par nécessité."
-  ]
+  ],
+  "complaints": {
+    "superpuissance": [
+      "« Les autres pays nous demandent l'heure. Et ils la croient. »",
+      "« Encore un sommet mondial. On ne peut plus se garer. »",
+      "« Mon fils veut devenir ambassadeur. Il y a une liste d'attente. »",
+      "« On a un programme spatial, mais toujours un seul guichet pour les passeports. »"
+    ],
+    "montante": [
+      "« Mon loyer a doublé. C'est bon signe, paraît-il. »",
+      "« On construit une tour devant ma fenêtre. Puis une autre devant la tour. »",
+      "« Le ministre a inauguré ma rue trois fois. Elle était déjà là. »"
+    ],
+    "bien": [
+      "« Rien à signaler. C'est suspect. »",
+      "« Le train est arrivé à l'heure. J'ai demandé à voir le responsable. »",
+      "« Les impôts arrivent avec un mot gentil. Ça cache quelque chose. »"
+    ],
+    "moyen": [
+      "« On a vu pire. On a vu mieux. »",
+      "« Le ministère a répondu à ma lettre. Celle de mon grand-père, en fait. »",
+      "« Ça avance. Enfin, ça ne recule pas. Enfin, pas vite. »"
+    ],
+    "degrade": [
+      "« Le trou devant chez moi a fêté ses deux ans. Le maire a soufflé les bougies. »",
+      "« Les lampadaires s'allument un jour sur deux. C'est pour le suspense, dit le ministère. »",
+      "« Le numéro vert est devenu gris. »"
+    ],
+    "crise": [
+      "« Le bus passe. Enfin, il est passé. En mars. »",
+      "« Au guichet, on m'a donné le ticket 4 012. Ils en sont au 7. »",
+      "« La cellule de crise cherche une salle. La sienne est en crise. »"
+    ],
+    "ruine": [
+      "« La chèvre a été nommée ministre. Pour l'instant, c'est la meilleure. »",
+      "« Le palais a perdu un morceau de façade. Le gouvernement le recherche activement. »",
+      "« La coupure de courant est à l'heure, elle. »"
+    ],
+    "hidden": [
+      "« Tout va très bien. Je le dis à vous, au lampadaire et au monsieur derrière le journal. »",
+      "« Je n'ai rien vu, et c'était très beau. »",
+      "« Notre dirigeant a toujours raison. Je l'ai appris par cœur, recto verso. »"
+    ]
+  }
 }

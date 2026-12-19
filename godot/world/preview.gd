@@ -1,4 +1,4 @@
-## Aperçu : godot --path godot res://world/preview.tscn -- --seed=2034 [--all] [--pop=20 --hidden --yaw=0] [--shot=fichier.png]
+## Aperçu : godot --path godot res://world/preview.tscn -- --seed=2034 [--all] [--tier=0..6] [--pop=20 --hidden --yaw=0] [--shot=fichier.png]
 ## Sans --pop : l'île vue du ciel. Avec --pop : le dirigeant devant le palais, entouré de la foule.
 extends Node3D
 
@@ -13,6 +13,9 @@ func _ready() -> void:
 		for id in island.sites:
 			s.taken.append({"id": id, "year": s.year - 10, "forced": false})
 		island.show_progress(s, {})
+	if args.has("tier"):
+		island.show_tier(int(args.tier))
+		island.show_graffiti(0.6 if int(args.tier) <= 1 else 0.0)
 	if args.has("pop"):
 		var leader := Leader.new()
 		add_child(leader)

@@ -43,6 +43,14 @@ static func hint(s: Dictionary) -> Dictionary:
 		key = "event"
 	return {"key": key, "text": State.year_rng(s, "hint").pick(GameData.game_texts().hints[key])}
 
+## Ce dont les habitants se plaignent, selon le palier. En dictature, on se plaint avec prudence.
+static func complaint(s: Dictionary, n := 0) -> String:
+	var t: Dictionary = GameData.game_texts().complaints
+	var list: Array = t[Tiers.id_of(Tiers.index(s))]
+	if s.country.institutions.angerHidden and Tiers.index(s) <= 2:
+		list = t.hidden
+	return list[(int(s.year) + int(s.country.seed) + n) % list.size()]
+
 ## Où en est chaque mesure sur l'île : absente (hidden), en travaux (site) ou terminée (done).
 ## Traduit de src/ui/island/progress.ts (piecesOf).
 static func pieces(s: Dictionary) -> Dictionary:
