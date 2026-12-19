@@ -2,6 +2,22 @@
   "source": "invented",
   "startYear": 2027,
   "turns": 20,
+  "study": {
+    "convergence": {"value": 0.02, "source": "barro2015"},
+    "school": {"value": 0.09, "source": "psacharopoulos2018"},
+    "works": {"value": 0.106, "source": "bom2014"},
+    "taxElasticity": {"value": 0.25, "source": "saez2012"},
+    "spendingMultiplier": {"value": 0.8, "source": "ramey2019"},
+    "okun": {"value": 0.4, "source": "ball2017"},
+    "debtRate": {"value": 0.00035, "source": "laubach2009"}
+  },
+  "play": {
+    "source": "invented",
+    "pace": 3, "world": 0.015, "worldShare": 0.35, "corruption": 0.006, "openness": 0.6, "worksWear": 0.05,
+    "baseRate": 0.02, "mistrustRate": 0.0004, "rateFrom": 60, "snowball": 0.011, "snowballMax": 2.2,
+    "wearFrom": 1, "wearMax": 6, "wearEducation": 0.05, "wearCorruption": 0.1, "wearTrust": 0.2,
+    "maxFall": -12, "maxRise": 14, "taxMultiplierLow": 0.5, "taxMultiplierHigh": 3
+  },
   "start": {"budget": 10, "capital": 3, "anger": 20},
   "maxCapital": 10,
   "pointShareOfGdp": 0.005,

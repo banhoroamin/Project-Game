@@ -1,0 +1,128 @@
+{
+  "barro2015": {
+    "reference": "Barro, R. (2015), Convergence and Modernisation, Economic Journal",
+    "url": "https://www.nber.org/papers/w18295",
+    "claim": "Un pays comble environ 2 % par an de l'écart avec son niveau de long terme (1,7 à 2,4 %).",
+    "low": 0.017,
+    "high": 0.024,
+    "limits": "Moyenne de pays très différents ; certains ne rattrapent rien.",
+    "trust": "débattu",
+    "checked": "résumé"
+  },
+  "mankiw1992": {
+    "reference": "Mankiw, N. G., Romer, D. et Weil, D. (1992), A Contribution to the Empirics of Economic Growth, Quarterly Journal of Economics",
+    "url": "https://www.nber.org/papers/w3541",
+    "claim": "Le capital, l'éducation et la population expliquent une grande partie des écarts de richesse entre pays.",
+    "limits": "Le modèle n'explique pas d'où vient le progrès technique.",
+    "trust": "solide",
+    "checked": "résumé"
+  },
+  "psacharopoulos2018": {
+    "reference": "Psacharopoulos, G. et Patrinos, H. (2018), Returns to Investment in Education, Education Economics",
+    "url": "https://econpapers.repec.org/RePEc:taf:edecon:v:26:y:2018:i:5:p:445-458",
+    "claim": "Une année d'études de plus augmente le salaire d'environ 9 %.",
+    "low": 0.08,
+    "high": 0.1,
+    "limits": "Effet sur une personne, appliqué ici à tout un pays : c'est une simplification. La fourchette de 8 à 10 % est un choix du jeu autour de cette moyenne.",
+    "trust": "débattu",
+    "checked": "résumé"
+  },
+  "bom2014": {
+    "reference": "Bom, P. et Ligthart, J. (2014), What Have We Learned from Three Decades of Research on the Productivity of Public Capital?, Journal of Economic Surveys",
+    "url": "https://econpapers.repec.org/RePEc:bla:jecsur:v:28:y:2014:i:5:p:889-916",
+    "claim": "10 % d'équipements publics en plus donnent environ 1 % d'activité en plus (élasticité 0,106 ; 0,083 à court terme, 0,122 à long terme).",
+    "low": 0.083,
+    "high": 0.122,
+    "limits": "Surtout des pays riches.",
+    "trust": "solide",
+    "checked": "résumé"
+  },
+  "saez2012": {
+    "reference": "Saez, E., Slemrod, J. et Giertz, S. (2012), The Elasticity of Taxable Income with Respect to Marginal Tax Rates, Journal of Economic Literature",
+    "url": "https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL09elasticity.pdf",
+    "claim": "Le revenu déclaré baisse un peu quand l'impôt monte : élasticité de 0,12 à 0,4.",
+    "low": 0.12,
+    "high": 0.4,
+    "limits": "Mesuré aux États-Unis.",
+    "trust": "débattu",
+    "checked": "article"
+  },
+  "ramey2019": {
+    "reference": "Ramey, V. (2019), Ten Years after the Financial Crisis, Journal of Economic Perspectives",
+    "url": "https://www.nber.org/papers/w25531",
+    "claim": "1 de dépense publique crée 0,6 à 1 d'activité ; 1 d'impôt en plus en retire 2 à 3.",
+    "low": 0.6,
+    "high": 1.0,
+    "limits": "Les valeurs changent selon les circonstances.",
+    "trust": "débattu",
+    "checked": "résumé"
+  },
+  "ilzetzki2013": {
+    "reference": "Ilzetzki, E., Mendoza, E. et Végh, C. (2013), How Big (Small?) are Fiscal Multipliers?, Journal of Monetary Economics",
+    "url": "https://eprints.lse.ac.uk/121725/",
+    "claim": "L'effet des dépenses publiques est plus faible dans un pays ouvert ou très endetté.",
+    "limits": "44 pays ; sert à justifier le sens de l'effet, pas sa valeur.",
+    "trust": "débattu",
+    "checked": "résumé"
+  },
+  "besley2014": {
+    "reference": "Besley, T. et Persson, T. (2014), Why Do Developing Countries Tax So Little?, Journal of Economic Perspectives",
+    "url": "https://eprints.lse.ac.uk/66002/",
+    "claim": "Les pays pauvres collectent 10 à 20 % de leur richesse en impôts, les pays riches environ 40 %.",
+    "limits": "Moyennes ; les écarts entre pays sont grands.",
+    "trust": "solide",
+    "checked": "résumé"
+  },
+  "trabandt2011": {
+    "reference": "Trabandt, M. et Uhlig, H. (2011), The Laffer Curve Revisited, Journal of Monetary Economics",
+    "url": "https://www.nber.org/papers/w15343",
+    "claim": "Une baisse d'impôts ne se finance qu'en partie toute seule.",
+    "limits": "Dépend beaucoup du modèle choisi.",
+    "trust": "débattu",
+    "checked": "résumé"
+  },
+  "ball2017": {
+    "reference": "Ball, L., Leigh, D. et Loungani, P. (2017), Okun's Law: Fit at 50?, Journal of Money, Credit and Banking",
+    "url": "https://www.nber.org/papers/w18668",
+    "claim": "1 % d'activité en plus réduit le chômage de 0,15 point (Japon), 0,45 (États-Unis) ou 0,85 (Espagne).",
+    "low": 0.15,
+    "high": 0.85,
+    "limits": "Vingt pays riches.",
+    "trust": "solide",
+    "checked": "article"
+  },
+  "blanchard2019": {
+    "reference": "Blanchard, O. (2019), Public Debt and Low Interest Rates, American Economic Review",
+    "url": "https://www.nber.org/papers/w25621",
+    "claim": "La dette grossit avec les intérêts et le déficit, et pèse moins quand l'économie grandit.",
+    "limits": "C'est une égalité comptable ; le débat porte sur le danger de la dette.",
+    "trust": "solide",
+    "checked": "résumé"
+  },
+  "laubach2009": {
+    "reference": "Laubach, T. (2009), New Evidence on the Interest Rate Effects of Budget Deficits and Debt, Journal of the European Economic Association",
+    "url": "https://www.federalreserve.gov/econres/feds/new-evidence-on-the-interest-rate-effects-of-budget-deficits-and-debt.htm",
+    "claim": "1 point de dette en plus augmente le taux d'intérêt de 0,03 à 0,04 point.",
+    "low": 0.0003,
+    "high": 0.0004,
+    "limits": "Mesuré aux États-Unis ; chiffre vu dans une source secondaire.",
+    "trust": "débattu",
+    "checked": "résumé"
+  },
+  "lewisbeck2000": {
+    "reference": "Lewis-Beck, M. et Stegmaier, M. (2000), Economic Determinants of Electoral Outcomes, Annual Review of Political Science",
+    "url": "https://doi.org/10.1146/annurev.polisci.3.1.183",
+    "claim": "Une bonne économie garde les dirigeants au pouvoir, une mauvaise les en chasse.",
+    "limits": "Donne le sens de l'effet, pas sa valeur.",
+    "trust": "solide",
+    "checked": "résumé"
+  },
+  "ponticelli2020": {
+    "reference": "Ponticelli, J. et Voth, H.-J. (2020), Austerity and Anarchy, Journal of Comparative Economics",
+    "url": "https://www.kellogg.northwestern.edu/faculty/ponticelli/files/Ponticelli_05_AusterityAnarchy_JCEC.pdf",
+    "claim": "Couper les dépenses provoque des troubles ; augmenter les impôts n'a que peu d'effet.",
+    "limits": "Europe, de 1919 à 2008.",
+    "trust": "débattu",
+    "checked": "article"
+  }
+}

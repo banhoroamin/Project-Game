@@ -1,4 +1,4 @@
-## Données du jeu (copies de src/data), lues une seule fois.
+## Données du jeu (data/*.json), lues une seule fois.
 class_name GameData
 extends RefCounted
 
@@ -18,3 +18,8 @@ static func traits() -> Array: return _read("traits").traits
 static func rules() -> Dictionary: return _read("rules")
 static func game_texts() -> Dictionary: return _read("game-texts")
 static func field() -> Dictionary: return _read("field")
+static func sources() -> Dictionary: return _read("sources")
+## Valeur tirée d'une étude (voir sources.json).
+static func study(key: String) -> float: return rules().study[key].value
+## Réglage de jeu, inventé.
+static func play(key: String) -> float: return rules().play[key]
