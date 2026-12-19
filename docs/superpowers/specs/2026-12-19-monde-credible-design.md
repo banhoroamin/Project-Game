@@ -20,7 +20,8 @@ Après avoir joué à la 0.4, l'auteur constate trois choses :
 - La limite de 20 ans disparaît. Tous les 10 ans, un bilan s'affiche et la partie continue.
 - **L'effondrement n'est plus une fin** : c'est le dernier palier, et on continue à gouverner les ruines.
 - On peut **quitter le pouvoir** quand on veut, et lire ses mémoires.
-- Être battu ou renversé mène à l'**exil**, d'où l'on peut reprendre le pouvoir (voir plus bas, version 0.6). Dans la 0.5, cela termine encore la partie.
+- Battu aux élections, censuré ou renversé, le dirigeant choisit : **partir** (fin de la partie dans la 0.5, exil dans la 0.6) ou **s'accrocher au fauteuil**.
+- **S'accrocher marche toujours, et abîme toujours le pays** : stabilité, confiance, richesse et relations baissent. Annuler une élection perdue, ou s'accrocher une deuxième fois, rend le régime autoritaire. Sans cela, une révolte couperait la « pire partie » bien avant la ruine.
 
 ### 2. Les promesses deviennent des quêtes
 - Une quête est proposée à l'arrivée au pouvoir. On peut la **refuser**.
@@ -116,21 +117,27 @@ Les montants sont en pourcentage du PIB. Un tour = un an.
 - En démocratie, couper les dépenses fâche bien plus qu'augmenter les impôts (Ponticelli et Voth).
 
 ### Ce que l'essai des formules a montré
-Un script jetable a simulé 40 ans d'un pays moyen, avec une politique idéale, aucune politique, puis la pire politique.
+Un [script jetable](essais/modele-economie.py) a simulé 40 ans dans 400 pays tirés au hasard, riches ou pauvres, avec six stratégies. Il sert de référence pour les formules et les valeurs. Le score du pays va de 0 à 100 ; il vaut 48 au départ pour un pays médian.
 
-| Richesse par habitant après 40 ans | Partie parfaite | Sans rien faire | Pire partie |
+| Stratégie | Score final (médiane) | Richesse par habitant | Extrême atteint |
 |---|---|---|---|
-| Au rythme réel | × 2,3 | × 1,6 | × 0,55 |
-| **Au rythme du jeu** (3 fois plus rapide) | **× 14** (pointe de croissance à plus de 10 % par an) | × 5,7 | **× 0,32** (4 faillites) |
+| Partie parfaite | 89 | × 4,9 | Superpuissance (80) dans 71 % des pays, vers l'an 25 |
+| Correcte | 57 | × 1,8 | Non |
+| Tout dépenser | 55 | × 1,1, avec 5 faillites | Non |
+| Reconduire chaque année | 28 | × 0,6 | Non |
+| Tout couper | 9 | × 0,1 | Ruine |
+| Pire partie | 2 | × 0,1 | Ruine (18) dans tous les pays, vers l'an 18 |
 
-Les deux extrêmes sont donc atteignables. L'essai a aussi montré quatre pièges :
+Les pays très pauvres n'atteignent pas tous la superpuissance en 40 ans : il leur faut plus de temps. La technologie, les relations et l'autonomie sont simplifiées dans le script, donc le réglage sera refait dans le vrai jeu.
+
+L'essai a aussi montré quatre pièges :
 
 | Piège | Réponse |
 |---|---|
-| **Ne rien faire rapporte beaucoup trop** au rythme du jeu. | L'usure, réglée pour qu'un pays laissé à lui-même finisse médiocre. Pas encore essayée. |
-| **Sans limite, la dette s'emballe à l'infini.** | Les prêteurs refusent à partir d'un niveau propre au pays : plan d'aide sous conditions, ou faillite. On peut faire faillite plusieurs fois. |
-| **Couper une dépense sans rôle est gratuit**, donc toujours gagnant. | Chaque poste a un rôle : couper la police augmente la corruption et l'instabilité, couper l'administration réduit les impôts encaissés, etc. |
-| **Accumuler un trésor sans fin** est possible. | Les habitants réclament de le dépenser : la colère monte quand l'État est très riche |
+| **Ne rien faire rapportait trop.** | L'usure : sans réforme pendant plus d'un an, l'école, l'honnêteté et la confiance baissent chaque année. |
+| **Sans limite, la dette s'emballe, et dépenser toujours plus gagnait.** | Les prêteurs refusent à partir d'un niveau propre au pays. La faillite coûte très cher en confiance, et laisse une trace durable. On peut faire faillite plusieurs fois. |
+| **Couper une dépense sans rôle est gratuit**, donc toujours gagnant. | Chaque poste a un rôle, et les habitants attendent plus de chacun quand le pays s'enrichit. |
+| **Accumuler un trésor sans fin** est possible. | Les habitants réclament de le dépenser : la colère monte quand l'État est très riche. |
 
 ## Le catalogue de sources
 C'est un outil de construction, **invisible dans le jeu** : il sert à garder un monde cohérent.
@@ -178,7 +185,7 @@ C'est un outil de construction, **invisible dans le jeu** : il sert à garder un
 ### Vérifications
 - Un test par mécanisme, avec un cas calculé à la main.
 - Des **parties simulées** : 1 000 pays sur 40 ans, sans nombre infini ni blocage.
-- Des **joueurs automatiques** aux stratégies simples (tout couper, tout dépenser, ne rien faire, reconduire). Aucune ne doit gagner presque toujours. « Partie parfaite » doit pouvoir atteindre la superpuissance et « pire partie » la ruine, en 25 à 40 ans, quel que soit le pays de départ.
+- Des **joueurs automatiques** aux stratégies simples (tout couper, tout dépenser, ne rien faire, reconduire). Aucune ne doit gagner presque toujours. En 40 ans, « partie parfaite » doit atteindre la superpuissance dans au moins 60 % des pays, et « pire partie » la ruine dans au moins 90 %.
 - Une **comparaison avec de vrais pays**, de 1990 à 2019, avec les réglages de jeu coupés : on attend le bon ordre de grandeur.
 
 ## L'ordre des versions
