@@ -1,0 +1,210 @@
+# Version 0.5 : un monde crédible, à commencer par l'économie
+
+## Pourquoi
+Après avoir joué à la 0.4, l'auteur constate trois choses :
+- il y a trop peu de décisions et d'événements, et plus rien à faire une fois le budget vide ;
+- la promesse ne doit pas être l'objectif principal ;
+- le jeu doit reposer sur de vraies théories plutôt que sur des chiffres inventés.
+
+Ces théories doivent apporter **un monde crédible et complexe**, avec **une touche d'apprentissage légère, simplifiée et drôle**.
+
+**C'est réussi si :**
+- il y a chaque année une vraie décision à prendre, même sans argent ;
+- la même décision n'a pas le même effet dans un pays riche et dans un pays pauvre ;
+- chaque effet important s'explique en deux phrases, avec une source ;
+- l'auteur continue une partie au-delà de 20 ans parce qu'il en a envie.
+
+## Ce qui change pour le joueur
+
+### 1. La partie libre
+- La limite de 20 ans disparaît. Tous les 10 ans, un bilan s'affiche et la partie continue.
+- La partie s'arrête si le dirigeant est battu aux élections, censuré ou renversé, si l'État s'effondre, ou s'il choisit de **quitter le pouvoir**.
+
+### 2. Les promesses deviennent des quêtes
+- Une quête est proposée à l'arrivée au pouvoir. On peut la **refuser**.
+- Réussie, elle rapporte du capital politique et une scène. Ratée, elle coûte un peu de popularité et une moquerie. Elle ne termine jamais la partie.
+- Une fois la quête finie, abandonnée ou refusée, une nouvelle est proposée l'année suivante, adaptée à l'état du pays (par exemple « Faire passer la dette sous 60 % »).
+
+### 3. Un vrai budget chaque année
+Le Conseil s'ouvre sur le budget. Il reprend celui de l'année précédente : **un clic suffit pour le reconduire**, donc personne n'est obligé de tout régler.
+
+```
+BUDGET 2031                         pour 100 de richesse produite
+Recettes                  Dépenses
+ Impôt sur le revenu  16   École                 4,5  [-] [+]
+ Taxe sur les achats  13   Santé                 8    [-] [+]
+ Impôt des sociétés    5   Retraites et aides   15    [-] [+]
+                           Routes, ports, réseaux 3   [-] [+]
+                           Police et armée       3    [-] [+]
+                           Administration        5    [-] [+]
+                           Intérêts de la dette  1,7
+ Total                34   Total                40,2
+ Déficit : 6,2. « Votre banquier demande à vous voir. Avec un témoin. »
+
+ La conseillère Offre prévoit :    croissance 1,4 %
+ Le conseiller Demande prévoit :   croissance 2,1 %
+```
+- Si le budget est en déficit, l'État **emprunte**. Il n'y a plus de « budget vide », mais une dette, des intérêts, et des prêteurs qui finissent par refuser.
+- **Un changement léger est gratuit.** Un changement important passe au Parlement : il coûte du capital politique, ou un 49.3. En régime autoritaire, c'est un décret à signer.
+- Les deux conseillers prévoient l'effet de chaque changement, chacun avec sa théorie. Quand les chercheurs ne sont pas d'accord, la vraie valeur est tirée par la graine du pays, dans la fourchette connue : selon le pays, c'est l'un ou l'autre qui voit le plus juste. Le bilan dit qui avait raison.
+
+### 4. Plus de mesures et d'événements
+- **De 12 à 24 mesures, et de 15 à 30 événements.** Les nouveautés portent surtout sur l'économie. Les autres domaines seront enrichis quand ils seront refaits.
+- Une mesure est une réforme ou un chantier. Son prix est en part de la richesse nationale. Les mesures actuelles sont converties avec l'équivalence déjà présente dans le moteur : 1 point de budget = 0,5 % du PIB.
+- L'auteur trie la liste proposée en annexe avant qu'elle soit codée.
+
+### 5. La touche d'apprentissage
+Chaque effet important du bilan a une cause, une blague et un bouton « Pourquoi ? » :
+
+> **Baisse d'impôts : recettes −1,2**
+> « Baisser les impôts pour en récolter plus, ça marche. Surtout quand ils sont à 90 %. »
+> *Pourquoi ?* Une baisse d'impôts fait travailler et déclarer un peu plus, mais rarement assez pour se payer toute seule. *(Courbe de Laffer. Source : Trabandt et Uhlig, 2011.)*
+
+- L'explication fait deux phrases au maximum. On peut toujours l'ignorer.
+- Les fiches déjà lues sont rangées dans un « Carnet du dirigeant ».
+- Le chiffre reste écrit à part de la blague.
+
+## Le modèle économique
+Les montants sont en pourcentage du PIB. Un tour = un an.
+
+| Mécanisme | Règle | Valeur de départ | Fourchette et source |
+|---|---|---|---|
+| **Rattrapage** | Chaque pays se rapproche de son propre niveau de long terme | 2 % de l'écart par an | 1,7 à 2,4 % : Barro |
+| **Niveau de long terme** | Dépend de l'école, des équipements, de la corruption et des impôts | Voir les lignes suivantes | Modèle de croissance de Solow élargi : Mankiw, Romer et Weil |
+| **École** | Une année d'études de plus élève le niveau de long terme. L'effet met des années à venir. | +9 % | Environ 9 % de salaire en plus : Psacharopoulos et Patrinos. L'appliquer à tout le pays est une simplification. |
+| **Équipements publics** | Le stock s'use et s'entretient | Élasticité 0,106 | 0,083 à court terme, 0,122 à long terme : Bom et Ligthart |
+| **Corruption** | Abaisse le niveau de long terme et les impôts encaissés | Inventée | Source à trouver |
+| **Dépense publique, court terme** | Multiplicateur : 1 de dépense produit moins ou plus de 1 d'activité | 0,8 | 0,6 à 1 : Ramey |
+| **Ouverture** | Dans un petit pays ouvert, une partie de l'effet file à l'étranger | × 0,6 (inventée) | Le sens est établi par Ilzetzki, Mendoza et Végh |
+| **Impôts, court terme** | Une hausse freine l'activité | Tirée par la graine, entre 0,5 et 3 | La plupart des estimations vont de 2 à 3 selon Ramey. La borne basse est inventée, source à trouver. C'est le désaccord entre les deux conseillers. |
+| **Impôts, réaction des gens** | On travaille ou on déclare un peu moins quand l'impôt monte | Élasticité 0,25 | 0,12 à 0,4 : Saez, Slemrod et Giertz |
+| **Impôts encaissés** | Un pays pauvre ou corrompu n'encaisse qu'une partie de l'impôt voté | Inventée, réglée sur les moyennes réelles | 10 à 20 % du PIB dans les pays pauvres, environ 40 % dans les riches : Besley et Persson |
+| **Chômage** | Baisse quand l'activité dépasse la normale (loi d'Okun) | 0,4 | 0,15 au Japon, 0,45 aux États-Unis, 0,85 en Espagne : Ball, Leigh et Loungani |
+| **Dette** | dette = dette × (1 + intérêt) / (1 + croissance) + déficit hors intérêts | Calcul exact | Égalité comptable, reprise par Blanchard |
+| **Taux d'intérêt** | Monte avec la dette au-dessus d'un seuil | +0,035 point par point de dette | 0,03 à 0,04 : Laubach, pour les États-Unis. Le seuil et la hausse plus forte pour un pays fragile sont inventés. |
+
+**Le lien avec la politique, en attendant la version dédiée :**
+- Le chômage et la baisse du niveau de vie font monter la colère, et la croissance aide aux élections (vote économique : Lewis-Beck et Stegmaier).
+- En démocratie, couper les dépenses fâche bien plus qu'augmenter les impôts (Ponticelli et Voth).
+
+### Ce que l'essai des formules a montré
+Un script jetable a simulé 40 ans dans trois pays fictifs : riche, moyen et pauvre. Sans changement, la croissance reste entre 1,6 et 2,3 % par an. Les réactions vont dans le bon sens (avec une valeur basse de 0,5 pour l'effet des impôts ; les valeurs hautes restent à essayer) : une baisse d'impôts accélère la croissance un an, puis surtout la dette ; l'effet de l'école est invisible au bout de 2 ans et net au bout de 20. L'essai a aussi montré quatre pièges :
+
+| Piège | Réponse |
+|---|---|
+| **Les vrais effets sont lents et discrets.** L'école ne rapporte presque rien pendant 10 ans. | Montrer tout de suite un signe visible (classes ouvertes, niveau scolaire, popularité) et la prévision à 10 et 20 ans |
+| **Sans limite, la dette s'emballe à l'infini.** | Les prêteurs refusent à partir d'un niveau propre au pays : plan d'aide sous conditions, ou défaut |
+| **Couper une dépense sans rôle est gratuit**, donc toujours gagnant. | Chaque poste a un rôle : couper la police augmente la corruption et l'instabilité, couper l'administration réduit les impôts encaissés, etc. |
+| **Accumuler un trésor sans fin** est possible. | Les habitants réclament de le dépenser : la colère monte quand l'État est très riche |
+
+## Le catalogue de sources
+- Il vit dans `godot/data/sources.json`. Chaque entrée contient : un identifiant, la référence complète, un lien, ce qu'on en tire, la fourchette, les limites et le niveau de confiance (solide, débattu, fragile).
+- **Chaque chiffre du moteur cite une entrée du catalogue, ou porte `"source": "invented"`.** Un test échoue si ce n'est pas le cas, ou si la valeur sort de la fourchette.
+- On reprend des idées et des ordres de grandeur, on les reformule et on les cite. On ne recopie aucun cours : par exemple, les manuels CORE Econ, gratuits en ligne, sont sous une licence qui interdit l'usage commercial et les adaptations.
+- Données réelles pour les vérifications : Banque mondiale (WDI) et Penn World Table, sous licence CC BY 4.0. Certaines séries de la Banque mondiale ont une autre licence, à contrôler une par une.
+
+### Premières sources
+« Article » : chiffre lu dans l'article. « Résumé » : chiffre vu dans un résumé ou un extrait trouvé par la recherche, **à relire dans l'article avant de coder la règle**.
+
+| Source | Contrôle |
+|---|---|
+| [Saez, Slemrod et Giertz, 2012, The Elasticity of Taxable Income](https://eml.berkeley.edu/~saez/saez-slemrod-giertzJEL09elasticity.pdf) | Article (version de 2009) |
+| [Barro, 2015, Convergence and Modernisation](https://www.nber.org/papers/w18295) | Résumé |
+| [Mankiw, Romer et Weil, 1992, A Contribution to the Empirics of Economic Growth](https://www.nber.org/papers/w3541) | Résumé |
+| [Psacharopoulos et Patrinos, 2018, Returns to Investment in Education](https://documents1.worldbank.org/curated/zh/442521523465644318/pdf/WPS8402.pdf) | Résumé |
+| [Bom et Ligthart, 2014, Productivity of Public Capital](https://econpapers.repec.org/RePEc:bla:jecsur:v:28:y:2014:i:5:p:889-916) | Résumé |
+| [Ramey, 2019, Ten Years after the Financial Crisis](https://www.nber.org/papers/w25531) | Résumé |
+| [Ilzetzki, Mendoza et Végh, 2013, How Big (Small?) are Fiscal Multipliers?](https://www.nber.org/papers/w16479) | Résumé |
+| [Besley et Persson, 2014, Why Do Developing Countries Tax So Little?](https://eprints.lse.ac.uk/66002/) | Résumé |
+| [Trabandt et Uhlig, 2011, The Laffer Curve Revisited](https://www.nber.org/papers/w15343) | Résumé |
+| [Ball, Leigh et Loungani, 2017, Okun's Law: Fit at 50?](https://www.nber.org/papers/w18668) | Résumé |
+| [Blanchard, 2019, Public Debt and Low Interest Rates](https://www.nber.org/papers/w25621) | Résumé |
+| [Laubach, 2009, Interest Rate Effects of Budget Deficits and Debt](https://www.federalreserve.gov/econres/feds/new-evidence-on-the-interest-rate-effects-of-budget-deficits-and-debt.htm) | Résumé, par une source secondaire |
+| [Lewis-Beck et Stegmaier, 2000, Economic Determinants of Electoral Outcomes](https://iro.uiowa.edu/esploro/outputs/journalArticle/Economic-Determinants-of-Electoral-Outcomes/9984025658302771) | Résumé |
+| [Ponticelli et Voth, 2020, Austerity and Anarchy](https://www.kellogg.northwestern.edu/faculty/ponticelli/files/Ponticelli_05_AusterityAnarchy_JCEC.pdf) | Résumé |
+
+## Approches
+| Approche | Verdict |
+|---|---|
+| A. Garder le moteur et remplacer les chiffres inventés | Rapide, mais on reste bloqué sans budget et l'effet est le même partout. Exclue. |
+| **B. Un petit modèle reconnu par domaine, tous reliés (choisie par l'auteur)** | La complexité vient des liens, et chaque effet reste explicable. Demande de refaire une grande partie du moteur. |
+| C. Un modèle de niveau recherche, avec des milliers de ménages simulés | Très long à régler et difficile à expliquer. Possible plus tard, un domaine à la fois. |
+
+## Comment c'est construit
+- **Godot devient la seule version** (accord de l'auteur). `src/` ne reçoit plus de nouveautés. Les parties de référence et la copie des données s'arrêtent : `godot/data/` devient la seule source. `CLAUDE.md`, le README et les commandes de test sont mis à jour en conséquence.
+- **Un fichier par domaine** dans `godot/engine/`. Chaque domaine lit l'état au début de l'année et rend des changements avec leur cause. C'est ce qui permettra d'en remplacer un plus tard (approche C) sans toucher aux autres.
+- **Les règles du moteur restent** : aucun nœud, aucun hasard hors de la graine, aucune date. Même graine et mêmes décisions, même résultat.
+- **Les prévisions des conseillers** utilisent le vrai moteur avec leurs propres valeurs, prises dans les fourchettes du catalogue. Elles ne révèlent pas les événements à venir.
+- **Les anciennes sauvegardes** ne peuvent pas être converties. Le jeu le dit clairement et propose une nouvelle partie.
+- **Le mode admin** reste, avec l'accès à la dette et aux taux.
+- **Les visuels** ne changent pas : pas de nouveau modèle 3D.
+
+### Vérifications
+- Un test par mécanisme, avec un cas calculé à la main.
+- Des **parties simulées** : 1 000 pays sur 40 ans, sans valeur absurde (croissance moyenne entre −2 et 8 %, aucun nombre infini).
+- Des **joueurs automatiques** aux stratégies simples (tout couper, tout dépenser, ne rien faire, reconduire). Aucune ne doit gagner presque toujours.
+- Une **comparaison avec de vrais pays** : quelques pays de départs différents, de 1990 à 2019. On attend le bon ordre de grandeur, pas une prédiction.
+
+## L'ordre des versions
+1. **0.5, ce document.** D'abord la partie libre et les quêtes, puis le budget et le modèle, puis les mesures et événements, enfin les explications et le réglage. Le jeu reste jouable à chaque étape.
+2. **0.6 Démographie** : population par âge, naissances, retraites, migrations. Les calculs sont solides et pèsent directement sur le budget.
+3. **0.7 Politique** : groupes d'électeurs, partis, presse, soutiens du régime.
+4. **0.8 Géopolitique** : commerce selon la taille et la distance, alliances, sanctions.
+
+Les versions 0.6 à 0.8 auront chacune leur propre document. Les étapes « monde actuel », « récit » et « mode histoire » prévues avant viennent ensuite.
+
+## Hors de la 0.5
+Monnaie, inflation et banque centrale ; ménages simulés ; refonte de la démographie, de la politique et de la géopolitique ; changement du rôle du capital politique, que l'auteur préfère laisser tel quel pour l'instant ; nouveaux modèles 3D ; suite de la partie dans l'opposition après une défaite.
+
+## À éviter
+- Un tableur : on doit pouvoir jouer sans lire une formule.
+- Une leçon : l'humour d'abord, l'explication pour qui la demande.
+- Une idéologie : le jeu ne dit pas quelle école a raison quand les chercheurs ne sont pas d'accord.
+- Une fausse précision : le jeu s'inspire de vraies études, il ne prédit rien.
+- Une blague aux dépens des victimes : elle vise le pouvoir, les conseillers et les banquiers.
+
+## Choix faits par le rédacteur (à vérifier par l'auteur)
+- Trois impôts et six postes de dépenses : assez pour faire des choix, assez peu pour tenir sur un écran.
+- Un bilan tous les 10 ans.
+- Un changement important de budget utilise le capital politique ou le 49.3, avec les règles actuelles. Seul l'usage est étendu.
+- Deux conseillers économiques, « Offre » et « Demande ». Leurs noms et leurs caractères restent à inventer.
+- Les promenades, la foule et les tomates ne changent pas.
+
+## Laissé au choix de la personne qui construit
+La disposition exacte de l'écran du budget, le seuil entre changement léger et important, les quêtes supplémentaires, les valeurs marquées « inventées » et le choix des vrais pays de comparaison.
+
+## Annexe : idées de mesures et d'événements à trier
+
+**Douze mesures nouvelles**
+
+| Mesure | Ce qu'elle fait | Le piège |
+|---|---|---|
+| Retraite plus tardive | Moins de dépenses, plus de travailleurs | Grosse colère tout de suite, gain lent |
+| Salaire minimum | Plus de revenus en bas de l'échelle | Effet sur l'emploi débattu par les conseillers |
+| Chasse à la fraude fiscale | Plus d'impôts encaissés | Découvre des amis du pouvoir |
+| Privatiser une entreprise publique | Argent immédiat | Recettes perdues ensuite |
+| Nationaliser une entreprise | Recettes futures | Chère, et les voisins se vexent |
+| Simplifier l'administration | Impôts mieux encaissés, moins de paperasse | Commence par la création d'une commission |
+| Droits de douane | Recettes et usines protégées | Prix en hausse, représailles |
+| Zone franche portuaire | Investissements | Moins d'impôts, réputation douteuse |
+| Grand plan de formation | Niveau scolaire en hausse | Rien de visible avant des années |
+| Banque publique d'investissement | Plus d'équipements | Prête surtout à la ville du ministre |
+| Aide aux plus pauvres | Colère et pauvreté en baisse | Coût permanent |
+| Renégocier la dette | Moins d'intérêts | Prêteurs méfiants pendant des années |
+
+**Quinze événements nouveaux**
+1. La note de la dette est abaissée, par une agence qui s'est trompée de pays l'an dernier.
+2. Une multinationale demande une exception fiscale, « juste cette fois », pour la quatrième fois.
+3. Grève des contrôleurs des impôts : la population les soutient étrangement.
+4. Un économiste célèbre recommande l'inverse de ce qu'il recommandait l'an dernier.
+5. Une banque trop importante pour faire faillite fait faillite.
+6. Le pont tout neuf relie deux endroits où personne n'habite.
+7. Les prix de l'énergie flambent.
+8. Un touriste milliardaire veut s'installer, avec ses conditions.
+9. Récession mondiale : le monde entier a pris froid.
+10. Découverte d'une erreur de virgule dans le budget.
+11. Les jeunes diplômés partent travailler à l'étranger.
+12. Une monnaie locale à base de coquillages prend de la valeur.
+13. Le fonds d'aide international propose son soutien et 412 conditions.
+14. Trop-perçu d'impôts : rendre l'argent, ou « ouvrir une réflexion ».
+15. Une usine veut fermer. Le ministre a déjà posé devant avec un casque.
