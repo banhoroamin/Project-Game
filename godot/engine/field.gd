@@ -57,7 +57,8 @@ static func feed(s: Dictionary, report: Dictionary) -> Array[String]:
 	var rng := State.year_rng(s, "feed")
 	var hidden: bool = s.country.institutions.angerHidden
 	var lines := []
-	var sources: Array = Causes.main(report, hidden).main.map(func(e): return e.source)
+	# Un « déficit » qui réduit la dette n'a rien d'une plainte.
+	var sources: Array = Causes.main(report, hidden).main.filter(func(e): return e.source != "deficit" or e.impact.debt > 0).map(func(e): return e.source)
 	if s.event == "faillite":
 		sources.push_front("faillite")
 	for source in sources:

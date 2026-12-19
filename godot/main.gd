@@ -1,6 +1,7 @@
 ## La partie complète : fiche → arrivée et première quête → Conseil → vote → saison sur l'île
 ## → retour au palais (fin d'année) → bilan → Conseil suivant → … → fin.
-## Options : --seed=N, --admin, --auto=dossier (3 années jouées seules, avec captures).
+## Options : --seed=N, --admin, --auto=dossier (3 années jouées seules, avec captures),
+## --worst=dossier (30 ans avec le pire dirigeant, une capture à chaque nouveau palier).
 extends Node3D
 
 const DOOR_RADIUS := 4.0
@@ -32,7 +33,7 @@ func _ready() -> void:
 	_rng.randomize()
 	var args := Args.read()
 	_admin_allowed = args.has("admin") or OS.is_debug_build()
-	if args.has("auto"):
+	if args.has("auto") or args.has("worst"):
 		save_path = "user://auto.json"
 		Save.clear(save_path)
 	office = Office.new()
@@ -70,6 +71,8 @@ func _ready() -> void:
 	_open_country(seed_value)
 	if args.has("auto"):
 		_autoplay(args.auto)
+	elif args.has("worst"):
+		_autoworst(args.worst)
 
 # --- Pays et île -----------------------------------------------------------
 
@@ -185,6 +188,7 @@ func _enter_council() -> void:
 	admin.show_state(_state())
 	council.open(_state())
 	council.visible = true
+	hud.beside_council(true)
 
 func _decide(id: String, mode: String) -> void:
 	var before := _state()
@@ -265,6 +269,7 @@ func _enter_season() -> void:
 	leader.camera.current = true
 	crowd.process_mode = Node.PROCESS_MODE_INHERIT
 	_refresh_field()
+	hud.beside_council(false)
 	hud.say("Saison %d. Rentrez au palais quand vous voulez terminer l’année." % int(_state().year), 5.0)
 
 func _refresh_field() -> void:
@@ -420,13 +425,24 @@ func _autoplay(dir: String) -> void:
 	await _shot(dir, "01-fiche", 40)
 	_show_arrival()
 	await _shot(dir, "02-arrivee")
-	_start(true)
+	_start(false)   # première quête refusée, la suivante sera acceptée
 	for year in 3:
 		var n := "y%d" % (year + 1)
+		if _state().offer != null:
+			await _shot(dir, n + "-a-quete")
+			_answer_quest("accept")
 		await _shot(dir, n + "-a-conseil")
 		if _state().event != null:
 			_answer("a" if Turn.can_answer(_state(), "a") else "b")
 			await _shot(dir, n + "-b-apres-evenement")
+		for k in 3:
+			council.budget_view.plus.school.pressed.emit()
+		await _shot(dir, n + "-b-budget")
+		var draft: Dictionary = council.budget_view.draft
+		var cost := Budget.vote_cost(_state(), draft)
+		_vote_budget(draft, "free" if cost.free else ("negotiate" if _state().vars.capital >= cost.capital else "force"))
+		await _shot(dir, n + "-b-budget-vote", 60)
+		parliament.skip()
 		for id in council.cards:
 			var o := Turn.options(_state(), id)
 			if o.negotiate or o.force:
@@ -448,8 +464,34 @@ func _autoplay(dir: String) -> void:
 		await _shot(dir, n + "-h-porte", 10)
 		_end_year()
 		await _shot(dir, n + "-i-bilan")
-		if _state().fall != null:
-			break
+		if year == 1 and _state().fall == null:
+			_state().fall = "defaite"   # pour voir l'écran de choix et « s'accrocher »
 		_close_report()
+		if _state().fall != null:
+			await _shot(dir, n + "-j-chute")
+			_cling()
 	print("partie automatique : année ", int(_state().year), ", chute : ", _state().fall)
+	get_tree().quit()
+
+func _autoworst(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	_start(false)
+	var seen := [Tiers.index(_state())]
+	for year in 30:
+		session.state = Bots.decide(_state(), "pire", year)
+		_end_year()
+		var tier := Tiers.index(_state())
+		if tier in seen:
+			continue
+		seen.append(tier)
+		var n := "an%02d-%s" % [year + 1, Tiers.id_of(tier)]
+		await _shot(dir, n + "-bilan")
+		_enter_season()
+		await _shot(dir, n + "-ile", 60)
+	_show(null)
+	council.visible = false
+	_overview()
+	hud.visible = false
+	await _shot(dir, "fin-ciel")
+	print("pire partie : année ", int(_state().year), ", palier ", Tiers.id_of(Tiers.index(_state())))
 	get_tree().quit()

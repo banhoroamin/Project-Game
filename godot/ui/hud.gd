@@ -73,7 +73,8 @@ func show_state(s: Dictionary) -> void:
 		var masked: bool = k == "anger" and hidden
 		_gauges[k][0].text = "%s  %s" % [Labels.GAUGE_LABELS[k], "Non disponible" if masked else str(roundi(g[k]))]
 		_gauges[k][1].value = 0.0 if masked else g[k]
-	_money.text = "Dette %s %%\nCapital %s" % [Labels.whole(s.vars.debt), Labels.number(s.vars.capital)]
+	var debt: float = s.vars.debt
+	_money.text = "%s %s %%\nCapital %s" % ["Dette" if debt >= 0 else "Réserves", Labels.whole(absf(debt)), Labels.number(s.vars.capital)]
 	var goal: Variant = Labels.goal_text(s)
 	_goal.text = "" if goal == null else "%s (%s)\n%s" % [goal.name, goal.now, goal.target]
 
@@ -81,6 +82,14 @@ func say(text: String, seconds := 6.0) -> void:
 	_message.text = text
 	_message.visible = true
 	_message_left = seconds
+
+## Pendant le Conseil, le message se range à gauche du panneau au lieu de passer derrière.
+func beside_council(on: bool) -> void:
+	_message.custom_minimum_size.x = 560 if on else 720
+	_message.size.x = _message.custom_minimum_size.x
+	_message.set_anchors_preset(Control.PRESET_TOP_LEFT if on else Control.PRESET_CENTER_TOP)
+	_message.offset_left = 24.0 if on else -360.0
+	_message.offset_top = 84
 
 func quiet() -> void:
 	_message_left = 0.0

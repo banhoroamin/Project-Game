@@ -3,6 +3,9 @@ class_name Card
 extends Control
 
 var body: VBoxContainer
+## Sous le texte : reste visible quand le texte défile.
+var footer: VBoxContainer
+var _scroll: ScrollContainer
 
 func _init(width := 640.0, dim := true) -> void:
 	theme = Style.theme()
@@ -18,16 +21,33 @@ func _init(width := 640.0, dim := true) -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(width, 0)
 	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(column)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
-	panel.add_child(body)
+	_scroll.add_child(body)
+	footer = VBoxContainer.new()
+	column.add_child(footer)
+	body.minimum_size_changed.connect(_fit)
+	resized.connect(_fit)
+
+## La carte grandit avec son texte, puis défile quand l'écran est plein.
+func _fit() -> void:
+	if is_inside_tree():
+		var room := size.y - footer.get_combined_minimum_size().y - 80
+		_scroll.custom_minimum_size.y = clampf(body.get_combined_minimum_size().y, 0, maxf(120, room))
 
 func line(text: String, size := 18, color := Style.INK) -> Label:
 	var l := Style.label(text, size, color)
 	body.add_child(l)
 	return l
 
-func action(text: String, sub := "", accent := Style.INK) -> Button:
+func action(text: String, sub := "", accent := Style.INK, below := false) -> Button:
 	var b := Style.button(text, sub, accent)
-	body.add_child(b)
+	(footer if below else body).add_child(b)
 	return b

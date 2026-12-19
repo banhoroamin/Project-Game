@@ -91,3 +91,12 @@ func test_feed_mentions_bankruptcy() -> void:
 	s.event = "faillite"
 	var all: Array = GameData.game_texts().feed.causes.get("faillite", [])
 	check(all.any(func(t): return Field.feed(s, _report(s))[0].ends_with(t)), "la faillite n'est pas mentionnée")
+
+func test_feed_does_not_mourn_a_shrinking_debt() -> void:
+	for seed in 60:
+		var s := _at(3, seed)
+		var r := _report(s, "deficit")
+		r.entries[0].impact.debt = -25.0
+		for line in Field.feed(s, r):
+			for t in GameData.game_texts().feed.causes.deficit:
+				check(not line.ends_with(t), "on parle de déficit alors que la dette baisse")

@@ -65,3 +65,12 @@ func test_complaints_change_with_tier() -> void:
 			check(said in t.ruine, "plainte d'un autre palier")
 		else:
 			check(said in t.hidden, "plainte imprudente en dictature : " + said)
+
+func test_goat_leaves_room_for_the_camera() -> void:
+	for seed in 12:
+		var island := _island(seed)
+		island.show_tier(0)
+		for n in island.decor.standing():
+			if n.get_meta("kind") == "goat":
+				check(n.position.distance_to(island.season_start()) >= 9.0, "graine %d : chèvre devant la caméra" % seed)
+		island.free()

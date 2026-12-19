@@ -101,3 +101,21 @@ func test_hud_shows_tier_and_rank() -> void:
 	var text := _texts(hud)
 	check(text.contains(GameData.game_texts().tiers[Tiers.id_of(s.tier)].name) and text.contains("sur 195"), text)
 	hud.free()
+
+func test_report_button_never_scrolls_away() -> void:
+	var game := _played(_country("parlementaire"))
+	var view := YearReport.new(game.state, game.report)
+	var scroll := view.find_children("*", "ScrollContainer", true, false)
+	same(scroll.size(), 1, "le bilan ne défile pas")
+	if scroll.size() == 1:
+		check(scroll[0].find_children("*", "Button", true, false).is_empty(), "le bouton défile avec le texte")
+	check(not view.find_children("*", "Button", true, false).is_empty(), "bouton absent")
+	view.free()
+
+func test_negative_debt_is_called_reserves() -> void:
+	var hud := Hud.new()
+	var s := State.new_game(Generator.generate(4))
+	s.vars.debt = -82.0
+	hud.show_state(s)
+	check(_texts(hud).contains("Réserves 82 %"), "dette négative mal écrite")
+	hud.free()

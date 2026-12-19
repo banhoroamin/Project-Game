@@ -281,8 +281,8 @@ func _statue() -> void:
 ## La chèvre, en poste près de la porte.
 func _goat() -> void:
 	var door := _flat(_island.door())
-	for offset in [Vector2(5.5, 1.5), Vector2(-5.5, 1.5), Vector2(6, 6), Vector2(-6, 6), Vector2(6, 11), Vector2(-6, 11), Vector2(12, 8), Vector2(-12, 8)]:
-		if not _free(door + offset, 0.5):
+	for offset in [Vector2(5.5, 1.5), Vector2(-5.5, 1.5), Vector2(6, 6), Vector2(-6, 6), Vector2(6, 11), Vector2(-6, 11), Vector2(12, 8), Vector2(-12, 8), Vector2(12, 0), Vector2(-12, 0), Vector2(14, -6), Vector2(-14, -6), Vector2(0, -14)]:
+		if not _free(door + offset, 0.5) or (door + offset).distance_to(_flat(_island.season_start())) < 9.0:
 			continue
 		var n := _put("goat", door + offset, 1.0)
 		n.rotation.y = 0.7 * signf(-offset.x)

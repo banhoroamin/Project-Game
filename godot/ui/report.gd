@@ -26,6 +26,6 @@ func _init(s: Dictionary, report: Dictionary) -> void:
 	line("Sur le réseau de l’île", 18)
 	for message in Field.feed(s, report):
 		line(message, 15, Style.SOFT)
-	var b := action("Et maintenant ?" if s.fall != null else "Commencer %d" % int(s.year), "", Style.FORCE)
+	var b := action("Et maintenant ?" if s.fall != null else "Commencer %d" % int(s.year), "", Style.FORCE, true)
 	b.pressed.connect(func(): close.emit())
 	b.grab_focus.call_deferred()

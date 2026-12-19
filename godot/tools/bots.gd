@@ -101,6 +101,14 @@ static func _answer(s: Dictionary, policy: String) -> Dictionary:
 			return r.state
 	return s
 
+## Tout ce que fait un robot avant de terminer l'année `year` (0 pour la première).
+static func decide(s: Dictionary, policy: String, year: int) -> Dictionary:
+	if s.fall != null:
+		s = Turn.act(s, {"type": "cling"}).state
+	if s.event != null:
+		s = _answer(s, policy)
+	return _measures(_vote(s, policy, year), policy, year)
+
 ## Joue `years` années. Renvoie { state, tiers (palier de chaque année), stuck, broken, falls }.
 static func play(seed: int, policy: String, years := 40) -> Dictionary:
 	var s := State.start_game(Generator.generate(seed))
@@ -108,11 +116,7 @@ static func play(seed: int, policy: String, years := 40) -> Dictionary:
 	for year in years:
 		if s.fall != null:
 			out.falls += 1
-			s = Turn.act(s, {"type": "cling"}).state
-		if s.event != null:
-			s = _answer(s, policy)
-		s = _vote(s, policy, year)
-		s = _measures(s, policy, year)
+		s = decide(s, policy, year)
 		var r := Turn.act(s, {"type": "end"})
 		if r.has("error"):
 			out.stuck += 1
