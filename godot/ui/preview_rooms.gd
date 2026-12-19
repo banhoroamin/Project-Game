@@ -1,4 +1,4 @@
-## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--tab=N] [--event=prix] --seed=4 --shot=f.png
+## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--tab=N] [--event=prix] [--measure=coco] --seed=4 --shot=f.png
 extends Node3D
 
 func _ready() -> void:
@@ -46,7 +46,7 @@ func _ready() -> void:
 		var room := Parliament.new()
 		add_child(room)
 		room.camera.current = true
-		var w: Dictionary = Labels.words("impots")
+		var w: Dictionary = Labels.words(args.get("measure", "impots"))
 		room.play(view, "Adopté" if view == "vote" else Labels.force_name(s) if view == "force" else "Décret", w.name + " : " + (Labels.force_text(s, 0) if view != "vote" else w.pitch))
 		if args.has("sign"):
 			for k in int(args.sign):

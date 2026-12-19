@@ -163,7 +163,7 @@ func _card(s: Dictionary, d: Dictionary) -> Control:
 		return panel
 	box.add_child(Style.label(Labels.cost_text(d.cost), 16, Style.SOFT))
 	if d.get("election", false):
-		box.add_child(Style.parts([{"good": true, "text": "victoire, capital %s" % Labels.signed(GameData.rules().elections.capital)}, {"good": false, "text": "défaite, fin de partie"}], ""))
+		box.add_child(Style.parts([{"good": true, "text": "victoire, capital %s" % Labels.signed(GameData.rules().elections.capital)}, {"good": false, "text": "défaite, départ ou crise"}], ""))
 	else:
 		var row := HBoxContainer.new()
 		row.add_child(Style.label("Dans %s :" % _years(int(Turn.delay_of(s, d))), 16, Style.SOFT, false))

@@ -221,6 +221,7 @@ func _ceremony(mode: String, title: String, pitch: String) -> void:
 	var forced: int = s.taken.filter(func(x): return x.forced).size()
 	council.visible = false
 	parliament.camera.current = true
+	hud.quiet()   # un message resté affiché cacherait le titre de la scène
 	if not State.is_democracy(s):
 		parliament.play("decree", "Décret", "%s : %s" % [title, Labels.force_text(s, forced - 1)])
 	elif mode == "force":

@@ -90,3 +90,12 @@ func test_new_decree_starts_blank() -> void:
 	same(p.ink, 0.0, "l'encre du décret précédent reste")
 	same(p.strokes(), 0, "le dessin du décret précédent reste")
 	p.free()
+
+## La phrase du décret doit tenir dans une fenêtre 4:3, quitte à passer à la ligne.
+func test_decree_text_fits_a_narrow_window() -> void:
+	var room := Parliament.new()
+	room.play("decree", "Décret", "Payer les fonctionnaires en noix de coco : décret signé.")
+	var away: float = room.camera.position.distance_to(room._subtitle.position)
+	var visible_width := 2 * away * tan(deg_to_rad(room.camera.fov / 2)) * 4 / 3
+	check(room._subtitle.width * room._subtitle.pixel_size <= visible_width, "phrase plus large que l'écran")
+	room.free()

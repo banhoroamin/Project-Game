@@ -64,6 +64,7 @@ func _init() -> void:
 	_subtitle = Shapes.label("", Vector3(0, 8.3, -7.4), 52)
 	_subtitle.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	_subtitle.width = 3600
+	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_TOP   # une phrase longue descend, sans toucher le titre
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_subtitle)
 	var light := OmniLight3D.new()
@@ -116,15 +117,15 @@ func play(what: String, title: String, text: String) -> void:
 	_banner.text = title
 	_subtitle.text = text
 	if what == "decree":
-		_banner.position = _desk.position + Vector3(0, 1.8, -0.85)
-		_subtitle.position = _desk.position + Vector3(0, 1.6, -0.85)
-		_sharp(_banner, 0.001, 300, 50)
-		_sharp(_subtitle, 0.001, 110, 30)
-		_subtitle.width = 15000
+		_banner.position = _desk.position + Vector3(0, 1.65, -0.85)
+		_subtitle.position = _desk.position + Vector3(0, 1.56, -0.85)
+		_sharp(_banner, 0.001, 170, 36)
+		_sharp(_subtitle, 0.001, 85, 24)
+		_subtitle.width = 3000
 		_aim(_desk.position + Vector3(0, 2.45, 1.25), _desk.position + Vector3(0, 1.2, -0.1))
 	else:
 		_banner.position = Vector3(0, 10.5, -7.4)
-		_subtitle.position = Vector3(0, 8.6, -7.4)
+		_subtitle.position = Vector3(0, 9.2, -7.4)
 		_sharp(_banner, 0.01, 160, 14)
 		_sharp(_subtitle, 0.01, 80, 14)
 		_subtitle.width = 3600
