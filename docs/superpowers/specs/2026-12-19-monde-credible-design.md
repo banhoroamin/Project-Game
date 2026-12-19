@@ -1,4 +1,4 @@
-# Version 0.5 : un monde crédible, à commencer par l'économie
+# Version 0.5 : un monde crédible, du paradis au désastre
 
 ## Pourquoi
 Après avoir joué à la 0.4, l'auteur constate trois choses :
@@ -6,19 +6,21 @@ Après avoir joué à la 0.4, l'auteur constate trois choses :
 - la promesse ne doit pas être l'objectif principal ;
 - le jeu doit reposer sur de vraies théories plutôt que sur des chiffres inventés.
 
-Ces théories doivent apporter **un monde crédible et complexe**, avec **une touche d'apprentissage légère, simplifiée et drôle**.
+**Le principe : les théories donnent la direction, le jeu exagère l'ampleur.** Un monde crédible et complexe, où l'on comprend pourquoi les choses arrivent, mais où l'on peut aussi réussir la partie parfaite ou la pire partie possible. Le jeu n'est pas là pour enseigner.
 
 **C'est réussi si :**
 - il y a chaque année une vraie décision à prendre, même sans argent ;
-- la même décision n'a pas le même effet dans un pays riche et dans un pays pauvre ;
-- chaque effet important s'explique en deux phrases, avec une source ;
-- l'auteur continue une partie au-delà de 20 ans parce qu'il en a envie.
+- on peut transformer une petite île en superpuissance, ou en pays le plus mal géré du monde, et les deux sont drôles ;
+- rater est aussi amusant que réussir : on relance une partie juste pour faire pire ;
+- la même décision n'a pas le même effet dans un pays riche et dans un pays pauvre.
 
 ## Ce qui change pour le joueur
 
 ### 1. La partie libre
 - La limite de 20 ans disparaît. Tous les 10 ans, un bilan s'affiche et la partie continue.
-- La partie s'arrête si le dirigeant est battu aux élections, censuré ou renversé, si l'État s'effondre, ou s'il choisit de **quitter le pouvoir**.
+- **L'effondrement n'est plus une fin** : c'est le dernier palier, et on continue à gouverner les ruines.
+- On peut **quitter le pouvoir** quand on veut, et lire ses mémoires.
+- Être battu ou renversé mène à l'**exil**, d'où l'on peut reprendre le pouvoir (voir plus bas, version 0.6). Dans la 0.5, cela termine encore la partie.
 
 ### 2. Les promesses deviennent des quêtes
 - Une quête est proposée à l'arrivée au pouvoir. On peut la **refuser**.
@@ -49,22 +51,48 @@ Recettes                  Dépenses
 - Les deux conseillers prévoient l'effet de chaque changement, chacun avec sa théorie. Quand les chercheurs ne sont pas d'accord, la vraie valeur est tirée par la graine du pays, dans la fourchette connue : selon le pays, c'est l'un ou l'autre qui voit le plus juste. Le bilan dit qui avait raison.
 
 ### 4. Plus de mesures et d'événements
-- **De 12 à 24 mesures, et de 15 à 30 événements.** Les nouveautés portent surtout sur l'économie. Les autres domaines seront enrichis quand ils seront refaits.
+- **De 12 à 24 mesures, et de 15 à 30 événements**, plus 6 de chaque réservés aux paliers extrêmes. Les nouveautés portent surtout sur l'économie. Les autres domaines seront enrichis quand ils seront refaits.
 - Une mesure est une réforme ou un chantier. Son prix est en part de la richesse nationale. Les mesures actuelles sont converties avec l'équivalence déjà présente dans le moteur : 1 point de budget = 0,5 % du PIB.
 - L'auteur trie la liste proposée en annexe avant qu'elle soit codée.
 
-### 5. La touche d'apprentissage
-Chaque effet important du bilan a une cause, une blague et un bouton « Pourquoi ? » :
+### 5. Du désastre à la superpuissance
+Le pays a un palier, et une place dans le **classement mondial** des 195 pays, affichée chaque année.
 
-> **Baisse d'impôts : recettes −1,2**
-> « Baisser les impôts pour en récolter plus, ça marche. Surtout quand ils sont à 90 %. »
-> *Pourquoi ?* Une baisse d'impôts fait travailler et déclarer un peu plus, mais rarement assez pour se payer toute seule. *(Courbe de Laffer. Source : Trabandt et Uhlig, 2011.)*
+| Palier | Ce qu'on voit sur l'île | Ce que dit la population |
+|---|---|---|
+| **Superpuissance** | Tours, drapeaux, port plein, dirigeants étrangers qui font la queue au palais | « Les autres pays nous demandent l'heure. » |
+| **Puissance montante** | Chantiers partout, vitrines neuves | « Mon loyer a doublé. C'est bon signe, paraît-il. » |
+| **Pays qui va bien** | Maisons propres, habitants détendus | « Rien à signaler. C'est suspect. » |
+| **Pays moyen** | L'île actuelle | « On a vu pire. On a vu mieux. » |
+| **Pays qui se dégrade** | Façades ternes, nids-de-poule, lampadaires éteints | « Le trou devant chez moi a fêté ses deux ans. » |
+| **Pays en crise** | Magasins fermés, graffitis, files d'attente, poubelles pleines | « Le bus passe. Enfin, il est passé. En mars. » |
+| **Ruine** | Palais fissuré, statue penchée, coupures de courant, chèvre au ministère | « La chèvre a été nommée ministre. Pour l'instant, c'est la meilleure. » |
 
-- L'explication fait deux phrases au maximum. On peut toujours l'ignorer.
-- Les fiches déjà lues sont rangées dans un « Carnet du dirigeant ».
-- Le chiffre reste écrit à part de la blague.
+- **Les effets font boule de neige.** Quand tout va bien, la confiance attire les investissements, qui créent de la richesse et de la confiance. Quand tout va mal, la **défiance** fait fuir l'argent et les diplômés, nourrit la fraude, et vide encore les caisses.
+- **Chaque palier a ses mesures et ses événements.** En haut : accueillir les sommets, racheter la dette des autres, lancer un programme spatial. En bas : payer les fonctionnaires en noix de coco, imprimer des billets de plus en plus longs, louer le drapeau à une marque de soda.
+- **On peut toujours remonter ou retomber.** Une ruine peut se relever, avec du temps. Une superpuissance s'endort si on la néglige.
+- **La population se plaint à tous les paliers**, dans la rue et dans un petit fil de messages au bilan. Seul le sujet change.
+- Deux titres spéciaux récompensent les extrêmes : **« Première puissance mondiale »** et **« 195e sur 195 »**. Le second donne droit à une cérémonie, dans une salle sans électricité.
+- La blague vise l'État et le dirigeant, jamais la misère des habitants. Le chiffre reste écrit à part de la blague.
+
+## La version 0.6 : l'exil et le retour
+Juste après la 0.5, car cette partie forme un jeu en soi.
+
+1. **La chute.** Battu ou renversé, le dirigeant part en exil dans un studio à l'étranger, avec une valise et un portrait officiel trop grand pour le mur.
+2. **L'exil.** Un successeur gouverne, bien ou mal, et le pays change sans nous. Chaque année, on choisit une ou deux actions pour gagner des soutiens : l'armée, la population, les pays étrangers, l'argent.
+3. **Le retour.**
+   - **Par les urnes**, si le pays est une démocratie. C'est plus lent, mais le pays reste stable.
+   - **Par la force**, à tout moment. Les chances de réussite sont affichées et dépendent des soutiens.
+4. **Les conséquences de la force.** Réussie, elle rend le régime autoritaire : décrets sans Parlement et colère masquée, mais relations abîmées, investisseurs en fuite, et des soutiens qui réclament leur dû. Ratée, elle prolonge l'exil. Au troisième échec, retraite définitive et publication des mémoires.
+
+Le ton reste celui du dessin animé : casquettes trop grandes, char en panne à un rond-point, discours coupé par la météo. Aucune violence montrée.
 
 ## Le modèle économique
+**Deux niveaux séparés.** Les valeurs du tableau viennent des études. Par-dessus, trois réglages de jeu, tous inventés, les amplifient :
+- **Le rythme** : les effets lents vont environ 3 fois plus vite que dans la réalité.
+- **La boule de neige** : la confiance et la défiance déplacent le niveau que le pays peut atteindre.
+- **L'usure** : un pays qu'on ne dirige pas se dégrade doucement vers le bas du palier moyen.
+
 Les montants sont en pourcentage du PIB. Un tour = un an.
 
 | Mécanisme | Règle | Valeur de départ | Fourchette et source |
@@ -88,18 +116,26 @@ Les montants sont en pourcentage du PIB. Un tour = un an.
 - En démocratie, couper les dépenses fâche bien plus qu'augmenter les impôts (Ponticelli et Voth).
 
 ### Ce que l'essai des formules a montré
-Un script jetable a simulé 40 ans dans trois pays fictifs : riche, moyen et pauvre. Sans changement, la croissance reste entre 1,6 et 2,3 % par an. Les réactions vont dans le bon sens (avec une valeur basse de 0,5 pour l'effet des impôts ; les valeurs hautes restent à essayer) : une baisse d'impôts accélère la croissance un an, puis surtout la dette ; l'effet de l'école est invisible au bout de 2 ans et net au bout de 20. L'essai a aussi montré quatre pièges :
+Un script jetable a simulé 40 ans d'un pays moyen, avec une politique idéale, aucune politique, puis la pire politique.
+
+| Richesse par habitant après 40 ans | Partie parfaite | Sans rien faire | Pire partie |
+|---|---|---|---|
+| Au rythme réel | × 2,3 | × 1,6 | × 0,55 |
+| **Au rythme du jeu** (3 fois plus rapide) | **× 14** (pointe de croissance à plus de 10 % par an) | × 5,7 | **× 0,32** (4 faillites) |
+
+Les deux extrêmes sont donc atteignables. L'essai a aussi montré quatre pièges :
 
 | Piège | Réponse |
 |---|---|
-| **Les vrais effets sont lents et discrets.** L'école ne rapporte presque rien pendant 10 ans. | Montrer tout de suite un signe visible (classes ouvertes, niveau scolaire, popularité) et la prévision à 10 et 20 ans |
-| **Sans limite, la dette s'emballe à l'infini.** | Les prêteurs refusent à partir d'un niveau propre au pays : plan d'aide sous conditions, ou défaut |
+| **Ne rien faire rapporte beaucoup trop** au rythme du jeu. | L'usure, réglée pour qu'un pays laissé à lui-même finisse médiocre. Pas encore essayée. |
+| **Sans limite, la dette s'emballe à l'infini.** | Les prêteurs refusent à partir d'un niveau propre au pays : plan d'aide sous conditions, ou faillite. On peut faire faillite plusieurs fois. |
 | **Couper une dépense sans rôle est gratuit**, donc toujours gagnant. | Chaque poste a un rôle : couper la police augmente la corruption et l'instabilité, couper l'administration réduit les impôts encaissés, etc. |
 | **Accumuler un trésor sans fin** est possible. | Les habitants réclament de le dépenser : la colère monte quand l'État est très riche |
 
 ## Le catalogue de sources
+C'est un outil de construction, **invisible dans le jeu** : il sert à garder un monde cohérent.
 - Il vit dans `godot/data/sources.json`. Chaque entrée contient : un identifiant, la référence complète, un lien, ce qu'on en tire, la fourchette, les limites et le niveau de confiance (solide, débattu, fragile).
-- **Chaque chiffre du moteur cite une entrée du catalogue, ou porte `"source": "invented"`.** Un test échoue si ce n'est pas le cas, ou si la valeur sort de la fourchette.
+- **Chaque chiffre du moteur cite une entrée du catalogue, ou porte `"source": "invented"`.** Un test échoue si ce n'est pas le cas, ou si la valeur sort de la fourchette. Les trois réglages de jeu sont rangés à part.
 - On reprend des idées et des ordres de grandeur, on les reformule et on les cite. On ne recopie aucun cours : par exemple, les manuels CORE Econ, gratuits en ligne, sont sous une licence qui interdit l'usage commercial et les adaptations.
 - Données réelles pour les vérifications : Banque mondiale (WDI) et Penn World Table, sous licence CC BY 4.0. Certaines séries de la Banque mondiale ont une autre licence, à contrôler une par une.
 
@@ -137,35 +173,40 @@ Un script jetable a simulé 40 ans dans trois pays fictifs : riche, moyen et pau
 - **Les prévisions des conseillers** utilisent le vrai moteur avec leurs propres valeurs, prises dans les fourchettes du catalogue. Elles ne révèlent pas les événements à venir.
 - **Les anciennes sauvegardes** ne peuvent pas être converties. Le jeu le dit clairement et propose une nouvelle partie.
 - **Le mode admin** reste, avec l'accès à la dette et aux taux.
-- **Les visuels** ne changent pas : pas de nouveau modèle 3D.
+- **Les visuels** des paliers se font avec les modèles actuels, des changements de couleur et des formes simples. Les tours peuvent venir du paquet Kenney City Kit (Commercial), déjà téléchargé.
 
 ### Vérifications
 - Un test par mécanisme, avec un cas calculé à la main.
-- Des **parties simulées** : 1 000 pays sur 40 ans, sans valeur absurde (croissance moyenne entre −2 et 8 %, aucun nombre infini).
-- Des **joueurs automatiques** aux stratégies simples (tout couper, tout dépenser, ne rien faire, reconduire). Aucune ne doit gagner presque toujours.
-- Une **comparaison avec de vrais pays** : quelques pays de départs différents, de 1990 à 2019. On attend le bon ordre de grandeur, pas une prédiction.
+- Des **parties simulées** : 1 000 pays sur 40 ans, sans nombre infini ni blocage.
+- Des **joueurs automatiques** aux stratégies simples (tout couper, tout dépenser, ne rien faire, reconduire). Aucune ne doit gagner presque toujours. « Partie parfaite » doit pouvoir atteindre la superpuissance et « pire partie » la ruine, en 25 à 40 ans, quel que soit le pays de départ.
+- Une **comparaison avec de vrais pays**, de 1990 à 2019, avec les réglages de jeu coupés : on attend le bon ordre de grandeur.
 
 ## L'ordre des versions
-1. **0.5, ce document.** D'abord la partie libre et les quêtes, puis le budget et le modèle, puis les mesures et événements, enfin les explications et le réglage. Le jeu reste jouable à chaque étape.
-2. **0.6 Démographie** : population par âge, naissances, retraites, migrations. Les calculs sont solides et pèsent directement sur le budget.
-3. **0.7 Politique** : groupes d'électeurs, partis, presse, soutiens du régime.
-4. **0.8 Géopolitique** : commerce selon la taille et la distance, alliances, sanctions.
+1. **0.5, ce document.** D'abord la partie libre et les quêtes, puis le budget et le modèle, puis les paliers et l'état visible de l'île, enfin les mesures, les événements et le réglage. Le jeu reste jouable à chaque étape.
+2. **0.6 Exil et retour au pouvoir**, décrite plus haut.
+3. **0.7 Démographie** : population par âge, naissances, retraites, migrations.
+4. **0.8 Politique** : groupes d'électeurs, partis, presse, soutiens du régime.
+5. **0.9 Géopolitique** : commerce selon la taille et la distance, alliances, sanctions, rivalités de superpuissance.
 
-Les versions 0.6 à 0.8 auront chacune leur propre document. Les étapes « monde actuel », « récit » et « mode histoire » prévues avant viennent ensuite.
+Les versions 0.6 à 0.9 auront chacune leur propre document. Les étapes « monde actuel », « récit » et « mode histoire » prévues avant viennent ensuite.
 
 ## Hors de la 0.5
-Monnaie, inflation et banque centrale ; ménages simulés ; refonte de la démographie, de la politique et de la géopolitique ; changement du rôle du capital politique, que l'auteur préfère laisser tel quel pour l'instant ; nouveaux modèles 3D ; suite de la partie dans l'opposition après une défaite.
+Monnaie, inflation et banque centrale ; ménages simulés ; refonte de la démographie, de la politique et de la géopolitique ; changement du rôle du capital politique, que l'auteur préfère laisser tel quel pour l'instant ; nouveau style visuel ; l'exil et la reprise du pouvoir, prévus en 0.6.
 
 ## À éviter
 - Un tableur : on doit pouvoir jouer sans lire une formule.
-- Une leçon : l'humour d'abord, l'explication pour qui la demande.
+- Une leçon : pas de cours, pas de fiche, pas de « saviez-vous ».
+- Un jeu tiède : si toutes les parties finissent au milieu, c'est raté.
+- Une punition : la ruine doit offrir autant de choses à faire et à voir que le succès.
 - Une idéologie : le jeu ne dit pas quelle école a raison quand les chercheurs ne sont pas d'accord.
-- Une fausse précision : le jeu s'inspire de vraies études, il ne prédit rien.
 - Une blague aux dépens des victimes : elle vise le pouvoir, les conseillers et les banquiers.
 
 ## Choix faits par le rédacteur (à vérifier par l'auteur)
 - Trois impôts et six postes de dépenses : assez pour faire des choix, assez peu pour tenir sur un écran.
 - Un bilan tous les 10 ans.
+- Sept paliers et un classement mondial. Les 194 autres pays ne sont pas simulés : leur richesse suit une liste fixe.
+- Le palier combine richesse, stabilité, autonomie et influence (relations et technologie) : être riche ne suffit pas pour devenir une superpuissance.
+- L'exil dans une version à part, pour que la 0.5 reste faisable.
 - Un changement important de budget utilise le capital politique ou le 49.3, avec les règles actuelles. Seul l'usage est étendu.
 - Deux conseillers économiques, « Offre » et « Demande ». Leurs noms et leurs caractères restent à inventer.
 - Les promenades, la foule et les tomates ne changent pas.
@@ -191,6 +232,8 @@ La disposition exacte de l'écran du budget, le seuil entre changement léger et
 | Banque publique d'investissement | Plus d'équipements | Prête surtout à la ville du ministre |
 | Aide aux plus pauvres | Colère et pauvreté en baisse | Coût permanent |
 | Renégocier la dette | Moins d'intérêts | Prêteurs méfiants pendant des années |
+
+Les mesures et événements propres aux paliers extrêmes s'y ajoutent : trois mesures et trois événements pour « Superpuissance », autant pour « Ruine ».
 
 **Quinze événements nouveaux**
 1. La note de la dette est abaissée, par une agence qui s'est trompée de pays l'an dernier.
