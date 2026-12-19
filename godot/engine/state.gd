@@ -104,6 +104,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"inaugurated": [], "idle": 0, "budgetYear": 0, "defaults": 0,
 	}
 	Economy.setup(s)
+	Tiers.setup(s)
 	s.startGauges = gauges(s)
 	return s
 

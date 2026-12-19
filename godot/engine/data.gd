@@ -18,6 +18,7 @@ static func traits() -> Array: return _read("traits").traits
 static func rules() -> Dictionary: return _read("rules")
 static func game_texts() -> Dictionary: return _read("game-texts")
 static func field() -> Dictionary: return _read("field")
+static func tiers() -> Dictionary: return _read("tiers")
 static func sources() -> Dictionary: return _read("sources")
 ## Valeur tirée d'une étude (voir sources.json).
 static func study(key: String) -> float: return rules().study[key].value

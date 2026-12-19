@@ -82,7 +82,9 @@ static func read(path := PATH) -> Dictionary:
 	for q in [s.get("goal"), s.get("offer")]:
 		if q != null and not (q is Dictionary and q.get("id") in Quests.ALL and ["from", "start", "target", "stability", "deadline"].all(func(k): return _number(q.get(k)))):
 			return {}
-	if not State.VARS.all(func(k): return s.vars.has(k)) or not ["idle", "budgetYear", "defaults", "fit", "taxMultiplier", "growth"].all(func(k): return _number(s.get(k))):
+	if not State.VARS.all(func(k): return s.vars.has(k)) or not ["idle", "budgetYear", "defaults", "tier", "bestRank", "worstRank", "fit", "taxMultiplier", "growth"].all(func(k): return _number(s.get(k))):
+		return {}
+	if s.tier < 0 or s.tier >= GameData.tiers().ids.size() or not s.get("titles") is Array:
 		return {}
 	if not _budget(s.get("budget")) or not _budget(s.get("lastBudget")):
 		return {}

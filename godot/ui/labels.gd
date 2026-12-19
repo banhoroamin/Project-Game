@@ -119,6 +119,8 @@ static func force_text(s: Dictionary, uses: int) -> String:
 	return pick(lists[mini(uses, lists.size() - 1)] if State.is_democracy(s) else _t().decree, s)
 
 static func signal_text(kind: String, s: Dictionary) -> String:
+	if kind.begins_with("tier."):
+		return pick(_t().tiers[Tiers.id_of(Tiers.index(s))][kind.trim_prefix("tier.")], s)
 	if _t()[kind] is Array:
 		return pick(_t()[kind], s)
 	return pick(_t()[kind][s.country.population.temper] if State.is_democracy(s) else _t().hidden, s)
@@ -130,6 +132,12 @@ static func arrival_text(s: Dictionary) -> String:
 static func grudge_text(s: Dictionary) -> String:
 	var g: float = s.vars.grudge
 	return _t().grudge[0 if g <= 0 else (1 if g < 10 else (2 if g < 25 else 3))]
+
+static func tier_name(s: Dictionary) -> String:
+	return _t().tiers[Tiers.id_of(Tiers.index(s))].name
+
+static func rank_text(rank: int) -> String:
+	return "%s sur %d" % ["1er" if rank == 1 else "%de" % rank, int(GameData.tiers().world.countries)]
 
 ## « Prospérité : 41 en 2027, 52 fin 2036 »
 static func since_start(s: Dictionary, gauge: String) -> String:

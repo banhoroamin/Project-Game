@@ -183,6 +183,7 @@ static func _end_year(s: Dictionary) -> Dictionary:
 			Power.fall(s, "defaite")
 	if int(s.year - rules.startYear) % 10 == 0:
 		report.signals.append("decade")
+	report.signals = Tiers.year_end(s) + report.signals
 	Quests.offer_new(s)
 	_draw_event(s)
 	return report

@@ -93,3 +93,11 @@ func test_huge_debt_stays_readable() -> void:
 	hud.show_state(s)
 	check(_texts(hud).contains("Dette 987 %"), _texts(hud))
 	hud.free()
+
+func test_hud_shows_tier_and_rank() -> void:
+	var s := State.new_game(_country("parlementaire"))
+	var hud := Hud.new()
+	hud.show_state(s)
+	var text := _texts(hud)
+	check(text.contains(GameData.game_texts().tiers[Tiers.id_of(s.tier)].name) and text.contains("sur 195"), text)
+	hud.free()

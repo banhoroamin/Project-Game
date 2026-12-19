@@ -9,7 +9,7 @@ func _init(s: Dictionary, report: Dictionary) -> void:
 	var hidden: bool = s.country.institutions.angerHidden
 	line("Ce qui a changé en %d" % int(report.year), 28)
 	for x in report.signals:
-		line(Labels.signal_text(x, s), 18, Style.GOOD if x in ["elections.win", "decade", "quest.done"] else (Style.INK if x.begins_with("advisor") else Style.BAD))
+		line(Labels.signal_text(x, s), 18, Style.GOOD if x in ["elections.win", "decade", "quest.done", "tier.up", "title.first"] else (Style.INK if x.begins_with("advisor") else Style.BAD))
 	if "decade" in report.signals:
 		for k in ["prosperity", "autonomy", "stability", "anger"]:
 			if k != "anger" or not hidden:

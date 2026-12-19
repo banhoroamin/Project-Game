@@ -441,5 +441,88 @@
   "advisor.demande": [
     "Sur l'effet des impôts, Rosa Relance avait vu plus juste. Elle a envoyé la facture du champagne à Aldo.",
     "Rosa Relance avait raison sur les impôts. Elle demande un plan de relance pour fêter ça."
+  ],
+  "tiers": {
+    "ruine": {
+      "name": "Ruine",
+      "up": [
+        "On n'arrive pas en ruine par le bas."
+      ],
+      "down": [
+        "Le pays est en ruine. Le guide touristique le classe désormais au chapitre « Antiquité ».",
+        "Le pays est en ruine. Le Journal officiel paraît au dos des menus."
+      ]
+    },
+    "crise": {
+      "name": "Pays en crise",
+      "up": [
+        "Le pays n'est plus en ruine, seulement en crise. Les ministres trinquent à l'eau tiède.",
+        "Retour en crise : une promotion. L'électricité revient le mardi."
+      ],
+      "down": [
+        "Le pays entre en crise. La cellule de crise se réunit pour choisir son logo.",
+        "Crise officielle. Le ministère recommande de ne pas regarder par la fenêtre."
+      ]
+    },
+    "degrade": {
+      "name": "Pays qui se dégrade",
+      "up": [
+        "Le pays se dégrade encore, mais avec moins d'entrain. C'est noté comme un succès.",
+        "Sortie de crise. On a retrouvé la clé de la bibliothèque, et la bibliothèque."
+      ],
+      "down": [
+        "Le pays se dégrade. Les nids-de-poule ont leur propre code postal.",
+        "Le pays se dégrade. La peinture du palais est partie la première."
+      ]
+    },
+    "moyen": {
+      "name": "Pays moyen",
+      "up": [
+        "Vous voilà un pays moyen. La moyenne mondiale vous envoie une carte.",
+        "Pays moyen, enfin. Personne ne sait vous placer sur une carte, mais personne ne vous plaint."
+      ],
+      "down": [
+        "Retour parmi les pays moyens. Vos voisins font semblant de ne pas avoir remarqué.",
+        "Le pays redevient moyen. Le tapis rouge est rangé, au cas où."
+      ]
+    },
+    "bien": {
+      "name": "Pays qui va bien",
+      "up": [
+        "Le pays va bien. Les experts étrangers viennent étudier comment vous avez fait. Vous aussi.",
+        "Le pays va bien. Les trains arrivent à l'heure et les voyageurs, surpris, les ratent."
+      ],
+      "down": [
+        "Le pays va encore bien, mais moins. Les experts étrangers ont rendu leur badge.",
+        "Un cran de moins. Le pays va bien, dit-on, en regardant ailleurs."
+      ]
+    },
+    "montante": {
+      "name": "Puissance montante",
+      "up": [
+        "Puissance montante ! Vos voisins rient à vos blagues avant la fin.",
+        "Puissance montante. Le monde apprend à prononcer le nom de votre capitale."
+      ],
+      "down": [
+        "De superpuissance à puissance. Le monde entier rappelle, mais un peu plus tard.",
+        "Vous n'êtes plus une superpuissance. La file de dirigeants devant le palais a raccourci."
+      ]
+    },
+    "superpuissance": {
+      "name": "Superpuissance",
+      "up": [
+        "Superpuissance ! Les autres pays demandent l'heure au vôtre.",
+        "Superpuissance. Votre hymne est disponible en sonnerie dans 194 pays."
+      ],
+      "down": [
+        "On ne descend pas vers le sommet."
+      ]
+    }
+  },
+  "title.first": [
+    "Première puissance mondiale. La cérémonie a duré six heures, dont cinq pour la liste des remerciements à vous-même."
+  ],
+  "title.last": [
+    "195e sur 195. La remise du prix a lieu dans le noir, par conviction et par nécessité."
   ]
 }

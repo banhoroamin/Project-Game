@@ -38,6 +38,7 @@ func _summary(s: Dictionary) -> void:
 		line("La colère a été retrouvée dans un tiroir du ministère.", 16, Style.SOFT)
 	var forced: int = s.taken.filter(func(x): return x.forced).size()
 	line("%d mesure%s, dont %d en force." % [s.taken.size(), "s" if s.taken.size() > 1 else "", forced])
+	line("%s, %s. Meilleur rang : %s. Pire rang : %s." % [Labels.tier_name(s), Labels.rank_text(Tiers.rank(s)), Labels.rank_text(int(s.bestRank)), Labels.rank_text(int(s.worstRank))])
 	line("Quêtes réussies : %d." % s.questsDone)
 	if s.clings > 0:
 		line("Fauteuil sauvé %d fois. Le tapissier demande une prime." % s.clings)

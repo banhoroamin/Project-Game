@@ -4,6 +4,7 @@ extends Control
 
 var _where: Label
 var _gauges := {}
+var _tier: Label
 var _money: Label
 var _goal: Label
 var _message: Label
@@ -19,17 +20,19 @@ func _init() -> void:
 	bar.add_theme_stylebox_override("panel", Style.box(Style.PAPER, Style.INK, 0, 10))
 	add_child(bar)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 26)
+	row.add_theme_constant_override("separation", 20)
 	bar.add_child(row)
 	_where = Style.label("", 20, Style.INK, false)
 	row.add_child(_where)
+	_tier = Style.label("", 15, Style.FORCE, false)
+	row.add_child(_tier)
 	for k in ["prosperity", "autonomy", "stability", "anger"]:
 		var box := VBoxContainer.new()
-		box.custom_minimum_size = Vector2(120, 0)
+		box.custom_minimum_size = Vector2(106, 0)
 		var l := Style.label("", 15, Style.INK, false)
 		var p := ProgressBar.new()
 		p.show_percentage = false
-		p.custom_minimum_size = Vector2(120, 8)
+		p.custom_minimum_size = Vector2(106, 8)
 		var fill := StyleBoxFlat.new()
 		fill.bg_color = Style.BAD if k == "anger" else Style.INK
 		p.add_theme_stylebox_override("fill", fill)
@@ -65,6 +68,7 @@ func show_state(s: Dictionary) -> void:
 	var g := State.gauges(s)
 	var hidden: bool = s.country.institutions.angerHidden
 	_where.text = "%s\n%s" % [s.country.name, ("Fin %d" % (int(s.year) - 1)) if s.over != null or s.fall != null else str(int(s.year))]
+	_tier.text = "%s\n%s" % [Labels.tier_name(s), Labels.rank_text(Tiers.rank(s))]
 	for k in _gauges:
 		var masked: bool = k == "anger" and hidden
 		_gauges[k][0].text = "%s  %s" % [Labels.GAUGE_LABELS[k], "Non disponible" if masked else str(roundi(g[k]))]
