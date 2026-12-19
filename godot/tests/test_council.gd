@@ -17,7 +17,7 @@ func _texts(node: Node) -> String:
 func test_council_lists_every_decision() -> void:
 	var council := Council.new()
 	council.open(State.new_game(Generator.generate(4)))
-	same(council.cards.size(), GameData.rules().decisions.size(), "une carte par mesure")
+	same(council.cards.size(), GameData.rules().decisions.filter(func(d): return not d.has("tierMin") and not d.has("tierMax")).size(), "une carte par mesure")
 	check(council.event_panel == null, "événement affiché sans événement")
 	council.free()
 
@@ -67,7 +67,7 @@ func test_answer_can_reopen_council() -> void:
 	council.answered.connect(func(choice): council.open((Turn.act(s, {type = "answer", choice = choice}).state)))
 	var button: Button = council.event_panel.find_children("*", "Button", true, false)[0]
 	button.pressed.emit()
-	same(council.cards.size(), GameData.rules().decisions.size(), "le Conseil ne s'ouvre pas après la réponse")
+	same(council.cards.size(), GameData.rules().decisions.filter(func(d): return not d.has("tierMin") and not d.has("tierMax")).size(), "le Conseil ne s'ouvre pas après la réponse")
 	council.free()
 
 func test_resigning_needs_two_clicks() -> void:
@@ -87,7 +87,7 @@ func test_quest_offer_never_blocks_the_council() -> void:
 	var council := Council.new()
 	council.open(s)
 	check(_texts(council).contains(Labels.quest_text(s, s.offer).name), "quête non proposée")
-	same(council.cards.size(), GameData.rules().decisions.size(), "mesures cachées par la quête")
+	same(council.cards.size(), GameData.rules().decisions.filter(func(d): return not d.has("tierMin") and not d.has("tierMax")).size(), "mesures cachées par la quête")
 	var got := []
 	council.quest.connect(func(action): got.append(action))
 	for b in council.find_children("*", "Button", true, false):
@@ -139,3 +139,13 @@ func test_council_always_offers_something() -> void:
 	var active := council.find_children("*", "Button", true, false).filter(func(b): return not b.disabled and not b.text.begins_with("Sortir") and not b.text.begins_with("Quitter"))
 	check(active.size() > 0, "plus rien à faire au Conseil")
 	council.free()
+
+func test_extreme_measures_come_first() -> void:
+	for tier in [0, 6]:
+		var s := State.new_game(Generator.generate(4))
+		s.tier = tier
+		var council := Council.new()
+		council.open(s)
+		for id in (["coco", "billets", "drapeau"] if tier == 0 else ["accueil", "rachat", "espace"]):
+			check(council.cards[id].get_index() < 2, "mesure rare enterrée en bas de liste : " + id)
+		council.free()

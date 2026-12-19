@@ -18,6 +18,13 @@ static func find_event(id: Variant) -> Variant:
 static func current_event(s: Dictionary) -> Variant:
 	return find_event(s.event)
 
+## Certaines mesures et certains événements n'existent qu'aux paliers extrêmes.
+static func fits_tier(s: Dictionary, item: Dictionary) -> bool:
+	return s.tier >= item.get("tierMin", 0) and s.tier <= item.get("tierMax", 6)
+
+static func available(s: Dictionary, d: Dictionary) -> bool:
+	return fits_tier(s, d)
+
 static func capital_cost(s: Dictionary, d: Dictionary) -> float:
 	if d.capital < 0 and d.domain == "geopolitique":
 		return minf(0, d.capital - State.modifier(s, "diplomacy"))
@@ -49,6 +56,7 @@ static func options(s: Dictionary, id: String) -> Dictionary:
 		return {"negotiate": false, "force": false, "reason": reason, "until": until}
 	if s.over != null or s.fall != null: return no.call("over")
 	if s.event != null: return no.call("event")
+	if not available(s, d): return no.call("tier")
 	if d.get("democracy", false) and not State.is_democracy(s): return no.call("regime")
 	var last: Variant = null
 	for t in s.taken:
@@ -206,15 +214,22 @@ static func _draw_event(s: Dictionary) -> void:
 	if due != null:
 		s.event = due.event
 	elif happens:
-		var pool: Array = rules.events.filter(func(e): return _possible(s, e))
+		var pool: Array = rules.events.filter(func(e): return possible(s, e))
+		# Aux extrêmes, une fois sur deux, on pioche dans leurs événements à eux.
+		var own := pool.filter(func(e): return e.has("tierMin") or e.has("tierMax"))
+		if not own.is_empty() and rng.next() < rules.extremeChance:
+			pool = own
 		if not pool.is_empty():
 			s.event = rng.pick(pool).id
 	s.followUps = s.followUps.filter(func(f): return f.year > s.year)
 	if s.event != null:
 		s.pastEvents.append({"id": s.event, "year": s.year})
 
-static func _possible(s: Dictionary, e: Dictionary) -> bool:
+## Cet événement peut-il arriver cette année dans ce pays ?
+static func possible(s: Dictionary, e: Dictionary) -> bool:
 	if e.get("special", false):
+		return false
+	if not fits_tier(s, e):
 		return false
 	if e.has("trait") and not s.country.traits.any(func(t): return t.id == e.trait):
 		return false

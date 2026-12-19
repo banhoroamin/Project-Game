@@ -51,6 +51,31 @@ static func complaint(s: Dictionary, n := 0) -> String:
 		list = t.hidden
 	return list[(int(s.year) + int(s.country.seed) + n) % list.size()]
 
+## Trois messages d'habitants pour le bilan : d'abord sur la grande affaire de l'année, puis sur l'état du pays.
+static func feed(s: Dictionary, report: Dictionary) -> Array[String]:
+	var t: Dictionary = GameData.game_texts().feed
+	var rng := State.year_rng(s, "feed")
+	var hidden: bool = s.country.institutions.angerHidden
+	var lines := []
+	var sources: Array = Causes.main(report, hidden).main.map(func(e): return e.source)
+	if s.event == "faillite":
+		sources.push_front("faillite")
+	for source in sources:
+		if t.causes.has(source):
+			lines.append(rng.pick(t.causes[source]))
+			break
+	var pool: Array = (t.hidden if hidden and Tiers.index(s) <= 2 else t.tiers[Tiers.id_of(Tiers.index(s))]).duplicate()
+	var names: Array = t.names.duplicate()
+	var out: Array[String] = []
+	while out.size() < 3:
+		if lines.is_empty():
+			lines.append(rng.pick(pool))
+			pool.erase(lines[0])
+		var who: String = rng.pick(names)
+		names.erase(who)
+		out.append("%s : %s" % [who, lines.pop_front()])
+	return out
+
 ## Où en est chaque mesure sur l'île : absente (hidden), en travaux (site) ou terminée (done).
 ## Traduit de src/ui/island/progress.ts (piecesOf).
 static func pieces(s: Dictionary) -> Dictionary:

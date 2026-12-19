@@ -64,6 +64,36 @@
       "name": "Tournée diplomatique",
       "pitch": "Quatre blocs en cinq jours. Prévoyez une seule cravate neutre.",
       "done": "La tournée s'achève. Vous avez serré 600 mains et signé un menu par erreur."
+    },
+    "accueil": {
+      "name": "Accueillir un sommet mondial",
+      "pitch": "Cent quatre-vingt-quatorze délégations, un seul parking.",
+      "done": "Le sommet est un succès : tout le monde a signé la feuille de présence."
+    },
+    "rachat": {
+      "name": "Racheter la dette des autres",
+      "pitch": "Vos anciens prêteurs vous appellent « Excellence ». Le distributeur de café aussi.",
+      "done": "Vous possédez la dette de onze pays. Ils vous envoient des chocolats, à crédit."
+    },
+    "espace": {
+      "name": "Programme spatial",
+      "pitch": "Objectif : planter un drapeau, puis remplir l'autorisation de planter un drapeau.",
+      "done": "La fusée est partie. Le formulaire de décollage aussi, trois jours après."
+    },
+    "coco": {
+      "name": "Payer les fonctionnaires en noix de coco",
+      "pitch": "La monnaie nationale rebondit moins bien.",
+      "done": "Les salaires sont tombés. Deux ministres portent un casque."
+    },
+    "billets": {
+      "name": "Imprimer des billets plus longs",
+      "pitch": "Il fallait de la place pour les zéros.",
+      "done": "Le nouveau billet mesure quarante centimètres. La Banque centrale le plie en deux et parle de réforme."
+    },
+    "drapeau": {
+      "name": "Louer le drapeau à une marque de soda",
+      "pitch": "L'hymne devient pétillant. La licence couvre aussi le garde-à-vous.",
+      "done": "Le drapeau flotte, avec une paille. Le protocole a demandé à partir en retraite."
     }
   },
   "elections.win": [
@@ -181,6 +211,36 @@
       ],
       "a": "Ne pas rembourser, et changer de numéro de téléphone",
       "b": "Signer le plan d'aide et ses 412 conditions"
+    },
+    "colonie": {
+      "text": "Un vieil empire demande à devenir votre colonie. Il apporte sa vaisselle.",
+      "a": "Accepter, et lui envoyer un gouverneur stagiaire",
+      "b": "Refuser : « Nous n'avons plus de place dans le placard. »"
+    },
+    "heure": {
+      "text": "L'ONU propose que votre heure devienne l'heure officielle du monde.",
+      "a": "Accepter, et avancer le monde de douze minutes",
+      "b": "Laisser aux autres leur propre retard"
+    },
+    "tapis": {
+      "text": "Trop de visites officielles : le pays n'a plus de tapis rouge.",
+      "a": "En commander quarante kilomètres",
+      "b": "Recevoir les dirigeants sur un paillasson"
+    },
+    "chevre": {
+      "text": "La chèvre ministre a fait une déclaration. La presse la juge plus claire que les précédentes.",
+      "a": "Soutenir publiquement votre ministre",
+      "b": "La recadrer en Conseil, loin des dossiers comestibles"
+    },
+    "touriste": {
+      "text": "Un touriste a pris le palais pour une ruine antique et demande où acheter un billet.",
+      "a": "Lui vendre le billet, et un audioguide",
+      "b": "Lui expliquer que vous travaillez ici"
+    },
+    "coupure": {
+      "text": "La coupure de courant fête ses cent jours. Le ministère de l'Énergie a été prévenu par lettre.",
+      "a": "Organiser la fête, à la bougie",
+      "b": "Chercher l'interrupteur avec une commission"
     }
   },
   "sources": {
@@ -566,6 +626,118 @@
       "« Tout va très bien. Je le dis à vous, au lampadaire et au monsieur derrière le journal. »",
       "« Je n'ai rien vu, et c'était très beau. »",
       "« Notre dirigeant a toujours raison. Je l'ai appris par cœur, recto verso. »"
+    ]
+  },
+  "feed": {
+    "names": [
+      "Gisèle du port",
+      "Un fonctionnaire anonyme",
+      "Boulangerie Papin",
+      "Le pigeon du palais",
+      "Tonton Marcel",
+      "Radio Trottoir",
+      "Club de pétanque",
+      "Léa, 3e B",
+      "Le facteur",
+      "Syndicat des mouettes",
+      "Madame Orsini",
+      "Garage Kevin"
+    ],
+    "causes": {
+      "unemployment": [
+        "Mon conseiller emploi cherche un emploi. On s'entraide.",
+        "J'ai postulé au ministère de l'Emploi. Il n'y a pas de poste."
+      ],
+      "taxes": [
+        "Nouvel impôt. Le formulaire est gratuit, c'est déjà ça.",
+        "J'ai payé mes impôts. On m'a répondu : « Vu. »"
+      ],
+      "cuts": [
+        "Le guichet a fermé. Il reste le bruit du guichet.",
+        "Ils ont supprimé le service qui répondait aux plaintes sur les services supprimés."
+      ],
+      "needs": [
+        "La salle d'attente a maintenant sa propre salle d'attente.",
+        "Mon rendez-vous est confirmé. C'est dans la brochure « Horizon 2050 »."
+      ],
+      "deficit": [
+        "Il paraît que l'État me doit de l'argent. Ou l'inverse. Ils recomptent.",
+        "Le budget tient sur une serviette. La serviette est à crédit."
+      ],
+      "growth": [
+        "Les affaires reprennent. J'ai vendu deux parapluies et un ministre a souri.",
+        "La croissance est là. Elle ne s'est pas encore arrêtée chez moi, mais elle a klaxonné."
+      ],
+      "recession": [
+        "La croissance est négative. Le ministre parle d'un « élan vers l'arrière ».",
+        "On a inauguré la crise. Il y avait un buffet, mais pas pour tout le monde."
+      ],
+      "corruption": [
+        "Le ministre jure que l'enveloppe contenait une carte d'anniversaire. De trois kilos.",
+        "La commission d'enquête a perdu l'enquête. Et la commission."
+      ],
+      "quest.done": [
+        "Le gouvernement a tenu une promesse. J'ai relu trois fois.",
+        "Promesse tenue ! Mon beau-frère me doit un restaurant."
+      ],
+      "quest.failed": [
+        "La promesse n'est pas tenue, mais elle est très bien encadrée.",
+        "Ils ont promis de promettre mieux la prochaine fois."
+      ],
+      "faillite": [
+        "L'État a demandé à ma fille de lui prêter sa tirelire. Elle a réclamé un dossier complet.",
+        "Le pays est en faillite. Le communiqué est imprimé au dos d'un vieux communiqué."
+      ]
+    },
+    "tiers": {
+      "superpuissance": [
+        "Un président étranger m'a demandé son chemin. J'ai signé un traité.",
+        "On a encore gagné un prix mondial. Il n'y a plus de place dans le hall.",
+        "Le pays conseille maintenant les conseillers des autres pays.",
+        "La Lune nous a répondu. Elle demande un visa."
+      ],
+      "montante": [
+        "Une grue devant chez moi, une grue derrière. Je suis un chantier.",
+        "Les touristes photographient notre rond-point. On ne pose plus de questions.",
+        "Le ministre veut un métro. On n'a qu'une rue, mais il est motivé.",
+        "Un journal étranger parle de nous en page 2. J'ai acheté six exemplaires."
+      ],
+      "bien": [
+        "Le service public a répondu en dix minutes. J'ai rappelé pour vérifier.",
+        "Rien ne marche mal aujourd'hui. Je garde mes photos du trottoir pour l'an prochain.",
+        "Le ministère a dit merci. On a gardé la lettre.",
+        "Les discours sont toujours longs, mais maintenant il y a des chaises."
+      ],
+      "moyen": [
+        "Le pays est 97e, ou 98e. On attend la photo-finish.",
+        "La réforme avance. Elle a trouvé un siège.",
+        "On est dans la moyenne. Le ministère a publié un communiqué moyen.",
+        "La statue du palais regarde ailleurs. On la comprend."
+      ],
+      "degrade": [
+        "Le pont est fermé pour vétusté. La pancarte aussi.",
+        "La mairie a réparé un lampadaire. On est tous sortis voir.",
+        "Le plan de rénovation a été rénové.",
+        "Le ministre a visité notre rue. Sa voiture y est encore."
+      ],
+      "crise": [
+        "La hotline du gouvernement passe de la musique. La musique s'est arrêtée aussi.",
+        "Le ministère demande de la patience. Le guichet de la patience ferme à midi.",
+        "Le Journal officiel a sauté un numéro. Personne n'a osé demander.",
+        "On a un nouveau plan de crise. Il s'appelle « Plan B bis ter »."
+      ],
+      "ruine": [
+        "La chèvre a reçu plus de courrier que le Premier ministre.",
+        "Le ministère de la Culture a classé le palais monument historique. Par précaution.",
+        "Le gouvernement travaille à la bougie. Enfin, il a demandé une bougie.",
+        "Le discours a été annulé faute de micro. C'était le meilleur de l'année."
+      ]
+    },
+    "hidden": [
+      "Tout est parfait. Je le poste de mon plein gré, depuis chez moi, où tout est parfait.",
+      "Superbe discours de quatre heures. J'aurais aimé qu'il soit plus long.",
+      "Le ministère du Bonheur a vérifié : je suis heureux.",
+      "Je retire mon message d'hier. Je n'ai pas posté hier. Il n'y a pas eu d'hier."
     ]
   }
 }

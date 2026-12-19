@@ -60,10 +60,12 @@ func open(s: Dictionary) -> void:
 		list.add_theme_constant_override("separation", 10)
 		tabs.add_child(list)
 		for d in GameData.rules().decisions:
-			if d.domain == domain:
+			if d.domain == domain and Turn.available(s, d):
 				var card := _card(s, d)
 				cards[d.id] = card
 				list.add_child(card)
+				if d.has("tierMin") or d.has("tierMax"):
+					list.move_child(card, 0)   # les mesures rares d'abord
 	tabs.current_tab = tab
 	var out := Style.button("Sortir sur le terrain", "La saison commence : le pays vous attend.")
 	out.pressed.connect(func(): leave.emit())

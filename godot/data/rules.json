@@ -30,6 +30,7 @@
   "power": {"cling": {"stability": -12, "trust": -12, "anger": -25, "gdp": -4, "nord": -8, "sud": -8, "est": -8, "ouest": -8}},
   "eventChance": 0.55,
   "eventPause": 8,
+  "extremeChance": 0.5,
   "demography": {"ageing": 0.24},
   "budget": {
     "needs": {"school": [2.5, 2.5], "health": [1.5, 6.5], "social": [1, 14], "works": [2.5, 1], "security": [2.5, 0.5], "admin": [5, 1]},
@@ -63,7 +64,13 @@
     {"id": "puces", "domain": "geopolitique", "cost": -1.5, "capital": 0, "delay": 1, "pause": 8, "effects": {"gdp": 5, "chips": -25, "nord": 10, "sud": -8}, "supplier": {"layer": "chips", "bloc": "nord"}, "followUp": {"event": "chantage", "after": 3, "unless": "achats"}},
     {"id": "achats", "domain": "geopolitique", "cost": 3, "capital": -2, "delay": 1, "pause": 5, "effects": {"chips": 16, "materials": 12, "software": 8, "nord": 3, "sud": 3, "est": 3, "ouest": 3}},
     {"id": "base", "domain": "geopolitique", "cost": -3, "capital": -3, "delay": 2, "pause": null, "effects": {"ouest": 18, "est": -18, "stability": -3, "anger": 6}},
-    {"id": "tournee", "domain": "geopolitique", "cost": 1.5, "capital": -1, "delay": 1, "pause": 3, "effects": {"nord": 6, "sud": 6, "est": 6, "ouest": 6, "anger": 2}}
+    {"id": "tournee", "domain": "geopolitique", "cost": 1.5, "capital": -1, "delay": 1, "pause": 3, "effects": {"nord": 6, "sud": 6, "est": 6, "ouest": 6, "anger": 2}},
+    {"id": "accueil", "domain": "geopolitique", "tierMin": 6, "cost": 1.5, "capital": -2, "delay": 1, "pause": 4, "effects": {"nord": 6, "sud": 6, "est": 6, "ouest": 6, "anger": 3}},
+    {"id": "rachat", "domain": "economique", "tierMin": 6, "cost": 4, "capital": -1, "delay": 2, "pause": 6, "effects": {"trust": 4, "nord": 4, "sud": 4, "est": 4, "ouest": 4}},
+    {"id": "espace", "domain": "economique", "tierMin": 6, "cost": 5, "capital": -3, "delay": 5, "pause": 8, "effects": {"chips": 10, "software": 10, "trust": 6, "anger": 2}},
+    {"id": "coco", "domain": "politique", "tierMax": 0, "cost": 0, "capital": 0, "delay": 1, "pause": 4, "effects": {"debt": -4, "corruption": 4, "anger": 3}},
+    {"id": "billets", "domain": "economique", "tierMax": 0, "cost": 0, "capital": 0, "delay": 1, "pause": 4, "effects": {"debt": -8, "gap": 1.5, "trust": -6}},
+    {"id": "drapeau", "domain": "geopolitique", "tierMax": 0, "cost": 0, "capital": 0, "delay": 1, "pause": 4, "effects": {"debt": -5, "ouest": 5, "stability": -2}}
   ],
   "events": [
     {"id": "tempete", "a": {"debt": 1.5}, "b": {"gdp": -3, "anger": 5}},
@@ -80,6 +87,12 @@
     {"id": "sommet", "a": {"debt": 1.5, "nord": 4, "sud": 4, "est": 4, "ouest": 4}, "b": {"nord": -2, "sud": -2, "est": -2, "ouest": -2}},
     {"id": "gisement", "a": {"debt": -2, "anger": 6, "corruption": 3}, "b": {"anger": -3}},
     {"id": "rapport", "ifAbove": {"corruption": 45}, "a": {"capital": -2, "corruption": -8}, "b": {"anger": 7, "corruption": 3}},
+    {"id": "colonie", "tierMin": 6, "a": {"debt": 2, "sud": 12, "nord": -6}, "b": {"capital": 1, "sud": -4}},
+    {"id": "heure", "tierMin": 6, "a": {"trust": 5, "est": -6}, "b": {"est": 4, "ouest": 2}},
+    {"id": "tapis", "tierMin": 6, "a": {"debt": 1, "nord": 2, "sud": 2, "est": 2, "ouest": 2}, "b": {"anger": -4, "nord": -2, "sud": -2, "est": -2, "ouest": -2}},
+    {"id": "chevre", "tierMax": 0, "a": {"anger": -6, "trust": -2}, "b": {"stability": 3, "anger": 4}},
+    {"id": "touriste", "tierMax": 0, "a": {"debt": -2, "stability": -1}, "b": {"trust": 3}},
+    {"id": "coupure", "tierMax": 0, "a": {"anger": -5, "energy": -2}, "b": {"energy": 3, "anger": 3}},
     {"id": "faillite", "special": true, "a": {"debtFactor": 0.45, "spendingFactor": 0.85, "gdp": -6, "trust": -30, "anger": 8, "snowball": -0.3}, "b": {"debtFactor": 0.8, "spendingFactor": 0.8, "trust": -8, "anger": 10}},
     {"id": "chantage", "special": true, "a": {"debt": 2.5, "nord": 4}, "b": {"gdp": -6, "chips": -10, "nord": -12}}
   ],
