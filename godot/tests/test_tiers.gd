@@ -1,7 +1,7 @@
 extends "res://tests/case.gd"
 
 func test_tier_thresholds() -> void:
-	same([2.0, 20.9, 21.0, 43.0, 54.0, 84.9, 85.0].map(func(v): return Tiers.tier_for(v, -1)), [0, 0, 1, 3, 4, 5, 6], "paliers")
+	same([2.0, 21.9, 22.0, 43.0, 54.0, 87.9, 88.0].map(func(v): return Tiers.tier_for(v, -1)), [0, 0, 1, 3, 4, 5, 6], "paliers")
 	same(Tiers.id_of(0), "ruine", "premier")
 	same(Tiers.id_of(6), "superpuissance", "dernier")
 
