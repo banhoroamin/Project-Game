@@ -144,7 +144,7 @@ func _card(s: Dictionary, d: Dictionary) -> Control:
 		box.add_child(Style.label(why, 16, Style.SOFT))
 		panel.modulate = Color(1, 1, 1, 0.7)
 		return panel
-	box.add_child(Style.label("Budget %s" % Labels.signed(d.budget), 16, Style.SOFT))
+	box.add_child(Style.label(Labels.cost_text(d.cost), 16, Style.SOFT))
 	if d.get("election", false):
 		box.add_child(Style.parts([{"good": true, "text": "victoire, capital %s" % Labels.signed(GameData.rules().elections.capital)}, {"good": false, "text": "défaite, fin de partie"}], ""))
 	else:
@@ -156,7 +156,7 @@ func _card(s: Dictionary, d: Dictionary) -> Control:
 		box.add_child(row)
 	box.add_child(Style.label(w.pitch, 16, Style.SOFT))
 	if o.reason == "budget":
-		box.add_child(Style.label("Budget insuffisant.", 16, Style.BAD))
+		box.add_child(Style.label("Vos prêteurs refusent.", 16, Style.BAD))
 		return panel
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 10)

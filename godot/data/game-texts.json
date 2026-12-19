@@ -175,11 +175,9 @@
     }
   },
   "sources": {
-    "demography": "Vieillissement et éducation",
-    "pensions": "Retraites à payer",
+    "demography": "Vieillissement",
     "growth": "Croissance de l'année",
     "recession": "Récession",
-    "revenue": "Recettes de l'État",
     "energy.import": "Facture d'énergie importée",
     "energy.shock": "Flambée de l'énergie",
     "energy.ageing": "Réseau électrique vieillissant",
@@ -191,11 +189,21 @@
     "corruption": "Scandales de corruption",
     "climate": "Climat politique",
     "strike": "Grève générale",
-    "debt": "Budget dans le rouge",
     "blocs": "Humeur des blocs",
     "elections.win": "Élections gagnées",
     "quest.done": "Quête réussie",
-    "quest.failed": "Quête ratée"
+    "quest.failed": "Quête ratée",
+    "deficit": "Budget de l'État",
+    "unemployment": "Chômage",
+    "cuts": "Coupes dans les dépenses",
+    "taxes": "Hausse d'impôts",
+    "needs": "Santé et retraites insuffisantes",
+    "hoard": "Trésor qui dort",
+    "wear": "Pays laissé tel quel",
+    "trust": "Confiance dans le pays",
+    "school": "École",
+    "works": "Équipements publics",
+    "state": "Fonctionnement de l'État"
   },
   "strike": [
     "Tout est bloqué, sauf la fabrication des banderoles, en plein essor.",
@@ -369,6 +377,10 @@
     "ecole": {
       "name": "Le Grand Tableau noir",
       "pitch": "Plus d'instruction pour tous. Attention : ils liront vos discours."
+    },
+    "dette": {
+      "name": "Le Grand Rangement",
+      "pitch": "Moins de dettes. Vos créanciers s’ennuieront de vous."
     }
   },
   "quest.done": [

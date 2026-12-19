@@ -42,6 +42,7 @@ func _init() -> void:
 	_goal = Style.label("", 15, Style.INK, false)
 	_goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_goal.clip_text = true
 	row.add_child(_goal)
 	_message = Style.label("", 20, Style.INK)
 	_message.add_theme_stylebox_override("normal", Style.box(Color(Style.PAPER, 0.95), Style.INK, 2, 12))
@@ -68,9 +69,9 @@ func show_state(s: Dictionary) -> void:
 		var masked: bool = k == "anger" and hidden
 		_gauges[k][0].text = "%s  %s" % [Labels.GAUGE_LABELS[k], "Non disponible" if masked else str(roundi(g[k]))]
 		_gauges[k][1].value = 0.0 if masked else g[k]
-	_money.text = "Budget %s\nCapital %s" % [Labels.number(s.vars.budget), Labels.number(s.vars.capital)]
+	_money.text = "Dette %s %%\nCapital %s" % [Labels.whole(s.vars.debt), Labels.number(s.vars.capital)]
 	var goal: Variant = Labels.goal_text(s)
-	_goal.text = "" if goal == null else "%s : %s\nAujourd’hui : %s" % [goal.name, goal.target, goal.now]
+	_goal.text = "" if goal == null else "%s (%s)\n%s" % [goal.name, goal.now, goal.target]
 
 func say(text: String, seconds := 6.0) -> void:
 	_message.text = text

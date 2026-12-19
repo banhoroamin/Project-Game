@@ -52,6 +52,10 @@ static func _same_country(c: Dictionary) -> bool:
 		original.institutions.angerHidden = true
 	return _json(c) == _json(original)
 
+static func _budget(b: Variant) -> bool:
+	return b is Dictionary and b.get("taxes") is Dictionary and b.get("spending") is Dictionary \
+		and Budget.TAXES.all(func(k): return _number(b.taxes.get(k))) and Budget.POSTS.all(func(k): return _number(b.spending.get(k)))
+
 ## Session relue, ou {} si elle est absente ou douteuse.
 static func read(path := PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -78,6 +82,10 @@ static func read(path := PATH) -> Dictionary:
 	for q in [s.get("goal"), s.get("offer")]:
 		if q != null and not (q is Dictionary and q.get("id") in Quests.ALL and ["from", "start", "target", "stability", "deadline"].all(func(k): return _number(q.get(k)))):
 			return {}
+	if not State.VARS.all(func(k): return s.vars.has(k)) or not ["idle", "fit", "taxMultiplier", "growth"].all(func(k): return _number(s.get(k))):
+		return {}
+	if not _budget(s.get("budget")) or not _budget(s.get("lastBudget")):
+		return {}
 	if s.event != null and not GameData.rules().events.any(func(e): return e.id == s.event):
 		return {}
 	if not State.gauges(s).values().all(_number):

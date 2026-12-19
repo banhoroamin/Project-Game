@@ -4,8 +4,22 @@ extends RefCounted
 
 const BLOCS := ["nord", "sud", "est", "ouest"]
 const LAYERS := ["materials", "chips", "software"]
-const VARS := ["population", "medianAge", "education", "gdp", "corruption", "budget", "capital", "revenue", "stability", "anger", "grudge", "energy", "materials", "chips", "software", "nord", "sud", "est", "ouest"]
-const FREE := ["budget", "revenue"]
+const VARS := ["population", "medianAge", "education", "gdp", "corruption", "debt", "receipts", "trust", "works", "gap", "unemployment", "snowball", "capital", "stability", "anger", "grudge", "energy", "materials", "chips", "software", "nord", "sud", "est", "ouest"]
+
+## Bornes de chaque valeur : [minimum, maximum]. 0 à 100 par défaut.
+static func bounds(name: String) -> Array:
+	match name:
+		"gdp": return [500.0, 1e9]
+		"population": return [1000.0, 1e12]
+		"medianAge": return [15.0, 60.0]
+		"capital": return [0.0, GameData.rules().maxCapital]
+		"debt": return [-500.0, 1000.0]
+		"receipts": return [-20.0, 20.0]
+		"works": return [2.0, 1000.0]
+		"gap": return [-12.0, 12.0]
+		"unemployment": return [2.0, 45.0]
+		"snowball": return [-GameData.play("snowballMax"), GameData.play("snowballMax")]
+	return [0.0, 100.0]
 
 ## Hasard d'une année et d'un système : indépendant de l'ordre des appels et des décisions.
 static func year_rng(s: Dictionary, stream: String) -> Rng:
@@ -45,18 +59,13 @@ static func gauges(s: Dictionary) -> Dictionary:
 		"stability": v.stability, "anger": v.anger,
 	}
 
-## Modifie `s`. Les valeurs restent dans leurs bornes.
+## Modifie `s`. La richesse change en %, le reste en points. Les valeurs restent dans leurs bornes.
 static func apply(s: Dictionary, effects: Dictionary) -> void:
 	var v: Dictionary = s.vars
 	for k in effects:
-		var delta: float = effects[k]
-		match String(k):
-			"gdp": v.gdp = maxf(500, v.gdp * (1 + delta / 100))
-			"population": v.population = maxf(1000, v.population + delta)
-			"capital": v.capital = Calc.clamp_num(v.capital + delta, 0, GameData.rules().maxCapital)
-			"medianAge": v.medianAge = Calc.clamp_num(v.medianAge + delta, 15, 60)
-			"budget", "revenue": v[k] += delta
-			_: v[k] = Calc.clamp_num(v[k] + delta, 0, 100)
+		var limits := bounds(k)
+		var next: float = v[k] * (1 + effects[k] / 100.0) if k == "gdp" else v[k] + effects[k]
+		v[k] = Calc.clamp_num(next, limits[0], limits[1])
 
 ## Popularité du dirigeant dans la rue, de 5 à 95 : elle règle l'humeur de la foule.
 static func popularity(s: Dictionary) -> int:
@@ -70,7 +79,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 	var level := func(v: float) -> float: return Calc.clamp_num(v + rng.bell() * 6, 2, 95)
 	var vars := {
 		"population": p.total, "medianAge": p.medianAge, "education": p.education, "gdp": country.economy.gdpPerCapita,
-		"corruption": country.institutions.corruption, "budget": rules.start.budget, "capital": rules.start.capital, "revenue": 0.0,
+		"corruption": country.institutions.corruption, "capital": rules.start.capital,
 		"stability": country.institutions.stability, "anger": rules.start.anger, "grudge": 0.0,
 		"energy": Calc.clamp_num(r.renewable * 0.45 + r.fossil * 0.6, 5, 100),
 	}
@@ -84,8 +93,9 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"suppliers": rules.technology.suppliers.duplicate(), "taken": [], "pending": [], "followUps": [],
 		"nextElection": null if country.institutions.regime == "autoritaire" else rules.startYear + rules.elections.every,
 		"event": null, "pastEvents": [], "goal": null, "offer": null, "lastQuest": null, "questsDone": 0, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
-		"inaugurated": [],
+		"inaugurated": [], "idle": 0,
 	}
+	Economy.setup(s)
 	s.startGauges = gauges(s)
 	return s
 

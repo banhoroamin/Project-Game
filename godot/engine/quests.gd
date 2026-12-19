@@ -2,7 +2,7 @@
 class_name Quests
 extends RefCounted
 
-const ALL := ["independant", "fortune", "nettoyage", "amis", "tranquille", "indeboulonnable", "ecole"]
+const ALL := ["independant", "fortune", "nettoyage", "amis", "tranquille", "indeboulonnable", "ecole", "dette"]
 
 static func _r() -> Dictionary:
 	return GameData.rules().quests
@@ -19,6 +19,7 @@ static func value(s: Dictionary, id: String) -> float:
 		"amis": return State.BLOCS.map(func(b): return s.vars[b]).min()
 		"tranquille": return s.calmYears
 		"ecole": return s.vars.education
+		"dette": return s.vars.debt
 		_: return _forced(s)
 
 static func _target(id: String, start: float) -> float:
@@ -30,6 +31,7 @@ static func _target(id: String, start: float) -> float:
 		"amis": return r.amis.relation
 		"tranquille": return r.tranquille.years
 		"ecole": return start + r.ecole.gain
+		"dette": return r.dette.target
 		_: return r.indeboulonnable.forced
 
 static func _suits(s: Dictionary, id: String) -> bool:
@@ -38,6 +40,7 @@ static func _suits(s: Dictionary, id: String) -> bool:
 		"independant": return value(s, id) <= r.independant.max - r.independant.gain
 		"nettoyage": return value(s, id) >= r.nettoyage.min + r.nettoyage.drop
 		"amis": return value(s, id) < r.amis.relation - 2
+		"dette": return value(s, id) >= r.dette.from
 		"ecole": return value(s, id) <= r.ecole.max - r.ecole.gain
 		"tranquille": return State.is_democracy(s)   # en régime autoritaire, la colère est masquée
 		_: return true

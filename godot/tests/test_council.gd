@@ -39,14 +39,14 @@ func test_force_button_hides_anger_in_dictatorship() -> void:
 	check(not text.contains("49.3"), "49.3 proposé en dictature")
 	council.free()
 
-func test_no_buttons_without_budget() -> void:
+func test_no_buttons_when_lenders_refuse() -> void:
 	var s := State.new_game(Generator.generate(4))
-	s.vars.budget = 0.0
+	s.vars.debt = Budget.debt_ceiling(s)
 	var council := Council.new()
 	council.open(s)
-	var expensive: Dictionary = GameData.rules().decisions.filter(func(d): return d.budget < 0)[0]
+	var expensive: Dictionary = GameData.rules().decisions.filter(func(d): return d.cost > 0)[0]
 	var card: Control = council.cards[expensive.id]
-	check(_texts(card).contains("Budget insuffisant."), "raison absente")
+	check(_texts(card).contains("Vos prêteurs refusent."), "raison absente")
 	same(card.find_children("*", "Button", true, false).size(), 0, "bouton proposé sans budget")
 	council.free()
 

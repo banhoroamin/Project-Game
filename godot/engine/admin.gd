@@ -16,10 +16,8 @@ static func set_unlimited(state: Dictionary, on: bool) -> Dictionary:
 static func set_var(state: Dictionary, name: String, value: float) -> Dictionary:
 	if name not in State.VARS:
 		return {"error": "Valeur inconnue : " + name}
-	var free := name in State.FREE
-	var max_value: float = INF if name in ["population", "gdp"] else (GameData.rules().maxCapital if name == "capital" else 100.0)
-	var min_value := 500.0 if name == "gdp" else (1000.0 if name == "population" else 0.0)
-	if is_nan(value) or is_inf(value) or (not free and (value < min_value or value > max_value)):
+	var limits := State.bounds(name)
+	if not is_finite(value) or value < limits[0] or value > limits[1]:
 		return {"error": "Valeur hors limites : " + name}
 	var s := _edit(state)
 	s.vars[name] = value

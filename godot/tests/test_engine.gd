@@ -9,9 +9,9 @@ func test_act_does_not_modify_input() -> void:
 
 func test_impossible_action_is_refused() -> void:
 	var s := State.new_game(Generator.generate(4))
-	s.vars.budget = 0
+	s.vars.debt = Budget.debt_ceiling(s)
 	var copy := s.duplicate(true)
-	var expensive: Dictionary = GameData.rules().decisions.filter(func(d): return d.budget < 0)[0]
+	var expensive: Dictionary = GameData.rules().decisions.filter(func(d): return d.cost > 0)[0]
 	var out := Turn.act(s, {type = "decide", id = expensive.id, mode = "negotiate"})
 	check(out.has("error"), "décision sans budget acceptée")
 	same(s, copy, "état modifié par une action refusée")

@@ -2,13 +2,14 @@
 class_name Labels
 extends RefCounted
 
-const GAUGE_LABELS := {"prosperity": "Prospérité", "autonomy": "Autonomie", "stability": "Stabilité", "anger": "Colère", "budget": "Budget", "capital": "Capital"}
+const GAUGE_LABELS := {"prosperity": "Prospérité", "autonomy": "Autonomie", "stability": "Stabilité", "anger": "Colère", "debt": "Dette", "trust": "Confiance", "capital": "Capital"}
 const VAR_LABELS := {
-	"gdp": "Richesse", "corruption": "Corruption", "budget": "Budget", "capital": "Capital", "revenue": "Recettes par an", "stability": "Stabilité",
+	"gdp": "Richesse", "corruption": "Corruption", "debt": "Dette", "capital": "Capital", "receipts": "Recettes par an", "trust": "Confiance", "works": "Équipements", "education": "Éducation", "gap": "Activité", "unemployment": "Chômage", "stability": "Stabilité",
 	"anger": "Colère", "energy": "Énergie locale", "materials": "Matériaux", "chips": "Puces", "software": "Logiciels",
 	"nord": "Bloc Nord", "sud": "Bloc Sud", "est": "Bloc Est", "ouest": "Bloc Ouest",
 }
-const BAD := ["anger", "corruption"]
+const BAD := ["anger", "corruption", "debt", "unemployment"]
+const PERCENT := ["gdp", "debt", "receipts"]
 const BLOCS := ["nord", "sud", "est", "ouest"]
 const THIN_SPACE := " "
 
@@ -57,7 +58,7 @@ static func effect_parts(effects: Dictionary, hide_anger: bool) -> Array:
 	for e in list:
 		if all_same and e[0] in BLOCS:
 			continue
-		parts.append(_part(e[0], VAR_LABELS.get(e[0], e[0]), e[1], " %" if e[0] == "gdp" else ""))
+		parts.append(_part(e[0], VAR_LABELS.get(e[0], e[0]), e[1], " %" if e[0] in PERCENT else ""))
 	if all_same:
 		parts.append(_part("blocs", "Les 4 blocs", blocs[0][1]))
 	return parts
@@ -66,7 +67,7 @@ static func impact_parts(entry: Dictionary) -> Array:
 	var parts := []
 	for k in entry.impact:
 		if absf(entry.impact[k]) >= 0.05:
-			parts.append(_part(k, GAUGE_LABELS[k], entry.impact[k]))
+			parts.append(_part(k, GAUGE_LABELS[k], entry.impact[k], " %" if k in PERCENT else ""))
 	return parts
 
 static func words(id: String) -> Variant:
@@ -91,7 +92,7 @@ static func story(source: String, s: Dictionary) -> String:
 		return w.done
 	if source.begins_with("rupture"): return pick(_t().rupture, s)
 	if source == "strike": return pick(_t().strike, s)
-	if source == "debt": return pick(_t().debt, s)
+	if source == "deficit" and s.vars.debt > Budget.debt_ceiling(s) - 20: return pick(_t().debt, s)
 	return ""
 
 static func force_name(s: Dictionary) -> String:
@@ -119,11 +120,6 @@ static func arrival_text(s: Dictionary) -> String:
 static func grudge_text(s: Dictionary) -> String:
 	var g: float = s.vars.grudge
 	return _t().grudge[0 if g <= 0 else (1 if g < 10 else (2 if g < 25 else 3))]
-
-## Valeur d'un point de budget, en dollars.
-static func point_value(s: Dictionary) -> String:
-	var v: float = GameData.rules().pointShareOfGdp * s.vars.gdp * s.vars.population
-	return "%s Md $" % number(v / 1e9) if v >= 1e9 else "%s M $" % number(v / 1e6)
 
 ## « Prospérité : 41 en 2027, 52 fin 2036 »
 static func since_start(s: Dictionary, gauge: String) -> String:
@@ -155,6 +151,9 @@ static func quest_text(s: Dictionary, g: Dictionary) -> Dictionary:
 		"tranquille":
 			target = "%d années avec une colère de %d au plus" % [int(g.target), int(a.tranquille.anger)]
 			now = "%d année%s" % [int(p.value), "s" if p.value > 1 else ""]
+		"dette":
+			target = "Dette à %s %% de la richesse" % whole(g.target)
+			now = "%s %%" % whole(p.value)
 		"ecole":
 			target = "Éducation à %s" % whole(g.target)
 			now = whole(p.value)
@@ -162,3 +161,9 @@ static func quest_text(s: Dictionary, g: Dictionary) -> Dictionary:
 			target = "%d passages en force" % int(g.target)
 			now = whole(p.value)
 	return {"name": w.name, "pitch": w.pitch, "target": "%s avant %d" % [target, int(g.deadline)], "now": now}
+
+## Prix d'une mesure, emprunté ou encaissé tout de suite.
+static func cost_text(cost: float) -> String:
+	if cost == 0:
+		return "Gratuit"
+	return "%s %s %% de la richesse du pays" % ["Coûte" if cost > 0 else "Rapporte", number(absf(cost))]

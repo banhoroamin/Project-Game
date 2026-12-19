@@ -23,9 +23,11 @@ static func capital_cost(s: Dictionary, d: Dictionary) -> float:
 static func delay_of(s: Dictionary, d: Dictionary) -> float:
 	return d.delay + State.modifier(s, "delay")
 
+## On paie en empruntant, tant que les prêteurs suivent.
 static func _can_pay(s: Dictionary, e: Dictionary) -> bool:
-	var ok := func(cost: float, have: float) -> bool: return cost >= 0 or have + cost >= 0
-	return s.unlimited or (ok.call(e.get("budget", 0.0), s.vars.budget) and ok.call(e.get("capital", 0.0), s.vars.capital))
+	var debt: float = e.get("debt", 0.0)
+	var capital: float = e.get("capital", 0.0)
+	return s.unlimited or ((debt <= 0 or s.vars.debt + debt <= Budget.debt_ceiling(s)) and (capital >= 0 or s.vars.capital + capital >= 0))
 
 ## Colère que provoquerait un passage en force maintenant.
 static func force_anger(s: Dictionary) -> float:
@@ -47,7 +49,7 @@ static func options(s: Dictionary, id: String) -> Dictionary:
 			last = t
 	if last != null and d.pause == null: return no.call("pause")
 	if last != null and s.year < last.year + d.pause: return no.call("pause", last.year + d.pause)
-	if not _can_pay(s, {"budget": d.budget}): return no.call("budget")
+	if not _can_pay(s, {"debt": d.cost}): return no.call("budget")
 	var negotiate := _can_pay(s, {"capital": capital_cost(s, d)})
 	return {"negotiate": negotiate, "force": capital_cost(s, d) < 0 and not d.get("noForce", false), "reason": null if negotiate else "capital", "until": null}
 
@@ -62,7 +64,7 @@ static func _decide(s: Dictionary, id: String, mode: String) -> String:
 		return "Décision impossible : %s (%s)" % [id, o.reason if o.reason != null else mode]
 	var temper: String = s.country.population.temper
 	if not s.unlimited:
-		State.apply(s, {"budget": d.budget})
+		State.apply(s, {"debt": d.cost})
 	if mode == "force":
 		var anger := force_anger(s)
 		State.apply(s, {"anger": anger, "grudge": anger * GameData.rules().tempers[temper].grudge})
@@ -88,21 +90,23 @@ static func _answer(s: Dictionary, choice: String) -> String:
 		return "Réponse impossible"
 	var effects: Dictionary = current_event(s)[choice].duplicate()
 	if s.unlimited:
-		effects.budget = maxf(0, effects.get("budget", 0.0))
+		effects.debt = minf(0, effects.get("debt", 0.0))
 		effects.capital = maxf(0, effects.get("capital", 0.0))
 	State.apply(s, effects)
 	s.event = null
 	return ""
 
+static func _readings(s: Dictionary) -> Dictionary:
+	var out := State.gauges(s)
+	for k in ["debt", "trust", "capital"]:
+		out[k] = s.vars[k]
+	return out
+
 ## Applique un changement et mesure son effet : c'est la base des « causes » montrées au joueur.
 static func _measured(s: Dictionary, change: Dictionary) -> Dictionary:
-	var before := State.gauges(s)
-	before.budget = s.vars.budget
-	before.capital = s.vars.capital
+	var before := _readings(s)
 	State.apply(s, change.effects)
-	var after := State.gauges(s)
-	after.budget = s.vars.budget
-	after.capital = s.vars.capital
+	var after := _readings(s)
 	var impact := {}
 	for k in after:
 		impact[k] = after[k] - before[k]
@@ -129,18 +133,23 @@ static func _end_year(s: Dictionary) -> Dictionary:
 	var rules := GameData.rules()
 	var report := {"year": s.year, "entries": [], "signals": []}
 	var temper: Dictionary = rules.tempers[s.country.population.temper]
-	var start_gdp: float = s.vars.gdp
+	# Une année sans réforme use le pays : mesure prise, ou budget nettement changé.
+	var reformed: bool = s.taken.any(func(d): return d.year == s.year) or Budget.change_size(s.lastBudget, s.budget) > rules.budgetVote.free
+	s.idle = 0 if reformed else s.idle + 1
 	s.year += 1
 	s.energyPrice = Systems.energy_price(s)
 	for p in s.pending.filter(func(x): return x.year == s.year):
 		report.entries.append(_measured(s, p))
+		if p.effects.has("gdp"):
+			s.fit += log(1 + p.effects.gdp / 100.0)   # une mesure change durablement ce que le pays peut atteindre
 	s.pending = s.pending.filter(func(x): return x.year > s.year)
+	s.growth = Economy.growth(s)
 	for change in Systems.all(s.duplicate(true)):
 		report.entries.append(_measured(s, change))
 	report.entries = _merge(report.entries)
-	s.growth = (s.vars.gdp / start_gdp - 1) * 100
+	s.lastBudget = s.budget.duplicate(true)
 	if s.unlimited:
-		s.vars.budget = maxf(s.vars.budget, 0)
+		s.vars.debt = minf(s.vars.debt, GameData.play("rateFrom"))
 	if s.vars.anger <= rules.quests.tranquille.anger:
 		s.calmYears += 1
 	var quest := Quests.year_end(s)

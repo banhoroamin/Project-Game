@@ -17,6 +17,7 @@ func test_clinging_always_works_and_always_hurts() -> void:
 	same(after.fall, null, "la chute est passée")
 	same(after.vars.gdp, before.vars.gdp * 0.96, "richesse")
 	same(after.vars.stability, before.vars.stability - 12, "stabilité")
+	same(after.vars.trust, before.vars.trust - 12, "confiance")
 	same(after.vars.nord, maxf(0, before.vars.nord - 8), "Bloc Nord")
 	check(not Turn.act(after, {"type": "end"}).has("error") or after.event != null, "la partie est bloquée")
 

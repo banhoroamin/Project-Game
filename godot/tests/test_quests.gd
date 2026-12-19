@@ -75,3 +75,10 @@ func test_calm_quest_stops_with_democracy() -> void:
 		Power.fall(s, "defaite")
 		same(Turn.act(s, {"type": "cling"}).state.goal, null, "la quête révélerait la colère en dictature")
 		return
+
+func test_debt_quest() -> void:
+	var s := State.new_game(Generator.generate(4))
+	s.vars.debt = 100.0
+	s.goal = Quests.make(s, "dette")
+	s.vars.debt = 80.0
+	same(Quests.progress(s).ratio, 0.5, "à mi-chemin de 60")

@@ -1,11 +1,11 @@
-## Les six systèmes qui font vivre le pays chaque année, traduits de src/engine/game/systems/.
+## Les six systèmes qui font vivre le pays chaque année, un par domaine (l'économie est dans economy.gd).
 ## Chacun lit l'état et renvoie des changements { source, effects } sans rien modifier.
 class_name Systems
 extends RefCounted
 
 static func all(s: Dictionary) -> Array:
 	var changes := []
-	for system in [demography, economy, energy, technology, politics, diplomacy]:
+	for system in [demography, Economy.year, energy, technology, politics, diplomacy]:
 		changes.append_array(system.call(s))
 	return changes
 
@@ -17,28 +17,7 @@ static func demography(s: Dictionary) -> Array:
 	var v: Dictionary = s.vars
 	var years: float = s.year - GameData.rules().startYear
 	var growth: float = s.country.population.growth - years * 0.03   # la croissance ralentit avec le temps
-	var changes := [_change("demography", {
-		"population": (v.population * growth) / 100, "medianAge": r.ageing - growth * 0.08,
-		"education": r.education if v.budget >= 0 else -r.education,
-	})]
-	if v.medianAge > r.pensionAge:
-		changes.append(_change("pensions", {"budget": -1.0}))
-	return changes
-
-static func economy(s: Dictionary) -> Array:
-	var r: Dictionary = GameData.rules().economy
-	var v: Dictionary = s.vars
-	var relations := 0.0
-	for b in State.BLOCS:
-		relations += v[b]
-	relations /= State.BLOCS.size()
-	var growth: float = r.base + r.catchUp * (1 - State.gauges(s).prosperity / 100) + (r.education * (v.education - 50)) / 100 \
-		- (r.corruption * (v.corruption - 40)) / 100 + (r.relations * (relations - 50)) / 50 + State.modifier(s, "growth") \
-		+ State.year_rng(s, "economy").bell() * (r.noise + State.modifier(s, "noise") * 0.4)
-	var fossil: float = s.country.resources.fossil
-	var oil: float = (((fossil - r.oilFrom) / (100 - r.oilFrom)) * r.oil * s.energyPrice) / 100 if fossil > r.oilFrom else 0.0
-	var revenue := Calc.js_round(r.revenueBase + v.stability / r.revenueStability - v.corruption / r.revenueCorruption + oil + v.revenue + State.modifier(s, "revenue"))
-	return [_change("recession" if growth < 0 else "growth", {"gdp": growth}), _change("revenue", {"budget": revenue})]
+	return [_change("demography", {"population": (v.population * growth) / 100, "medianAge": r.ageing - growth * 0.08})]
 
 static func energy_price(s: Dictionary) -> float:
 	return Calc.js_round(maxf(45, 100 + State.year_rng(s, "energy").bell() * GameData.rules().energy.priceSwing * (1 + State.modifier(s, "price") * 0.3)))
@@ -47,9 +26,9 @@ static func energy(s: Dictionary) -> Array:
 	var r: Dictionary = GameData.rules().energy
 	var imported: float = 1 - s.vars.energy / 100
 	var changes := [_change("energy.ageing", {"energy": -r.erosion})]
-	var bill := Calc.js_round((imported * s.energyPrice) / r.importDivisor)
+	var bill: float = imported * s.energyPrice / 100 * r.bill
 	if bill > 0:
-		changes.append(_change("energy.import", {"budget": -bill}))
+		changes.append(_change("energy.import", {"debt": bill}))
 	if s.energyPrice >= r.shockPrice and imported > 0.45:
 		changes.append(_change("energy.shock", {"anger": r.shockAnger}))
 	return changes
@@ -90,12 +69,11 @@ static func politics(s: Dictionary) -> Array:
 		changes.append(_change("recession", {"anger": r.recession}))
 	if v.corruption > r.corruptionFrom:
 		changes.append(_change("corruption", {"anger": (v.corruption - r.corruptionFrom) / r.corruptionAnger}))
-	var target: float = r.stabilityBase - v.anger * r.stabilityAnger - v.corruption * r.stabilityCorruption
+	var target: float = r.stabilityBase - v.anger * r.stabilityAnger - v.corruption * r.stabilityCorruption \
+		+ (v.trust - 50) * r.stabilityTrust + Budget.over(s, "security") * r.stabilitySecurity
 	changes.append(_change("climate", {"stability": (target - v.stability) * r.stabilitySpeed}))
 	if temper.strikeAt != null and v.anger >= temper.strikeAt:
-		changes.append(_change("strike", {"budget": -r.strikeCost}))
-	if v.budget < 0:
-		changes.append(_change("debt", {"stability": -r.debtStability}))
+		changes.append(_change("strike", {"gap": -r.strikeGap}))
 	return changes
 
 static func diplomacy(s: Dictionary) -> Array:
