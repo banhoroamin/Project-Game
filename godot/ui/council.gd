@@ -110,7 +110,7 @@ func _resign_button() -> Button:
 
 func _event(s: Dictionary) -> Control:
 	var e: Dictionary = Turn.current_event(s)
-	var w := Labels.event_words(e.id)
+	var w := Labels.event_words(e.id, s)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	box.add_child(Style.label("Une affaire urgente", 24, Style.FORCE))

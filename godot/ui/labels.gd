@@ -58,7 +58,13 @@ static func effect_parts(effects: Dictionary, hide_anger: bool) -> Array:
 	for e in list:
 		if all_same and e[0] in BLOCS:
 			continue
-		parts.append(_part(e[0], VAR_LABELS.get(e[0], e[0]), e[1], " %" if e[0] in PERCENT else ""))
+		if e[0] in ["debtFactor", "spendingFactor"]:
+			var percent: float = (e[1] - 1) * 100
+			parts.append({"key": e[0], "text": "%s %s %%" % ["Dette" if e[0] == "debtFactor" else "Dépenses", signed(percent)], "good": e[0] == "debtFactor"})
+			continue
+		if not VAR_LABELS.has(e[0]):
+			continue   # mécanisme interne, sans nom pour le joueur
+		parts.append(_part(e[0], VAR_LABELS[e[0]], e[1], " %" if e[0] in PERCENT else ""))
 	if all_same:
 		parts.append(_part("blocs", "Les 4 blocs", blocs[0][1]))
 	return parts
@@ -73,8 +79,12 @@ static func impact_parts(entry: Dictionary) -> Array:
 static func words(id: String) -> Variant:
 	return _t().decisions.get(id)
 
-static func event_words(id: String) -> Dictionary:
-	return _t().events[id]
+## Textes d'un événement ; la faillite change de ton à chaque récidive.
+static func event_words(id: String, s := {}) -> Dictionary:
+	var w: Dictionary = _t().events[id].duplicate()
+	if w.text is Array:
+		w.text = w.text[mini(int(s.get("defaults", 0)), w.text.size() - 1)]
+	return w
 
 static func source_label(source: String) -> String:
 	if _t().sources.has(source):

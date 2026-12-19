@@ -63,6 +63,14 @@ static func gauges(s: Dictionary) -> Dictionary:
 static func apply(s: Dictionary, effects: Dictionary) -> void:
 	var v: Dictionary = s.vars
 	for k in effects:
+		if k == "debtFactor":
+			v.debt *= effects[k]
+			continue
+		if k == "spendingFactor":
+			for b in [s.budget, s.lastBudget]:   # les deux, pour ne pas compter la coupe une deuxième fois
+				for post in b.spending:
+					b.spending[post] *= effects[k]
+			continue
 		var limits := bounds(k)
 		var next: float = v[k] * (1 + effects[k] / 100.0) if k == "gdp" else v[k] + effects[k]
 		v[k] = Calc.clamp_num(next, limits[0], limits[1])
@@ -93,7 +101,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"suppliers": rules.technology.suppliers.duplicate(), "taken": [], "pending": [], "followUps": [],
 		"nextElection": null if country.institutions.regime == "autoritaire" else rules.startYear + rules.elections.every,
 		"event": null, "pastEvents": [], "goal": null, "offer": null, "lastQuest": null, "questsDone": 0, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
-		"inaugurated": [], "idle": 0, "budgetYear": 0,
+		"inaugurated": [], "idle": 0, "budgetYear": 0, "defaults": 0,
 	}
 	Economy.setup(s)
 	s.startGauges = gauges(s)

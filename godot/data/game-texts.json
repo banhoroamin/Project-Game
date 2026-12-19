@@ -172,6 +172,15 @@
       "text": "Un rapport sur la corruption vient de sortir. Il est épais, et votre ministère a son propre chapitre.",
       "a": "Appliquer ses conclusions",
       "b": "Commander un rapport sur le rapport"
+    },
+    "faillite": {
+      "text": [
+        "L'État est en faillite. Plus personne ne vous prête, pas même le distributeur de café du palais.",
+        "Deuxième faillite. Vos prêteurs vous ont gardé une chaise à votre nom, dans le couloir.",
+        "Vos prêteurs ont installé une cloche. Elle sonne souvent."
+      ],
+      "a": "Ne pas rembourser, et changer de numéro de téléphone",
+      "b": "Signer le plan d'aide et ses 412 conditions"
     }
   },
   "sources": {

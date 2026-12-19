@@ -9,11 +9,14 @@ static func find_decision(id: String) -> Variant:
 			return d
 	return null
 
-static func current_event(s: Dictionary) -> Variant:
+static func find_event(id: Variant) -> Variant:
 	for e in GameData.rules().events:
-		if e.id == s.event:
+		if e.id == id:
 			return e
 	return null
+
+static func current_event(s: Dictionary) -> Variant:
+	return find_event(s.event)
 
 static func capital_cost(s: Dictionary, d: Dictionary) -> float:
 	if d.capital < 0 and d.domain == "geopolitique":
@@ -95,6 +98,8 @@ static func _answer(s: Dictionary, choice: String) -> String:
 		effects.debt = minf(0, effects.get("debt", 0.0))
 		effects.capital = maxf(0, effects.get("capital", 0.0))
 	State.apply(s, effects)
+	if s.event == "faillite":
+		s.defaults += 1
 	s.event = null
 	return ""
 
@@ -179,15 +184,20 @@ static func _end_year(s: Dictionary) -> Dictionary:
 	if int(s.year - rules.startYear) % 10 == 0:
 		report.signals.append("decade")
 	Quests.offer_new(s)
-	if s.fall == null:
-		_draw_event(s)
+	_draw_event(s)
 	return report
 
 static func _draw_event(s: Dictionary) -> void:
 	var rules := GameData.rules()
+	# Plus personne ne prête : la faillite passe avant tout le reste, même avant une autre affaire prévue.
+	if s.vars.debt > Budget.debt_ceiling(s) and not s.unlimited:
+		s.event = "faillite"
+		return
+	if s.fall != null:
+		return
 	var due: Variant = null
 	for f in s.followUps:
-		if f.year == s.year and not s.taken.any(func(t): return t.id == f.unless and t.year >= f.since):
+		if f.year <= s.year and not s.taken.any(func(t): return t.id == f.unless and t.year >= f.since):
 			due = f
 			break
 	var rng := State.year_rng(s, "event")

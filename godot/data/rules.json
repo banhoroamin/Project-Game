@@ -80,6 +80,7 @@
     {"id": "sommet", "a": {"debt": 1.5, "nord": 4, "sud": 4, "est": 4, "ouest": 4}, "b": {"nord": -2, "sud": -2, "est": -2, "ouest": -2}},
     {"id": "gisement", "a": {"debt": -2, "anger": 6, "corruption": 3}, "b": {"anger": -3}},
     {"id": "rapport", "ifAbove": {"corruption": 45}, "a": {"capital": -2, "corruption": -8}, "b": {"anger": 7, "corruption": 3}},
+    {"id": "faillite", "special": true, "a": {"debtFactor": 0.45, "spendingFactor": 0.85, "gdp": -6, "trust": -30, "anger": 8, "snowball": -0.3}, "b": {"debtFactor": 0.8, "spendingFactor": 0.8, "trust": -8, "anger": 10}},
     {"id": "chantage", "special": true, "a": {"debt": 2.5, "nord": 4}, "b": {"gdp": -6, "chips": -10, "nord": -12}}
   ],
   "traits": {
