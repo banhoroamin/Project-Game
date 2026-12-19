@@ -7,12 +7,23 @@ const POLICIES := ["parfaite", "correcte", "reconduire", "couper", "depenser", "
 ## Ce que vaut un point de chaque effet pour un bon dirigeant ; le pire dirigeant cherche l'inverse.
 const WORTH := {"gdp": 0.09, "stability": 0.2, "energy": 0.08, "materials": 0.06, "chips": 0.07, "software": 0.07,
 	"nord": 0.03, "sud": 0.03, "est": 0.03, "ouest": 0.03, "trust": 0.08, "corruption": -0.12, "debt": -0.05,
-	"anger": -0.06, "capital": 0.3, "receipts": 2.0, "gap": 0.1, "snowball": 10.0, "debtFactor": -20.0, "spendingFactor": 5.0}
+	"anger": -0.06, "capital": 0.3, "receipts": 2.0, "gap": 0.1, "snowball": 10.0, "works": 0.05, "education": 0.1, "debtFactor": -20.0, "spendingFactor": 5.0}
 
-static func worth(effects: Dictionary) -> float:
+## `money` à faux ignore l’argent et le capital : le pire dirigeant croule sous les impôts et passe tout en force.
+## Une valeur déjà au bout de son échelle ne compte plus.
+static func worth(s: Dictionary, effects: Dictionary, money := true) -> float:
 	var sum := 0.0
 	for k in effects:
-		sum += effects[k] * WORTH.get(k, 0.0)
+		if not money and k in ["capital", "debt", "receipts", "spending", "debtFactor", "spendingFactor"]:
+			continue
+		if k == "spending":
+			for post in effects[k]:
+				sum -= effects[k][post] * WORTH.receipts
+			continue
+		var change: float = effects[k]
+		if k in State.VARS and k != "gdp":
+			change = Calc.clamp_num(s.vars[k] + change, State.bounds(k)[0], State.bounds(k)[1]) - s.vars[k]
+		sum += change * WORTH.get(k, 0.0)
 	return sum
 
 ## Rapproche `from` de `to`, sans dépasser une ampleur totale `size`.
@@ -78,7 +89,7 @@ static func _measures(s: Dictionary, policy: String, year: int) -> Dictionary:
 		for d in GameData.rules().decisions:
 			if d.get("election", false):
 				continue
-			var value: float = sign * (worth(d.effects) + worth({"debt": d.cost, "capital": d.capital}))
+			var value: float = sign * (worth(s, Turn.effects_of(s, d), policy != "pire") + worth(s, {"debt": d.cost, "capital": d.capital}, policy != "pire"))
 			if value <= top:
 				continue
 			var o := Turn.options(s, d.id)
@@ -93,7 +104,8 @@ static func _measures(s: Dictionary, policy: String, year: int) -> Dictionary:
 static func _answer(s: Dictionary, policy: String) -> Dictionary:
 	var e: Dictionary = Turn.current_event(s)
 	var order := ["a", "b"]
-	if (worth(e.a) < worth(e.b)) != (policy == "pire"):
+	var money := policy != "pire"
+	if (worth(s, e.a, money) < worth(s, e.b, money)) != (policy == "pire"):
 		order = ["b", "a"]
 	for choice in order:
 		var r := Turn.act(s, {"type": "answer", "choice": choice})

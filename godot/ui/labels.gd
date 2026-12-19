@@ -62,6 +62,10 @@ static func effect_parts(effects: Dictionary, hide_anger: bool) -> Array:
 			var percent: float = (e[1] - 1) * 100
 			parts.append({"key": e[0], "text": "%s %s %%" % ["Dette" if e[0] == "debtFactor" else "Dépenses", signed(percent)], "good": e[0] == "debtFactor"})
 			continue
+		if e[0] == "spending":
+			for post in e[1]:
+				parts.append({"key": "spending", "text": "%s %s %%" % [_t().budget.posts[post], signed(e[1][post])], "good": e[1][post] < 0})
+			continue
 		if not VAR_LABELS.has(e[0]):
 			continue   # mécanisme interne, sans nom pour le joueur
 		parts.append(_part(e[0], VAR_LABELS[e[0]], e[1], " %" if e[0] in PERCENT else ""))

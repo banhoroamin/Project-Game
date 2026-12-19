@@ -100,3 +100,116 @@ func test_feed_does_not_mourn_a_shrinking_debt() -> void:
 		for line in Field.feed(s, r):
 			for t in GameData.game_texts().feed.causes.deficit:
 				check(not line.ends_with(t), "on parle de déficit alors que la dette baisse")
+
+func _common(list: Array) -> Array:
+	return list.filter(func(x): return not x.has("tierMin") and not x.has("tierMax") and not x.get("special", false))
+
+func test_content_is_complete() -> void:
+	same(_common(GameData.rules().decisions).size(), 24, "mesures communes")
+	same(_common(GameData.rules().events).size(), 36, "événements communs")
+
+func test_every_measure_has_a_catch() -> void:
+	for d in GameData.rules().decisions:
+		var parts := Labels.effect_parts(d.effects, false)
+		check(d.cost > 0 or d.capital < 0 or d.get("election", false) or parts.any(func(p): return not p.good), "mesure sans piège : " + d.id)
+
+## Un effet durable change la dépense et ce que le pays attend, sans compter comme une coupe votée.
+func test_spending_effect_is_durable() -> void:
+	var s := _at(3)
+	var before := Budget.needs(s).social as float
+	var spent: float = s.budget.spending.social
+	var change := Budget.change_size(s.lastBudget, s.budget)
+	State.apply(s, {"spending": {"social": -1.5}})
+	same(s.budget.spending.social, spent - 1.5, "dépense sociale")
+	same(Budget.needs(s).social, before - 1.5, "besoins sociaux")
+	same(Budget.change_size(s.lastBudget, s.budget), change, "compté comme une coupe")
+	for i in 60:
+		State.apply(s, {"spending": {"social": -1.5}})
+	check(s.budget.spending.social >= 0 and Budget.needs(s).social >= 0, "dépense négative")
+	for i in 60:
+		State.apply(s, {"spending": {"social": 1.5}})
+	check(Budget.valid(s.budget), "budget devenu impossible à reconduire")
+
+func test_spending_effect_is_shown() -> void:
+	var parts := Labels.effect_parts({"spending": {"social": 1.0}}, false)
+	same(parts.size(), 1, "effet non affiché")
+	check(parts[0].text.ends_with("+1 %") and not parts[0].good, str(parts))
+
+func test_occupied_country_hates_foreign_bases() -> void:
+	var d: Dictionary = Turn.find_decision("base")
+	var s := _at(3)
+	s.country.traits = []
+	var plain: float = Turn.effects_of(s, d).anger
+	s.country.traits = [{"id": "occupation"}]
+	same(Turn.effects_of(s, d).anger, plain + 10, "base étrangère après une occupation")
+	same(d.effects.anger, plain, "règle modifiée")
+	s.event = null
+	s = Turn.act(s, {"type": "decide", "id": "base", "mode": "force"}).state
+	same(s.pending[-1].effects.anger, plain + 10, "effet appliqué")
+
+func test_renegotiation_needs_a_debt() -> void:
+	var s := _at(3)
+	s.vars.debt = 80.0
+	check("dette" in _ids(s), "dette impossible à renégocier")
+	s.vars.debt = -10.0
+	check("dette" not in _ids(s), "renégocier des réserves")
+
+func test_good_news_is_earned() -> void:
+	var s := _at(3)
+	s.vars.trust = 70.0
+	check(Turn.possible(s, Turn.find_event("retour")), "retour des diplômés")
+	s.vars.trust = 30.0
+	check(not Turn.possible(s, Turn.find_event("retour")), "retour malgré la défiance")
+	check(Turn.possible(s, Turn.find_event("diplomes")), "départ des diplômés")
+	s.budget.taxes.income += 20.0
+	check(Turn.possible(s, Turn.find_event("excedent")), "excédent")
+	s.budget.taxes.income = 0.0
+	check(not Turn.possible(s, Turn.find_event("excedent")), "excédent annoncé avec un déficit")
+	check(not Turn.possible(s, Turn.find_event("copie")), "réforme copiée sans réforme")
+	s.taken.append({"id": "debat", "year": s.year, "forced": false})
+	check(Turn.possible(s, Turn.find_event("copie")), "réforme copiée")
+
+func _history(seed: int) -> Array:
+	var s := State.start_game(Generator.generate(seed))
+	for year in 40:
+		s = Turn.act(Bots.decide(s, "correcte", year), {"type": "end"}).state
+	return s.pastEvents.filter(func(p): return not Turn.find_event(p.id).get("special", false))
+
+func test_events_are_varied_and_balanced() -> void:
+	var kinds := []
+	var good := 0
+	var total := 0
+	for seed in 20:
+		var last := {}
+		for p in _history(seed):
+			check(not last.has(p.id) or p.year >= last[p.id] + GameData.rules().eventPause, "%s revient trop tôt" % p.id)
+			last[p.id] = p.year
+			total += 1
+			good += 1 if Turn.find_event(p.id).get("good", false) else 0
+		kinds.append(last.size())
+	check(Bots.median(kinds) >= 12, "événements différents : %s" % Bots.median(kinds))
+	var share := good / float(total)
+	check(share >= 0.4 and share <= 0.6, "part de bonnes nouvelles : %.2f" % share)
+
+func test_new_events_come_before_repeats() -> void:
+	var seen := _history(3).map(func(p): return p.id)
+	var first := seen.slice(0, 12)
+	for id in first:
+		same(first.count(id), 1, "déjà vu trop tôt : " + id)
+
+func test_good_news_is_announced_as_such() -> void:
+	for pair in [["prix", "bonne nouvelle"], ["tempete", "affaire urgente"]]:
+		var s := _at(3)
+		s.event = pair[0]
+		var view := Council.new()
+		view.open(s)
+		var text := ""
+		for l in view.find_children("*", "Label", true, false):
+			text += l.text + "\n"
+		check(text.contains(pair[1]), "titre de " + pair[0])
+		view.free()
+
+## Sans argent ni capital, il doit toujours rester une réponse possible.
+func test_every_event_has_a_free_answer() -> void:
+	for e in GameData.rules().events:
+		check(["a", "b"].any(func(c): return e[c].get("debt", 0.0) <= 0 and e[c].get("capital", 0.0) >= 0), "deux réponses payantes : " + e.id)

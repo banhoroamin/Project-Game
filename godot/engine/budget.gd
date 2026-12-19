@@ -20,6 +20,8 @@ static func needs(s: Dictionary) -> Dictionary:
 	for p in POSTS:
 		out[p] = _r().needs[p][0] + _r().needs[p][1] * w
 	out.social += _r().ageing * maxf(0, s.vars.medianAge - _r().ageingFrom)
+	for p in s.needs:   # réformes passées
+		out[p] = maxf(0, out[p] + s.needs[p])
 	return out
 
 ## Écart entre ce qu'on dépense et ce qui est attendu.

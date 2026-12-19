@@ -23,7 +23,25 @@ static func fits_tier(s: Dictionary, item: Dictionary) -> bool:
 	return s.tier >= item.get("tierMin", 0) and s.tier <= item.get("tierMax", 6)
 
 static func available(s: Dictionary, d: Dictionary) -> bool:
-	return fits_tier(s, d)
+	return fits_tier(s, d) and _fits_vars(s, d)
+
+## Conditions « seulement si » d'une mesure ou d'un événement.
+static func _fits_vars(s: Dictionary, item: Dictionary) -> bool:
+	for k in item.get("ifBelow", {}):
+		if not s.vars[k] < item.ifBelow[k]:
+			return false
+	for k in item.get("ifAbove", {}):
+		if not s.vars[k] > item.ifAbove[k]:
+			return false
+	return true
+
+## Effets d'une mesure dans ce pays. Un trait peut la rendre plus impopulaire (clé du nom de la mesure).
+static func effects_of(s: Dictionary, d: Dictionary) -> Dictionary:
+	var effects: Dictionary = d.effects.duplicate(true)
+	var extra := State.modifier(s, d.id)
+	if extra != 0:
+		effects.anger = effects.get("anger", 0.0) + extra
+	return effects
 
 static func capital_cost(s: Dictionary, d: Dictionary) -> float:
 	if d.capital < 0 and d.domain == "geopolitique":
@@ -87,7 +105,7 @@ static func _decide(s: Dictionary, id: String, mode: String) -> String:
 	if d.get("election", false):
 		s.nextElection = s.year + 1
 	else:
-		s.pending.append({"year": s.year + delay_of(s, d), "source": id, "effects": d.effects.duplicate()})
+		s.pending.append({"year": s.year + delay_of(s, d), "source": id, "effects": effects_of(s, d)})
 	if d.has("supplier"):
 		s.suppliers[d.supplier.layer] = d.supplier.bloc
 	if d.has("followUp"):
@@ -219,6 +237,10 @@ static func _draw_event(s: Dictionary) -> void:
 		var own := pool.filter(func(e): return e.has("tierMin") or e.has("tierMax"))
 		if not own.is_empty() and rng.next() < rules.extremeChance:
 			pool = own
+		# D'abord ce qu'on n'a jamais vu.
+		var fresh := pool.filter(func(e): return not s.pastEvents.any(func(p): return p.id == e.id))
+		if not fresh.is_empty():
+			pool = fresh
 		if not pool.is_empty():
 			s.event = rng.pick(pool).id
 	s.followUps = s.followUps.filter(func(f): return f.year > s.year)
@@ -235,13 +257,11 @@ static func possible(s: Dictionary, e: Dictionary) -> bool:
 		return false
 	if s.pastEvents.any(func(p): return p.id == e.id and s.year < p.year + GameData.rules().eventPause):
 		return false
-	for k in e.get("ifBelow", {}):
-		if not s.vars[k] < e.ifBelow[k]:
-			return false
-	for k in e.get("ifAbove", {}):
-		if not s.vars[k] > e.ifAbove[k]:
-			return false
-	return true
+	if e.get("surplus", false) and Budget.deficit(s) >= 0:
+		return false
+	if e.get("reformed", false) and s.taken.is_empty():
+		return false
+	return _fits_vars(s, e)
 
 ## Seule porte d'entrée du moteur : ne modifie jamais l'état reçu.
 ## Renvoie { state, report } (report vaut null sauf en fin d'année), ou { error }.

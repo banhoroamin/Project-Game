@@ -1,4 +1,4 @@
-## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--tab=N] --seed=4 --shot=f.png
+## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--tab=N] [--event=prix] --seed=4 --shot=f.png
 extends Node3D
 
 func _ready() -> void:
@@ -26,7 +26,7 @@ func _ready() -> void:
 		add_child(office)
 		office.camera.current = true
 		if view == "event":
-			s = Admin.trigger_event(s, "formulaire")
+			s = Admin.trigger_event(s, args.get("event", "formulaire"))
 		var layer := CanvasLayer.new()
 		add_child(layer)
 		var council := Council.new()
@@ -39,6 +39,9 @@ func _ready() -> void:
 		if args.has("tab"):
 			council.tabs.current_tab = int(args.tab)
 		council.size = Vector2(580, get_viewport().get_visible_rect().size.y - 40)
+		if args.has("scroll"):
+			await get_tree().process_frame
+			council.get_child(0).scroll_vertical = int(args.scroll)
 	else:
 		var room := Parliament.new()
 		add_child(room)

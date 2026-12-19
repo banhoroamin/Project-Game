@@ -71,6 +71,12 @@ static func apply(s: Dictionary, effects: Dictionary) -> void:
 				for post in b.spending:
 					b.spending[post] *= effects[k]
 			continue
+		if k == "spending":   # réforme durable : la dépense et ce que le pays attend changent ensemble
+			for post in effects[k]:
+				s.needs[post] = s.needs.get(post, 0.0) + effects[k][post]
+				for b in [s.budget, s.lastBudget]:
+					b.spending[post] = Calc.clamp_num(b.spending[post] + effects[k][post], 0, GameData.rules().budgetVote.maxSpending)
+			continue
 		var limits := bounds(k)
 		var next: float = v[k] * (1 + effects[k] / 100.0) if k == "gdp" else v[k] + effects[k]
 		v[k] = Calc.clamp_num(next, limits[0], limits[1])
@@ -101,7 +107,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"suppliers": rules.technology.suppliers.duplicate(), "taken": [], "pending": [], "followUps": [],
 		"nextElection": null if country.institutions.regime == "autoritaire" else rules.startYear + rules.elections.every,
 		"event": null, "pastEvents": [], "goal": null, "offer": null, "lastQuest": null, "questsDone": 0, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
-		"inaugurated": [], "idle": 0, "budgetYear": 0, "defaults": 0,
+		"inaugurated": [], "idle": 0, "budgetYear": 0, "defaults": 0, "needs": {},
 	}
 	Economy.setup(s)
 	Tiers.setup(s)

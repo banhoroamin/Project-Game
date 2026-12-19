@@ -115,7 +115,8 @@ func _event(s: Dictionary) -> Control:
 	var w := Labels.event_words(e.id, s)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
-	box.add_child(Style.label("Une affaire urgente", 24, Style.FORCE))
+	var good: bool = e.get("good", false)
+	box.add_child(Style.label("Une bonne nouvelle" if good else "Une affaire urgente", 24, Style.GOOD if good else Style.FORCE))
 	box.add_child(Style.label(w.text, 19))
 	for choice in ["a", "b"]:
 		var possible := Turn.can_answer(s, choice)
@@ -166,7 +167,7 @@ func _card(s: Dictionary, d: Dictionary) -> Control:
 	else:
 		var row := HBoxContainer.new()
 		row.add_child(Style.label("Dans %s :" % _years(int(Turn.delay_of(s, d))), 16, Style.SOFT, false))
-		var effects := Style.parts(Labels.effect_parts(d.effects, hidden), "aucun effet officiel")
+		var effects := Style.parts(Labels.effect_parts(Turn.effects_of(s, d), hidden), "aucun effet officiel")
 		effects.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(effects)
 		box.add_child(row)

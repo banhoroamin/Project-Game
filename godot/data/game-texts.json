@@ -94,6 +94,66 @@
       "name": "Louer le drapeau à une marque de soda",
       "pitch": "L'hymne devient pétillant. La licence couvre aussi le garde-à-vous.",
       "done": "Le drapeau flotte, avec une paille. Le protocole a demandé à partir en retraite."
+    },
+    "retraites": {
+      "name": "Retraite plus tardive",
+      "pitch": "Votre propre retraite n'est pas concernée. C'est dans une annexe.",
+      "done": "La réforme passe. Le comité des sages qui l'a écrite part en retraite."
+    },
+    "fraude": {
+      "name": "Chasse à la fraude fiscale",
+      "pitch": "La liste des suspects ressemble beaucoup à votre liste d'invités.",
+      "done": "La chasse est ouverte. Plusieurs de vos amis se découvrent une passion pour les voyages."
+    },
+    "simplification": {
+      "name": "Simplifier l'administration",
+      "pitch": "Première étape : créer une commission. Deuxième étape : la loger.",
+      "done": "Douze formulaires sont fusionnés en un seul. Il fait 212 pages."
+    },
+    "aide": {
+      "name": "Aide aux plus pauvres",
+      "pitch": "Le ministre propose plutôt un dépliant.",
+      "done": "L'aide est versée, sans formulaire. Le service des formulaires demande une aide."
+    },
+    "salaire": {
+      "name": "Augmenter le salaire minimum",
+      "pitch": "Un conseiller prévoit la ruine, l'autre le miracle. Ils citent la même étude.",
+      "done": "Le salaire minimum augmente. Les deux conseillers annoncent qu'ils avaient raison."
+    },
+    "privatisation": {
+      "name": "Privatiser une entreprise publique",
+      "pitch": "L'acheteur promet de ne rien changer, sauf le nom, les prix et les horaires.",
+      "done": "C'est vendu. Le nouveau logo a coûté plus cher que les trains."
+    },
+    "nationalisation": {
+      "name": "Nationaliser une entreprise",
+      "pitch": "Vous deviendrez patron. Le poste comprend un grand fauteuil et un grand trou.",
+      "done": "L'entreprise est à l'État. Elle ferme désormais entre midi et deux."
+    },
+    "formation": {
+      "name": "Grand plan de formation",
+      "pitch": "Résultat dans cinq ans. Votre conseiller en communication a quitté la salle.",
+      "done": "Le pays est mieux formé. Il lit maintenant vos discours jusqu'au bout, et pose des questions."
+    },
+    "investissement": {
+      "name": "Banque publique d'investissement",
+      "pitch": "Elle financera tout le pays, en commençant par la ville du ministre.",
+      "done": "La banque a bien investi. La ville du ministre a trois piscines, et les autres ont enfin une route."
+    },
+    "douane": {
+      "name": "Droits de douane",
+      "pitch": "Taxer l'étranger, c'est populaire. Jusqu'à la première facture.",
+      "done": "Les frontières rapportent. Les fromages étrangers voyagent désormais en valise."
+    },
+    "franche": {
+      "name": "Zone franche portuaire",
+      "pitch": "Un quai sans impôts. Les entreprises adorent l'air marin, tout à coup.",
+      "done": "La zone franche ouvre. Trois cents sociétés s'y installent, dans la même boîte aux lettres."
+    },
+    "dette": {
+      "name": "Renégocier la dette",
+      "pitch": "Rappeler à vos prêteurs que vous êtes amis. Vérifier d'abord leurs prénoms.",
+      "done": "Vos prêteurs acceptent de perdre un peu. Ils ont aussi compté les petites cuillères en partant."
     }
   },
   "elections.win": [
@@ -241,6 +301,116 @@
       "text": "La coupure de courant fête ses cent jours. Le ministère de l'Énergie a été prévenu par lettre.",
       "a": "Organiser la fête, à la bougie",
       "b": "Chercher l'interrupteur avec une commission"
+    },
+    "note": {
+      "text": "Une agence abaisse la note de votre dette. L'an dernier, elle s'était trompée de pays. Cette fois, elle a vérifié l'orthographe.",
+      "a": "Faire des économies, devant les caméras",
+      "b": "Créer votre propre agence, qui vous adore"
+    },
+    "multinationale": {
+      "text": "Une multinationale demande une exception fiscale, « juste cette fois ». C'est la quatrième fois.",
+      "a": "Accorder l'exception habituelle",
+      "b": "Refuser, et apprendre le mot à vos services"
+    },
+    "economiste": {
+      "text": "Un économiste célèbre recommande l'inverse de ce qu'il recommandait l'an dernier. Sa confiance, elle, n'a pas changé.",
+      "a": "Suivre le nouveau conseil",
+      "b": "Suivre celui de l'an dernier, déjà imprimé"
+    },
+    "banque": {
+      "text": "Une banque trop importante pour faire faillite fait faillite. Son directeur demande si son bonus est trop important lui aussi.",
+      "a": "Sauver la banque",
+      "b": "La laisser tomber, et garder les stylos"
+    },
+    "pont": {
+      "text": "Le pont tout neuf relie deux endroits où personne n'habite. Le ministre qui l'a inauguré cherche encore la sortie.",
+      "a": "Construire une ville à chaque bout",
+      "b": "Le démonter et vendre les boulons"
+    },
+    "milliardaire": {
+      "text": "Un touriste milliardaire veut s'installer chez vous. Il a des conditions, dont une sur l'orientation du soleil.",
+      "a": "Accepter, et prévenir le soleil",
+      "b": "Lui donner un ticket et lui montrer la file"
+    },
+    "froid": {
+      "text": "Récession mondiale : le monde entier a pris froid. Les experts l'avaient prévue, mais l'année dernière et l'année prochaine.",
+      "a": "Dépenser pour relancer l'activité",
+      "b": "Attendre que ça passe, sous une couverture"
+    },
+    "diplomes": {
+      "text": "Les jeunes diplômés partent à l'étranger. Le ministère de la Jeunesse l'apprend par une carte postale.",
+      "a": "Payer leur retour et leurs valises",
+      "b": "Saluer leur « rayonnement international »"
+    },
+    "coquillages": {
+      "text": "La monnaie en coquillages d'un village vaut désormais plus que la vôtre. Le gouverneur de la Banque centrale a été vu sur la plage, avec un seau.",
+      "a": "En remplir les réserves de l'État",
+      "b": "La reconnaître officiellement"
+    },
+    "fonds": {
+      "text": "Le fonds d'aide international propose son soutien. L'argent arrivera par virement, les conditions par camion.",
+      "a": "Accepter, et louer un hangar",
+      "b": "Refuser, avec une belle lettre"
+    },
+    "troppercu": {
+      "text": "Le fisc a encaissé trop d'impôts. Il cherche dans quel formulaire on s'excuse.",
+      "a": "Rendre l'argent",
+      "b": "« Ouvrir une réflexion », longue et bien payée"
+    },
+    "fermeture": {
+      "text": "Une usine veut fermer. Le ministre avait déjà posé devant, avec un casque et un grand sourire.",
+      "a": "La racheter, sourire compris",
+      "b": "Former les ouvriers, et rendre le casque"
+    },
+    "prix": {
+      "text": "Une chercheuse de l'île reçoit un prix mondial. Son laboratoire est un placard, et l'administration compte le récupérer.",
+      "a": "Lui offrir un vrai laboratoire",
+      "b": "Poser avec elle sur la photo, devant le placard"
+    },
+    "serie": {
+      "text": "Une série tournée sur l'île fait un succès mondial. Les touristes cherchent le méchant, qui ressemble beaucoup à votre ministre.",
+      "a": "Investir dans l'accueil des visiteurs",
+      "b": "Vendre des tasses à l'effigie du ministre"
+    },
+    "mangues": {
+      "text": "La récolte est exceptionnelle. Le ministère de l'Agriculture, qui avait prévu une pénurie, refuse de regarder les mangues.",
+      "a": "Exporter les mangues",
+      "b": "Organiser un banquet national"
+    },
+    "retour": {
+      "text": "Les diplômés partis à l'étranger reviennent. Ils y ont pris une habitude étrange : des guichets ouverts.",
+      "a": "Les recruter dans l'administration",
+      "b": "Les aider à créer leur entreprise"
+    },
+    "excedent": {
+      "text": "Le budget est en excédent. Le ministère a recompté trois fois, puis a appelé un médecin.",
+      "a": "Rembourser la dette avant le réveil",
+      "b": "Offrir une prime aux habitants"
+    },
+    "paix": {
+      "text": "Deux blocs ennemis signent la paix chez vous. C'était le seul hôtel libre.",
+      "a": "Devenir médiateur officiel",
+      "b": "Facturer la salle, et le minibar"
+    },
+    "geant": {
+      "text": "Une petite entreprise locale devient un géant mondial. Elle vend des formulaires qui se remplissent tout seuls.",
+      "a": "Équiper vos guichets",
+      "b": "La laisser conquérir le monde"
+    },
+    "copie": {
+      "text": "Un pays voisin copie votre dernière réforme. Il a aussi copié les fautes d'orthographe.",
+      "a": "Partager gratuitement, corrections comprises",
+      "b": "Demander des droits d'auteur"
+    },
+    "coffre": {
+      "text": "Un coffre est retrouvé sous le palais. Il contient de l'or, et une facture impayée du premier architecte.",
+      "a": "Financer les écoles",
+      "b": "Restaurer le palais, et payer l'architecte"
+    },
+    "parc": {
+      "text": "Les habitants ont réparé le parc eux-mêmes, en un week-end. L'administration demande comment, et surtout avec quelle autorisation.",
+      "a": "Les décorer, sous un arbre qui tient debout",
+      "b": "Leur confier d'autres chantiers"
     }
   },
   "sources": {
