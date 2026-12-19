@@ -36,6 +36,10 @@ static func force_anger(s: Dictionary) -> float:
 	var uses: int = s.taken.filter(func(t): return t.forced and (temper == "rancuniere" or t.year > s.year - f.memory)).size()
 	return ceil((f.base + f.step * uses) * GameData.rules().tempers[temper].force * (1.0 if State.is_democracy(s) else f.decree))
 
+static func pay_force(s: Dictionary) -> void:
+	var anger := force_anger(s)
+	State.apply(s, {"anger": anger, "grudge": anger * GameData.rules().tempers[s.country.population.temper].grudge})
+
 static func options(s: Dictionary, id: String) -> Dictionary:
 	var d: Dictionary = find_decision(id)
 	var no := func(reason: String, until: Variant = null) -> Dictionary:
@@ -62,12 +66,10 @@ static func _decide(s: Dictionary, id: String, mode: String) -> String:
 	var o := options(s, id)
 	if not o[mode]:
 		return "Décision impossible : %s (%s)" % [id, o.reason if o.reason != null else mode]
-	var temper: String = s.country.population.temper
 	if not s.unlimited:
 		State.apply(s, {"debt": d.cost})
 	if mode == "force":
-		var anger := force_anger(s)
-		State.apply(s, {"anger": anger, "grudge": anger * GameData.rules().tempers[temper].grudge})
+		pay_force(s)
 	elif not s.unlimited or d.capital > 0:
 		State.apply(s, {"capital": capital_cost(s, d)})
 	s.taken.append({"id": id, "year": s.year, "forced": mode == "force"})
@@ -147,6 +149,9 @@ static func _end_year(s: Dictionary) -> Dictionary:
 	for change in Systems.all(s.duplicate(true)):
 		report.entries.append(_measured(s, change))
 	report.entries = _merge(report.entries)
+	var verdict := Advisors.verdict(s)
+	if verdict != "":
+		report.signals.append(verdict)
 	s.lastBudget = s.budget.duplicate(true)
 	if s.unlimited:
 		s.vars.debt = minf(s.vars.debt, GameData.play("rateFrom"))
@@ -225,6 +230,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	match action.get("type"):
 		"decide": error = _decide(s, action.get("id", ""), action.get("mode", ""))
 		"answer": error = _answer(s, action.get("choice", ""))
+		"budget": error = Budget.vote(s, action.get("budget"), action.get("mode"))
 		"inaugurate": error = Field.inaugurate(s, action.get("id", ""))
 		"accept", "refuse", "abandon": error = Quests.answer(s, action.type)
 		"cling": error = Power.cling(s)

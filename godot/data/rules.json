@@ -19,7 +19,7 @@
   },
   "start": {"capital": 3, "anger": 20},
   "maxCapital": 10,
-  "budgetVote": {"free": 2},
+  "budgetVote": {"free": 2, "step": 2, "maxCapital": 5, "maxSpending": 30, "maxTax": 40, "totalTaxes": [5, 70], "verdictFrom": 1},
   "force": {"base": 10, "step": 5, "memory": 5, "decree": 0.7},
   "tempers": {
     "docile": {"force": 0.5, "grudge": 0, "strikeAt": null, "crisisAt": 50, "crisisChance": 0.5, "warnAt": 40},

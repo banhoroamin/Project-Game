@@ -93,7 +93,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"suppliers": rules.technology.suppliers.duplicate(), "taken": [], "pending": [], "followUps": [],
 		"nextElection": null if country.institutions.regime == "autoritaire" else rules.startYear + rules.elections.every,
 		"event": null, "pastEvents": [], "goal": null, "offer": null, "lastQuest": null, "questsDone": 0, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
-		"inaugurated": [], "idle": 0,
+		"inaugurated": [], "idle": 0, "budgetYear": 0,
 	}
 	Economy.setup(s)
 	s.startGauges = gauges(s)

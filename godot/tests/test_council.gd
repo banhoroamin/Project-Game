@@ -97,3 +97,45 @@ func test_quest_offer_never_blocks_the_council() -> void:
 	council.open(Turn.act(s, {"type": "accept"}).state)
 	check(_texts(council).contains("Abandonner"), "abandon impossible")
 	council.free()
+
+func test_council_opens_on_budget_with_one_click_renewal() -> void:
+	var s := State.start_game(Generator.generate(4))
+	var council := Council.new()
+	council.open(s)
+	check(council.budget_view != null and council.tabs.current_tab == 0, "le Conseil ne s'ouvre pas sur le budget")
+	var got := []
+	council.voted.connect(func(b, mode): got.append([b, mode]))
+	council.budget_view.renew.pressed.emit()
+	same(got, [[s.budget, "free"]], "budget reconduit tel quel")
+	council.open(Turn.act(s, {"type": "budget", "budget": s.budget, "mode": "free"}).state)
+	check(council.tabs.current_tab != 0, "le budget voté reste devant")
+	council.free()
+
+func test_budget_buttons_change_the_draft() -> void:
+	var s := State.start_game(Generator.generate(4))
+	var view := BudgetView.new(s)
+	var got := []
+	view.voted.connect(func(b, mode): got.append([b.spending.school, mode]))
+	for i in 2:
+		view.plus.school.pressed.emit()
+	check(view.force.visible == false, "49.3 proposé pour un petit changement")
+	view.adopt.pressed.emit()
+	same(got, [[s.budget.spending.school + 1.0, "free"]], "brouillon transmis")
+	for i in 6:
+		view.plus.school.pressed.emit()
+	check(view.force.visible, "passage en force absent pour un gros changement")
+	same(view.adopt.disabled, s.vars.capital < Budget.vote_cost(s, view.draft).capital, "négocier selon le capital")
+	for i in 100:
+		view.minus.school.pressed.emit()
+	check(view.draft.spending.school >= 0, "dépense négative")
+	view.free()
+
+func test_council_always_offers_something() -> void:
+	var s := State.start_game(Generator.generate(4))
+	s.vars.debt = Budget.debt_ceiling(s)
+	s.vars.capital = 0.0
+	var council := Council.new()
+	council.open(s)
+	var active := council.find_children("*", "Button", true, false).filter(func(b): return not b.disabled and not b.text.begins_with("Sortir") and not b.text.begins_with("Quitter"))
+	check(active.size() > 0, "plus rien à faire au Conseil")
+	council.free()

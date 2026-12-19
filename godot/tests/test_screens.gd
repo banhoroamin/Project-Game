@@ -76,3 +76,20 @@ func test_outdated_save_is_explained() -> void:
 	var sheet := Sheet.new(Generator.generate(4), {}, true)
 	check(_texts(sheet).contains("ancienne Constitution"), "le joueur n'est pas prévenu")
 	sheet.free()
+
+func test_budget_view_hides_anger_in_dictatorship() -> void:
+	var s := State.new_game(_country("autoritaire"))
+	var view := BudgetView.new(s)
+	for i in 12:
+		view.plus.school.pressed.emit()
+	check(not _texts(view).contains("Colère"), "colère montrée : " + _texts(view))
+	check(_texts(view).contains("Décret"), "décret absent")
+	view.free()
+
+func test_huge_debt_stays_readable() -> void:
+	var s := State.new_game(_country("parlementaire"))
+	s.vars.debt = 987.0
+	var hud := Hud.new()
+	hud.show_state(s)
+	check(_texts(hud).contains("Dette 987 %"), _texts(hud))
+	hud.free()

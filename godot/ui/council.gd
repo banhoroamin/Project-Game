@@ -8,10 +8,14 @@ signal answered(choice: String)
 signal leave
 signal resign
 signal quest(action: String)
+signal voted(budget: Dictionary, mode: String)
 
 ## Carte de chaque mesure affichée, par identifiant.
 var cards := {}
 var event_panel: Control = null
+var budget_view: BudgetView = null
+var tabs: TabContainer = null
+var _year := -1
 var _body: VBoxContainer
 
 func _init() -> void:
@@ -27,6 +31,11 @@ func _init() -> void:
 
 func open(s: Dictionary) -> void:
 	cards.clear()
+	# Après une décision, on reste sur le même onglet. Le budget voté laisse la place aux mesures.
+	var tab: int = tabs.current_tab if tabs != null and _year == int(s.year) else 0
+	if tab == 0 and s.budgetYear == s.year:
+		tab = 1
+	_year = int(s.year)
 	event_panel = null
 	for c in _body.get_children():
 		_body.remove_child(c)
@@ -38,9 +47,13 @@ func open(s: Dictionary) -> void:
 		return
 	if s.offer != null:
 		_body.add_child(_offer(s))
-	var tabs := TabContainer.new()
+	tabs = TabContainer.new()
 	tabs.custom_minimum_size = Vector2(0, 460)
 	_body.add_child(tabs)
+	budget_view = BudgetView.new(s)
+	budget_view.name = "Budget"
+	budget_view.voted.connect(func(b, mode): voted.emit(b, mode))
+	tabs.add_child(budget_view)
 	for domain in GameData.game_texts().domains:
 		var list := VBoxContainer.new()
 		list.name = GameData.game_texts().domains[domain]
@@ -51,6 +64,7 @@ func open(s: Dictionary) -> void:
 				var card := _card(s, d)
 				cards[d.id] = card
 				list.add_child(card)
+	tabs.current_tab = tab
 	var out := Style.button("Sortir sur le terrain", "La saison commence : le pays vous attend.")
 	out.pressed.connect(func(): leave.emit())
 	_body.add_child(out)

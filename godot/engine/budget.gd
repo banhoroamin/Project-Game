@@ -82,3 +82,50 @@ static func setup(s: Dictionary) -> void:
 	for t in TAXES:
 		s.budget.taxes[t] = total * r.shares[t]
 	s.lastBudget = s.budget.duplicate(true)
+
+## Prix politique d'un nouveau budget : gratuit s'il change peu, sinon du capital par tranche.
+static func vote_cost(s: Dictionary, to: Dictionary) -> Dictionary:
+	var r: Dictionary = GameData.rules().budgetVote
+	var size := change_size(s.budget, to) - 1e-6
+	if size <= r.free:
+		return {"free": true, "capital": 0.0}
+	return {"free": false, "capital": minf(r.maxCapital, ceilf(size / r.step))}
+
+static func _amounts(values: Variant, keys: Array, highest: float) -> bool:
+	return values is Dictionary and values.size() == keys.size() and keys.all(func(k):
+		var v: Variant = values.get(k)
+		return (v is float or v is int) and is_finite(v) and v >= 0 and v <= highest)
+
+static func valid(b: Variant) -> bool:
+	var r: Dictionary = GameData.rules().budgetVote
+	if not (b is Dictionary and _amounts(b.get("taxes"), TAXES, r.maxTax) and _amounts(b.get("spending"), POSTS, r.maxSpending)):
+		return false
+	var total := _sum(b.taxes)
+	return total >= r.totalTaxes[0] and total <= r.totalTaxes[1]
+
+## Appelée par Turn.act sur une copie de l'état. Renvoie une erreur, ou "".
+static func vote(s: Dictionary, to: Variant, mode: Variant) -> String:
+	if s.event != null:
+		return "Il faut d'abord répondre à l'événement"
+	if s.budgetYear == s.year:
+		return "Le budget de l'année est déjà voté"
+	if not valid(to):
+		return "Budget impossible"
+	var cost := vote_cost(s, to)
+	if cost.free:
+		if mode != "free":
+			return "Ce budget passe sans vote"
+	elif mode == "negotiate":
+		if not s.unlimited:
+			if s.vars.capital < cost.capital:
+				return "Capital insuffisant"
+			State.apply(s, {"capital": -cost.capital})
+	elif mode == "force":
+		Turn.pay_force(s)
+	else:
+		return "Ce budget doit passer devant l'Assemblée"
+	if not cost.free:
+		s.taken.append({"id": "budget", "year": s.year, "forced": mode == "force"})
+	s.budget = to.duplicate(true)
+	s.budgetYear = s.year
+	return ""

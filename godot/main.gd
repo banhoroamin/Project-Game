@@ -57,6 +57,7 @@ func _ready() -> void:
 	council.leave.connect(_enter_season)
 	council.resign.connect(_leave_power)
 	council.quest.connect(_answer_quest)
+	council.voted.connect(_vote_budget)
 	admin = AdminPanel.new()
 	ui.add_child(admin)
 	admin.visible = args.has("admin")
@@ -191,17 +192,35 @@ func _decide(id: String, mode: String) -> void:
 		return
 	session.state = r.state
 	_save()
-	var s := _state()
 	var w: Dictionary = Labels.words(id)
+	_ceremony(mode, w.name, w.pitch)
+
+func _vote_budget(budget: Dictionary, mode: String) -> void:
+	var r := Turn.act(_state(), {"type": "budget", "budget": budget, "mode": mode})
+	if r.has("error"):
+		hud.say(r.error)
+		return
+	session.state = r.state
+	_save()
+	var t: Dictionary = GameData.game_texts().budget
+	if mode == "free":
+		_enter_council()
+		hud.say(t.free, 4.0)
+	else:
+		_ceremony(mode, "Budget %d" % int(_state().year), t.pitch)
+
+## Scène de vote : hémicycle, 49.3 ou décret à signer.
+func _ceremony(mode: String, title: String, pitch: String) -> void:
+	var s := _state()
 	var forced: int = s.taken.filter(func(x): return x.forced).size()
 	council.visible = false
 	parliament.camera.current = true
 	if not State.is_democracy(s):
-		parliament.play("decree", "Décret", "%s : %s" % [w.name, Labels.force_text(s, forced - 1)])
+		parliament.play("decree", "Décret", "%s : %s" % [title, Labels.force_text(s, forced - 1)])
 	elif mode == "force":
-		parliament.play("force", "49.3", "%s : %s" % [w.name, Labels.force_text(s, forced - 1)])
+		parliament.play("force", "49.3", "%s : %s" % [title, Labels.force_text(s, forced - 1)])
 	else:
-		parliament.play("vote", "Adopté", "%s : %s" % [w.name, w.pitch])
+		parliament.play("vote", "Adopté", "%s : %s" % [title, pitch])
 
 func _after_vote() -> void:
 	if session.get("phase") == "council":

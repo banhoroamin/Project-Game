@@ -4,7 +4,7 @@ extends Node3D
 func _ready() -> void:
 	var args := Args.read()
 	var view: String = args.get("view", "council")
-	var s := State.new_game(Generator.generate(int(args.get("seed", "4"))))
+	var s: Dictionary = State.new_game(Generator.generate(int(args.get("seed", "4"))))
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
@@ -25,6 +25,9 @@ func _ready() -> void:
 		layer.add_child(council)
 		council.open(s)
 		council.position = Vector2(get_viewport().get_visible_rect().size.x - 600, 20)
+		for k in int(args.get("clicks", "0")):
+			council.budget_view.plus.school.pressed.emit()
+			council.budget_view.plus.income.pressed.emit()
 		council.size = Vector2(580, get_viewport().get_visible_rect().size.y - 40)
 	else:
 		var room := Parliament.new()

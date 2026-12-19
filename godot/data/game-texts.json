@@ -390,5 +390,47 @@
   "quest.failed": [
     "Quête ratée. La promesse a été retrouvée dans un tiroir, avec celle de votre prédécesseur.",
     "Quête ratée. Votre attachée de presse parle d'un « succès à date variable »."
+  ],
+  "budget": {
+    "taxes": {
+      "income": "Impôt sur le revenu",
+      "sales": "Taxe sur les achats",
+      "business": "Impôt des sociétés"
+    },
+    "posts": {
+      "school": "École",
+      "health": "Santé",
+      "social": "Retraites et aides",
+      "works": "Routes, ports, réseaux",
+      "security": "Police et armée",
+      "admin": "Administration"
+    },
+    "deficit": "Votre banquier demande à vous voir. Avec un témoin.",
+    "surplus": "Le ministre du Budget a souri. Un médecin l'examine.",
+    "lenders": "Vos prêteurs rient nerveusement.",
+    "free": "Budget adopté sans débat. Les députés l’ont appris en rentrant de déjeuner.",
+    "pitch": "800 pages, trois tableaux, une faute à la page 2.",
+    "advisors": {
+      "offre": {
+        "name": "Aldo Rabais (Offre)",
+        "up": "« Un impôt de plus et je m’évanouis. »",
+        "down": "« Baissez encore, ça se paiera tout seul. »",
+        "same": "« On peut toujours baisser. »"
+      },
+      "demande": {
+        "name": "Rosa Relance (Demande)",
+        "up": "« Enfin de l’argent dans les guichets ! »",
+        "down": "« Vous sciez la branche, puis vous vendez la scie. »",
+        "same": "« Il manque un plan de relance. Il en manque toujours un. »"
+      }
+    }
+  },
+  "advisor.offre": [
+    "Sur l'effet des impôts, Aldo Rabais avait vu plus juste. Il a fait encadrer son tableau.",
+    "Aldo Rabais avait raison sur les impôts. Il le rappelle à l'ascenseur."
+  ],
+  "advisor.demande": [
+    "Sur l'effet des impôts, Rosa Relance avait vu plus juste. Elle a envoyé la facture du champagne à Aldo.",
+    "Rosa Relance avait raison sur les impôts. Elle demande un plan de relance pour fêter ça."
   ]
 }
