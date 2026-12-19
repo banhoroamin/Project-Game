@@ -1,14 +1,14 @@
 extends "res://tests/case.gd"
 
 func test_tier_thresholds() -> void:
-	same([2.0, 17.9, 18.0, 42.0, 54.0, 79.9, 80.0].map(func(v): return Tiers.tier_for(v, -1)), [0, 0, 1, 3, 4, 5, 6], "paliers")
+	same([2.0, 20.9, 21.0, 43.0, 54.0, 84.9, 85.0].map(func(v): return Tiers.tier_for(v, -1)), [0, 0, 1, 3, 4, 5, 6], "paliers")
 	same(Tiers.id_of(0), "ruine", "premier")
 	same(Tiers.id_of(6), "superpuissance", "dernier")
 
 func test_tier_does_not_flicker() -> void:
-	same(Tiers.tier_for(41.0, 3), 3, "un peu sous le seuil : on reste")
-	same(Tiers.tier_for(39.9, 3), 2, "2 points sous le seuil : on descend")
-	same(Tiers.tier_for(42.0, 2), 3, "on monte dès le seuil")
+	same(Tiers.tier_for(42.0, 3), 3, "un peu sous le seuil : on reste")
+	same(Tiers.tier_for(40.9, 3), 2, "2 points sous le seuil : on descend")
+	same(Tiers.tier_for(43.0, 2), 3, "on monte dès le seuil")
 	same(Tiers.tier_for(10.0, 6), 0, "chute brutale")
 
 func test_rank_bounds() -> void:

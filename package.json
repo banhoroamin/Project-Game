@@ -12,6 +12,7 @@
     "play": "tsx sim/play.ts",
     "bots": "tsx sim/bots.ts",
     "godot:export": "mkdir -p godot/export/web godot/export/mac && touch godot/export/.gdignore && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --export-release Web export/web/index.html && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --export-release macOS export/mac/Souverainete.zip",
+    "godot:bots": "\"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot -s res://tools/run_bots.gd",
     "godot:test": "\"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --import >/dev/null 2>&1; \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot -s res://tests/run.gd"
   },
   "dependencies": {

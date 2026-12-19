@@ -1,7 +1,7 @@
 {
   "source": "invented",
   "ids": ["ruine", "crise", "degrade", "moyen", "bien", "montante", "superpuissance"],
-  "from": [0, 18, 30, 42, 54, 66, 80],
+  "from": [0, 21, 32, 43, 54, 66, 85],
   "margin": 2,
   "weights": {"prosperity": 0.35, "stability": 0.2, "autonomy": 0.2, "influence": 0.25},
   "world": {"countries": 195, "low": 6, "high": 90, "curve": 0.9}
