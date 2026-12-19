@@ -163,10 +163,16 @@ func test_good_news_is_earned() -> void:
 	check(Turn.possible(s, Turn.find_event("diplomes")), "départ des diplômés")
 	s.budget.taxes.income += 20.0
 	check(Turn.possible(s, Turn.find_event("excedent")), "excédent")
+	s.vars.debt = -5.0
+	check(not Turn.possible(s, Turn.find_event("excedent")), "rembourser une dette qui n'existe pas")
+	s.vars.debt = 40.0
 	s.budget.taxes.income = 0.0
 	check(not Turn.possible(s, Turn.find_event("excedent")), "excédent annoncé avec un déficit")
 	check(not Turn.possible(s, Turn.find_event("copie")), "réforme copiée sans réforme")
-	s.taken.append({"id": "debat", "year": s.year, "forced": false})
+	for id in ["budget", "debat", "elections"]:
+		s.taken.append({"id": id, "year": s.year, "forced": false})
+		check(not Turn.possible(s, Turn.find_event("copie")), "pas une réforme : " + id)
+	s.taken.append({"id": "justice", "year": s.year, "forced": false})
 	check(Turn.possible(s, Turn.find_event("copie")), "réforme copiée")
 
 func _history(seed: int) -> Array:
@@ -213,3 +219,16 @@ func test_good_news_is_announced_as_such() -> void:
 func test_every_event_has_a_free_answer() -> void:
 	for e in GameData.rules().events:
 		check(["a", "b"].any(func(c): return e[c].get("debt", 0.0) <= 0 and e[c].get("capital", 0.0) >= 0), "deux réponses payantes : " + e.id)
+
+## On ne peut pas reculer la retraite jusqu'à ne plus rien verser.
+func test_pension_reform_has_a_limit() -> void:
+	for seed in 20:
+		var s := _at(3, seed)
+		var d: Dictionary = Turn.find_decision("retraites")
+		var start: float = Budget.needs(s).social
+		var times := 0
+		while Turn.available(s, d) and times < 30:
+			State.apply(s, d.effects)
+			times += 1
+		check(times <= 3, "réforme répétée %d fois" % times)
+		check(Budget.needs(s).social >= minf(start, 1.0) and s.budget.spending.social >= minf(start, 1.0), "plus de retraites du tout")

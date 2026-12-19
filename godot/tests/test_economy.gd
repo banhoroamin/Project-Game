@@ -80,3 +80,21 @@ func test_hundred_years_stay_finite() -> void:
 				check(is_finite(s.vars[k]), "graine %d : %s = %s" % [i, k, s.vars[k]])
 			check(s.vars.gdp >= 500 and s.vars.gdp < 1e7, "graine %d : richesse %s" % [i, s.vars.gdp])
 			check(s.vars.debt >= -500 and s.vars.debt <= 1000, "graine %d : dette %s" % [i, s.vars.debt])
+
+## Une mauvaise nouvelle pour l'activité fait baisser la croissance de l'année, pas l'inverse.
+func test_activity_shock_goes_the_right_way() -> void:
+	for seed in 20:
+		var growths := []
+		for shock in [-3.0, 0.0, 3.0]:
+			var s := State.new_game(Generator.generate(seed))
+			State.apply(s, {"gap": shock})
+			s.year += 1
+			growths.append(Economy.growth(s))
+		check(growths[0] < growths[1] and growths[1] < growths[2], "choc à l'envers, graine %d : %s" % [seed, growths])
+
+func test_activity_shock_is_counted_once() -> void:
+	var s := State.new_game(Generator.generate(4))
+	s.event = "froid"
+	s = Turn.act(s, {"type": "answer", "choice": "b"}).state
+	s = Turn.act(s, {"type": "end"}).state
+	same(s.gapShock, 0.0, "choc gardé pour l'année suivante")

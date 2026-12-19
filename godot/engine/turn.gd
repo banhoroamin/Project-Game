@@ -23,7 +23,16 @@ static func fits_tier(s: Dictionary, item: Dictionary) -> bool:
 	return s.tier >= item.get("tierMin", 0) and s.tier <= item.get("tierMax", 6)
 
 static func available(s: Dictionary, d: Dictionary) -> bool:
-	return fits_tier(s, d) and _fits_vars(s, d)
+	return fits_tier(s, d) and _fits_vars(s, d) and _can_reform(s, d)
+
+## Une réforme durable a une limite : on ne retire pas sans fin ce que le pays attend.
+static func _can_reform(s: Dictionary, d: Dictionary) -> bool:
+	var r: Dictionary = GameData.rules().budget.reform
+	var change: Dictionary = d.effects.get("spending", {})
+	for post in change:
+		if change[post] < 0 and (s.needs.get(post, 0.0) + change[post] < -r.max or minf(Budget.needs(s)[post], s.budget.spending[post]) + change[post] < r.min):
+			return false
+	return true
 
 ## Conditions « seulement si » d'une mesure ou d'un événement.
 static func _fits_vars(s: Dictionary, item: Dictionary) -> bool:
@@ -177,7 +186,9 @@ static func _end_year(s: Dictionary) -> Dictionary:
 			s.fit += log(1 + p.effects.gdp / 100.0)   # une mesure change durablement ce que le pays peut atteindre
 	s.pending = s.pending.filter(func(x): return x.year > s.year)
 	s.growth = Economy.growth(s)
-	for change in Systems.all(s.duplicate(true)):
+	var changes := Systems.all(s.duplicate(true))
+	s.gapShock = 0.0   # compté une fois ; une grève de cette année pèsera sur la suivante
+	for change in changes:
 		report.entries.append(_measured(s, change))
 	report.entries = _merge(report.entries)
 	var verdict := Advisors.verdict(s)
@@ -259,7 +270,7 @@ static func possible(s: Dictionary, e: Dictionary) -> bool:
 		return false
 	if e.get("surplus", false) and Budget.deficit(s) >= 0:
 		return false
-	if e.get("reformed", false) and s.taken.is_empty():
+	if e.has("reformed") and not s.taken.any(func(t): return t.id in e.reformed):
 		return false
 	return _fits_vars(s, e)
 

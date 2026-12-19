@@ -71,6 +71,12 @@ static func apply(s: Dictionary, effects: Dictionary) -> void:
 				for post in b.spending:
 					b.spending[post] *= effects[k]
 			continue
+		if k == "gap":   # choc sur l'activité : compté dans la croissance de l'année (Economy._gap)
+			s.gapShock += effects[k]
+			continue
+		if k == "cycle":   # l'activité calculée en fin d'année par Economy
+			v.gap = Calc.clamp_num(v.gap + effects[k], bounds("gap")[0], bounds("gap")[1])
+			continue
 		if k == "spending":   # réforme durable : la dépense et ce que le pays attend changent ensemble
 			for post in effects[k]:
 				s.needs[post] = s.needs.get(post, 0.0) + effects[k][post]
@@ -107,7 +113,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"suppliers": rules.technology.suppliers.duplicate(), "taken": [], "pending": [], "followUps": [],
 		"nextElection": null if country.institutions.regime == "autoritaire" else rules.startYear + rules.elections.every,
 		"event": null, "pastEvents": [], "goal": null, "offer": null, "lastQuest": null, "questsDone": 0, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
-		"inaugurated": [], "idle": 0, "budgetYear": 0, "defaults": 0, "needs": {},
+		"inaugurated": [], "idle": 0, "budgetYear": 0, "defaults": 0, "needs": {}, "gapShock": 0.0,
 	}
 	Economy.setup(s)
 	Tiers.setup(s)

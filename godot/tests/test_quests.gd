@@ -82,3 +82,12 @@ func test_debt_quest() -> void:
 	s.goal = Quests.make(s, "dette")
 	s.vars.debt = 80.0
 	same(Quests.progress(s).ratio, 0.5, "à mi-chemin de 60")
+
+## Accepter cette quête en dictature montrerait la colère masquée.
+func test_calm_quest_offer_dies_with_democracy() -> void:
+	var s := State.new_game(Generator.generate(4))
+	s.offer = {"id": "tranquille", "target": 5, "deadline": s.year + 10}
+	s.fall = "defaite"
+	s = Turn.act(s, {"type": "cling"}).state
+	check(not State.is_democracy(s), "régime")
+	same(s.offer, null, "offre encore là")

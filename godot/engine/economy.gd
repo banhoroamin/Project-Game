@@ -36,7 +36,7 @@ static func _gap(s: Dictionary, noise: bool) -> float:
 	var r := _r()
 	var luck: float = State.year_rng(s, "economy").bell() * (r.noise + State.modifier(s, "noise") * r.noiseTrait) if noise else 0.0
 	var push: float = GameData.study("spendingMultiplier") * _change_of(s, "spending") - 0.5 * s.taxMultiplier * _change_of(s, "taxes")
-	return Calc.clamp_num(0.5 * s.vars.gap + GameData.play("openness") * push + luck, State.bounds("gap")[0], State.bounds("gap")[1])
+	return Calc.clamp_num(0.5 * s.vars.gap + GameData.play("openness") * push + luck + s.gapShock, State.bounds("gap")[0], State.bounds("gap")[1])
 
 static func _trend(s: Dictionary) -> float:
 	var pace := GameData.play("pace")
@@ -60,7 +60,7 @@ static func year(s: Dictionary, noise := true) -> Array:
 	var jobless := Calc.clamp_num(r.unemployment - GameData.study("okun") * gap + r.stagnation * maxf(0, 1 - trend), low, State.bounds("unemployment")[1])
 	var changes := []
 	var add := func(source: String, effects: Dictionary) -> void: changes.append({"source": source, "effects": effects})
-	add.call("growth" if grown >= 0 else "recession", {"gdp": (exp(trend / 100) - 1) * 100, "gap": gap - v.gap, "unemployment": jobless - v.unemployment})
+	add.call("growth" if grown >= 0 else "recession", {"gdp": (exp(trend / 100) - 1) * 100, "cycle": gap - v.gap, "unemployment": jobless - v.unemployment})
 	# Ce que produisent les postes du budget.
 	var school: float = Budget.over(s, "school")
 	add.call("school", {"education": r.schooling * school, "materials": r.research * school, "chips": r.research * school, "software": r.research * school})

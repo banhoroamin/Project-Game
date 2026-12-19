@@ -20,6 +20,8 @@ static func cling(s: Dictionary) -> String:
 		s.nextElection = null
 		if s.goal != null and s.goal.id == "tranquille":
 			s.goal = null   # son avancement révélerait la colère, désormais masquée
+		if s.offer != null and s.offer.id == "tranquille":
+			s.offer = null
 	elif s.nextElection != null and s.nextElection <= s.year:
 		s.nextElection = s.year + 1   # le vote prévu cette année n'a pas eu lieu
 	State.apply(s, GameData.rules().power.cling)
