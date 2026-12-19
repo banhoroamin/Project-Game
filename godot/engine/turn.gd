@@ -141,8 +141,12 @@ static func _end_year(s: Dictionary) -> Dictionary:
 	s.growth = (s.vars.gdp / start_gdp - 1) * 100
 	if s.unlimited:
 		s.vars.budget = maxf(s.vars.budget, 0)
-	if s.vars.anger <= rules.ambitions.tranquille.anger:
+	if s.vars.anger <= rules.quests.tranquille.anger:
 		s.calmYears += 1
+	var quest := Quests.year_end(s)
+	if quest != "":
+		report.entries.append(_measured(s, {"source": quest, "effects": rules.quests.done if quest == "quest.done" else rules.quests.failed}))
+		report.signals.append(quest)
 	var tension: float = s.vars.anger + s.vars.grudge
 	if tension >= temper.crisisAt:
 		if State.year_rng(s, "crisis").next() < temper.crisisChance:
@@ -160,6 +164,7 @@ static func _end_year(s: Dictionary) -> Dictionary:
 			Power.fall(s, "defaite")
 	if int(s.year - rules.startYear) % 10 == 0:
 		report.signals.append("decade")
+	Quests.offer_new(s)
 	if s.fall == null:
 		_draw_event(s)
 	return report
@@ -212,6 +217,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		"decide": error = _decide(s, action.get("id", ""), action.get("mode", ""))
 		"answer": error = _answer(s, action.get("choice", ""))
 		"inaugurate": error = Field.inaugurate(s, action.get("id", ""))
+		"accept", "refuse", "abandon": error = Quests.answer(s, action.type)
 		"cling": error = Power.cling(s)
 		"leave": error = Power.leave(s)
 		"end":

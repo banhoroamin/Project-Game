@@ -83,13 +83,14 @@
     "portrait": {"anger": -1, "growth": -0.2},
     "eau": {"growth": 0.25}
   },
-  "ambitions": {
-    "choices": 3,
-    "independant": {"gain": 14, "max": 90},
-    "fortune": {"factor": 1.4},
-    "nettoyage": {"drop": 36, "min": 8, "stabilityMargin": 5},
+  "quests": {
+    "years": 10, "done": {"capital": 3, "anger": -6}, "failed": {"anger": 4},
+    "independant": {"gain": 10, "max": 90},
+    "fortune": {"factor": 1.25},
+    "nettoyage": {"drop": 24, "min": 8, "stabilityMargin": 5},
     "amis": {"relation": 58},
-    "tranquille": {"anger": 8, "years": 16},
-    "indeboulonnable": {"forced": 8}
+    "tranquille": {"anger": 8, "years": 5},
+    "indeboulonnable": {"forced": 4},
+    "ecole": {"gain": 12, "max": 95}
   }
 }

@@ -7,6 +7,7 @@ signal decided(id: String, mode: String)
 signal answered(choice: String)
 signal leave
 signal resign
+signal quest(action: String)
 
 ## Carte de chaque mesure affichée, par identifiant.
 var cards := {}
@@ -35,6 +36,8 @@ func open(s: Dictionary) -> void:
 		event_panel = _event(s)
 		_body.add_child(event_panel)
 		return
+	if s.offer != null:
+		_body.add_child(_offer(s))
 	var tabs := TabContainer.new()
 	tabs.custom_minimum_size = Vector2(0, 460)
 	_body.add_child(tabs)
@@ -51,7 +54,34 @@ func open(s: Dictionary) -> void:
 	var out := Style.button("Sortir sur le terrain", "La saison commence : le pays vous attend.")
 	out.pressed.connect(func(): leave.emit())
 	_body.add_child(out)
+	if s.goal != null:
+		var drop := Style.button("Abandonner la quête « %s »" % Labels.goal_text(s).name, "", Style.SOFT)
+		drop.pressed.connect(func(): quest.emit("abandon"))
+		_body.add_child(drop)
+		_body.add_child(Style.parts(Labels.effect_parts(GameData.rules().quests.failed, s.country.institutions.angerHidden), ""))
 	_body.add_child(_resign_button())
+
+## Quête proposée : on peut accepter, refuser, ou l'ignorer jusqu'à la fin de l'année.
+func _offer(s: Dictionary) -> Control:
+	var w := Labels.quest_text(s, s.offer)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Style.box(Color("fff8e6"), Style.GOLD, 2, 12))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(box)
+	box.add_child(Style.label("Quête proposée : %s" % w.name, 21))
+	box.add_child(Style.label("%s. Aujourd’hui : %s." % [w.target, w.now], 16))
+	box.add_child(Style.label(w.pitch, 16, Style.SOFT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+	var yes := Style.button("Accepter")
+	yes.pressed.connect(func(): quest.emit("accept"))
+	row.add_child(yes)
+	var no := Style.button("Refuser poliment")
+	no.pressed.connect(func(): quest.emit("refuse"))
+	row.add_child(no)
+	return panel
 
 ## Quitter le pouvoir termine la partie : il faut cliquer deux fois.
 func _resign_button() -> Button:

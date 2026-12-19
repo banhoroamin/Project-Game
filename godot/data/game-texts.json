@@ -193,7 +193,9 @@
     "strike": "Grève générale",
     "debt": "Budget dans le rouge",
     "blocs": "Humeur des blocs",
-    "elections.win": "Élections gagnées"
+    "elections.win": "Élections gagnées",
+    "quest.done": "Quête réussie",
+    "quest.failed": "Quête ratée"
   },
   "strike": [
     "Tout est bloqué, sauf la fabrication des banderoles, en plein essor.",
@@ -263,32 +265,6 @@
     "gravée dans le marbre"
   ],
   "adminOn": "Mode admin activé. Vous avez désormais plus de pouvoir qu'un ministre, donc un peu de pouvoir.",
-  "ambitions": {
-    "independant": {
-      "name": "L'Indépendant",
-      "pitch": "Ne plus rien devoir à personne, sauf des excuses."
-    },
-    "fortune": {
-      "name": "Le Bâtisseur de fortune",
-      "pitch": "Un pays plus riche. Tout le monde en profitera, d'après le graphique."
-    },
-    "nettoyage": {
-      "name": "Le Grand Nettoyage",
-      "pitch": "Finies les enveloppes. Même celles du courrier deviennent suspectes."
-    },
-    "amis": {
-      "name": "L'Ami de tout le monde",
-      "pitch": "Quatre blocs qui se détestent, et un seul sourire : le vôtre."
-    },
-    "tranquille": {
-      "name": "La Force tranquille",
-      "pitch": "Vingt ans sans un cri. Les vendeurs de mégaphones vous en veulent."
-    },
-    "indeboulonnable": {
-      "name": "L'Indéboulonnable",
-      "pitch": "Tout faire passer en force, et être encore là pour la photo."
-    }
-  },
   "arrival": {
     "parlementaire": [
       "Après 41 jours de négociations, votre coalition compte cinq partis et six avis. Vous voilà à la tête du gouvernement.",
@@ -310,20 +286,6 @@
       "Cette nuit, vous avez pris la radio nationale. Il a fallu une heure pour trouver le bouton du micro.",
       "Coup d'État réussi avant le petit-déjeuner. L'ancien dirigeant a gardé le palais d'été, par oubli."
     ]
-  },
-  "results": {
-    "tenue": {
-      "title": "Promesse tenue",
-      "text": "Vous aviez promis, et vous l'avez fait. Les journalistes cherchent encore comment l'annoncer."
-    },
-    "moitie": {
-      "title": "Promesse à moitié tenue",
-      "text": "Le verre est à moitié plein. Votre attachée de presse refuse de préciser de quoi."
-    },
-    "oubliee": {
-      "title": "Promesse oubliée dans un tiroir",
-      "text": "Le tiroir a été retrouvé. Il contenait aussi celle de votre prédécesseur."
-    }
   },
   "hints": {
     "crisis": [
@@ -378,5 +340,43 @@
     "Une décennie s'achève. Les écoliers l'étudient déjà, faute d'un manuel plus récent.",
     "Dix ans ont passé. Le protocole vous offre une montre, avec un regard insistant."
   ],
-  "outdated": "Votre ancienne partie utilisait l'ancienne Constitution. Elle a été archivée, donc perdue."
+  "outdated": "Votre ancienne partie utilisait l'ancienne Constitution. Elle a été archivée, donc perdue.",
+  "quests": {
+    "independant": {
+      "name": "L'Indépendant",
+      "pitch": "Ne plus rien devoir à personne, sauf des excuses."
+    },
+    "fortune": {
+      "name": "Le Bâtisseur de fortune",
+      "pitch": "Un pays plus riche. Tout le monde en profitera, d'après le graphique."
+    },
+    "nettoyage": {
+      "name": "Le Grand Nettoyage",
+      "pitch": "Finies les enveloppes. Même celles du courrier deviennent suspectes."
+    },
+    "amis": {
+      "name": "L'Ami de tout le monde",
+      "pitch": "Quatre blocs qui se détestent, et un seul sourire : le vôtre."
+    },
+    "tranquille": {
+      "name": "La Force tranquille",
+      "pitch": "Cinq ans presque sans un cri. Les vendeurs de mégaphones vous en veulent."
+    },
+    "indeboulonnable": {
+      "name": "L'Indéboulonnable",
+      "pitch": "Tout faire passer en force, et être encore là pour la photo."
+    },
+    "ecole": {
+      "name": "Le Grand Tableau noir",
+      "pitch": "Plus d'instruction pour tous. Attention : ils liront vos discours."
+    }
+  },
+  "quest.done": [
+    "Quête réussie. Vous aviez promis, et vous l'avez fait. Les journalistes cherchent encore comment l'annoncer.",
+    "Quête réussie ! Une plaque est posée au palais. Il reste de la place pour deux autres."
+  ],
+  "quest.failed": [
+    "Quête ratée. La promesse a été retrouvée dans un tiroir, avec celle de votre prédécesseur.",
+    "Quête ratée. Votre attachée de presse parle d'un « succès à date variable »."
+  ]
 }

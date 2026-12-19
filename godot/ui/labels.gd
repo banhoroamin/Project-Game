@@ -120,9 +120,6 @@ static func grudge_text(s: Dictionary) -> String:
 	var g: float = s.vars.grudge
 	return _t().grudge[0 if g <= 0 else (1 if g < 10 else (2 if g < 25 else 3))]
 
-static func result_text(r: String) -> Dictionary:
-	return _t().results[r]
-
 ## Valeur d'un point de budget, en dollars.
 static func point_value(s: Dictionary) -> String:
 	var v: float = GameData.rules().pointShareOfGdp * s.vars.gdp * s.vars.population
@@ -132,14 +129,14 @@ static func point_value(s: Dictionary) -> String:
 static func since_start(s: Dictionary, gauge: String) -> String:
 	return "%s : %d en %d, %d fin %d" % [GAUGE_LABELS[gauge], roundi(s.startGauges[gauge]), int(GameData.rules().startYear), roundi(State.gauges(s)[gauge]), int(s.year) - 1]
 
-## Promesse et avancement, en clair ; null sans promesse.
+## Quête et avancement, en clair ; null sans quête.
 static func goal_text(s: Dictionary) -> Variant:
-	var p: Variant = Ambitions.progress(s)
-	if s.goal == null or p == null:
-		return null
-	var g: Dictionary = s.goal
-	var w: Dictionary = _t().ambitions[g.id]
-	var a: Dictionary = GameData.rules().ambitions
+	return quest_text(s, s.goal) if s.goal != null else null
+
+static func quest_text(s: Dictionary, g: Dictionary) -> Dictionary:
+	var p: Dictionary = Quests.progress_of(s, g)
+	var w: Dictionary = _t().quests[g.id]
+	var a: Dictionary = GameData.rules().quests
 	var target := ""
 	var now := ""
 	match g.id:
@@ -158,7 +155,10 @@ static func goal_text(s: Dictionary) -> Variant:
 		"tranquille":
 			target = "%d années avec une colère de %d au plus" % [int(g.target), int(a.tranquille.anger)]
 			now = "%d année%s" % [int(p.value), "s" if p.value > 1 else ""]
-		_:
-			target = "%d passages en force, et rester au pouvoir" % int(g.target)
+		"ecole":
+			target = "Éducation à %s" % whole(g.target)
 			now = whole(p.value)
-	return {"name": w.name, "pitch": w.pitch, "target": target, "now": now}
+		_:
+			target = "%d passages en force" % int(g.target)
+			now = whole(p.value)
+	return {"name": w.name, "pitch": w.pitch, "target": "%s avant %d" % [target, int(g.deadline)], "now": now}

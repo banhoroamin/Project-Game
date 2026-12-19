@@ -83,8 +83,14 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"country": country.duplicate(true), "year": rules.startYear, "vars": vars, "growth": 0.0, "energyPrice": 100.0,
 		"suppliers": rules.technology.suppliers.duplicate(), "taken": [], "pending": [], "followUps": [],
 		"nextElection": null if country.institutions.regime == "autoritaire" else rules.startYear + rules.elections.every,
-		"event": null, "pastEvents": [], "goal": null, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
+		"event": null, "pastEvents": [], "goal": null, "offer": null, "lastQuest": null, "questsDone": 0, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
 		"inaugurated": [],
 	}
 	s.startGauges = gauges(s)
+	return s
+
+## Nouvelle partie telle que le joueur la commence : avec une première quête proposée.
+static func start_game(country: Dictionary) -> Dictionary:
+	var s := new_game(country)
+	Quests.offer_new(s)
 	return s

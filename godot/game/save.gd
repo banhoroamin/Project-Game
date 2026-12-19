@@ -71,10 +71,13 @@ static func read(path := PATH) -> Dictionary:
 	for key in ["taken", "pending", "inaugurated"]:
 		if not s.get(key) is Array:
 			return {}
-	if not _number(s.get("year")) or s.get("goal") == null or not s.vars.values().all(_number):
+	if not _number(s.get("year")) or not s.vars.values().all(_number):
 		return {}
 	if not _same_country(s.country) or not _number(s.get("clings")) or s.get("over") != null or not s.get("fall") in FALLS:
 		return {}
+	for q in [s.get("goal"), s.get("offer")]:
+		if q != null and not (q is Dictionary and q.get("id") in Quests.ALL and ["from", "start", "target", "stability", "deadline"].all(func(k): return _number(q.get(k)))):
+			return {}
 	if s.event != null and not GameData.rules().events.any(func(e): return e.id == s.event):
 		return {}
 	if not State.gauges(s).values().all(_number):

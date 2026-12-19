@@ -1,23 +1,22 @@
-## Arrivée au pouvoir : le pays vous accueille, vous choisissez votre promesse.
+## Arrivée au pouvoir : le pays vous accueille et vous propose une première quête, facultative.
 class_name Arrival
 extends Card
 
-signal chosen(id: String)
+signal chosen(accept: bool)
 
 func _init(country: Dictionary) -> void:
 	super(700)
-	var s := State.new_game(country)
+	var s := State.start_game(country)
 	line(Labels.arrival_text(s), 19)
-	line("Que promettez-vous au pays ?", 26)
-	var first := true
-	for goal in Ambitions.propose(country):
-		var preview := s.duplicate()
-		preview.goal = goal
-		var w: Dictionary = Labels.goal_text(preview)
-		var b := action(w.name, "%s\nAu départ : %s" % [w.target, w.now])
-		b.tooltip_text = w.pitch
-		b.pressed.connect(func(): chosen.emit(goal.id))
-		line(w.pitch, 16, Style.SOFT)
-		if first:
-			b.grab_focus.call_deferred()
-			first = false
+	if s.offer == null:
+		var go := action("Au travail", "", Style.FORCE)
+		go.pressed.connect(func(): chosen.emit(false))
+		return
+	var w := Labels.quest_text(s, s.offer)
+	line("On vous propose une quête : %s" % w.name, 26)
+	line("%s\nAujourd’hui : %s" % [w.target, w.now])
+	line(w.pitch, 16, Style.SOFT)
+	var yes := action("Accepter", "", Style.FORCE)
+	yes.pressed.connect(func(): chosen.emit(true))
+	yes.grab_focus.call_deferred()
+	action("Refuser poliment", "Le pays s’en remettra.").pressed.connect(func(): chosen.emit(false))

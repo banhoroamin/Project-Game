@@ -1,4 +1,4 @@
-## La partie complète : fiche → arrivée et promesse → Conseil → vote → saison sur l'île
+## La partie complète : fiche → arrivée et première quête → Conseil → vote → saison sur l'île
 ## → retour au palais (fin d'année) → bilan → Conseil suivant → … → fin.
 ## Options : --seed=N, --admin, --auto=dossier (3 années jouées seules, avec captures).
 extends Node3D
@@ -56,6 +56,7 @@ func _ready() -> void:
 	council.answered.connect(_answer)
 	council.leave.connect(_enter_season)
 	council.resign.connect(_leave_power)
+	council.quest.connect(_answer_quest)
 	admin = AdminPanel.new()
 	ui.add_child(admin)
 	admin.visible = args.has("admin")
@@ -132,8 +133,10 @@ func _show_arrival() -> void:
 	arrival.chosen.connect(_start)
 	_show(arrival)
 
-func _start(ambition: String) -> void:
-	var s := Ambitions.start_game(country, ambition)
+func _start(accept: bool) -> void:
+	var s: Dictionary = State.start_game(country)
+	if s.offer != null:
+		s = Turn.act(s, {"type": "accept" if accept else "refuse"}).state
 	session = {"state": s, "report": null, "phase": "council", "season_time": 0.0}
 	_enter_council()
 
@@ -206,6 +209,14 @@ func _after_vote() -> void:
 
 func _answer(choice: String) -> void:
 	var r := Turn.act(_state(), {"type": "answer", "choice": choice})
+	if r.has("error"):
+		hud.say(r.error)
+		return
+	session.state = r.state
+	_enter_council()
+
+func _answer_quest(action: String) -> void:
+	var r := Turn.act(_state(), {"type": action})
 	if r.has("error"):
 		hud.say(r.error)
 		return
@@ -384,7 +395,7 @@ func _autoplay(dir: String) -> void:
 	await _shot(dir, "01-fiche", 40)
 	_show_arrival()
 	await _shot(dir, "02-arrivee")
-	_start(Ambitions.propose(country)[0].id)
+	_start(true)
 	for year in 3:
 		var n := "y%d" % (year + 1)
 		await _shot(dir, n + "-a-conseil")

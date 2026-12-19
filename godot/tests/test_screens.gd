@@ -15,7 +15,7 @@ func _texts(node: Node) -> String:
 	return out
 
 func _played(c: Dictionary) -> Dictionary:
-	var s := Ambitions.start_game(c, Ambitions.propose(c)[0].id)
+	var s := State.start_game(c)
 	var report: Variant = null
 	for i in 12:
 		if s.fall != null:
@@ -39,7 +39,7 @@ func test_every_screen_builds() -> void:
 		nodes[5].show_state(s)
 		nodes[6].show_state(s)
 		check(_texts(nodes[4]).contains(GameData.game_texts().endings[s.over]), "fin sans son texte")
-		check(_texts(nodes[2]).contains("Que promettez-vous au pays ?"), "arrivée sans promesse")
+		check(_texts(nodes[2]).contains("Refuser poliment"), "arrivée sans quête")
 		for n in nodes:
 			n.free()
 

@@ -31,13 +31,6 @@ func _summary(s: Dictionary) -> void:
 	var years := int(s.year - GameData.rules().startYear)
 	line("Votre année au pouvoir" if years < 2 else "Vos %d années au pouvoir" % years, 30)
 	line(t.endings[s.over], 19)
-	var result: Variant = Ambitions.result(s)
-	var goal: Variant = Labels.goal_text(s)
-	if result != null and goal != null:
-		var r := Labels.result_text(result)
-		line(r.title, 24, Style.GOOD if result == "tenue" else Style.FORCE)
-		line(r.text, 16, Style.SOFT)
-		line("%s\nRésultat : %s" % [goal.target, goal.now])
 	line("Votre surnom : %s" % t.profiles[Turn.profile(s)])
 	for k in ["prosperity", "autonomy", "stability", "anger"]:
 		line(Labels.since_start(s, k), 17)
@@ -45,6 +38,7 @@ func _summary(s: Dictionary) -> void:
 		line("La colère a été retrouvée dans un tiroir du ministère.", 16, Style.SOFT)
 	var forced: int = s.taken.filter(func(x): return x.forced).size()
 	line("%d mesure%s, dont %d en force." % [s.taken.size(), "s" if s.taken.size() > 1 else "", forced])
+	line("Quêtes réussies : %d." % s.questsDone)
 	if s.clings > 0:
 		line("Fauteuil sauvé %d fois. Le tapissier demande une prime." % s.clings)
 	if s.get("test", false):

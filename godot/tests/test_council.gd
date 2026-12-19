@@ -81,3 +81,19 @@ func test_resigning_needs_two_clicks() -> void:
 	button.pressed.emit()
 	same(got.size(), 1, "départ au deuxième clic")
 	council.free()
+
+func test_quest_offer_never_blocks_the_council() -> void:
+	var s := State.start_game(Generator.generate(4))
+	var council := Council.new()
+	council.open(s)
+	check(_texts(council).contains(Labels.quest_text(s, s.offer).name), "quête non proposée")
+	same(council.cards.size(), GameData.rules().decisions.size(), "mesures cachées par la quête")
+	var got := []
+	council.quest.connect(func(action): got.append(action))
+	for b in council.find_children("*", "Button", true, false):
+		if b.text.begins_with("Accepter") or b.text.begins_with("Refuser"):
+			b.pressed.emit()
+	same(got, ["accept", "refuse"], "réponse transmise")
+	council.open(Turn.act(s, {"type": "accept"}).state)
+	check(_texts(council).contains("Abandonner"), "abandon impossible")
+	council.free()

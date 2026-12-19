@@ -1,4 +1,4 @@
-## Bandeau du haut (jauges, budget, promesse), message du moment et touche à presser.
+## Bandeau du haut (jauges, budget, quête), message du moment et touche à presser.
 class_name Hud
 extends Control
 

@@ -4,7 +4,7 @@ const PATH := "user://test_partie.json"
 
 func _game(years: int) -> Dictionary:
 	var country := Generator.generate(4)
-	var s := Ambitions.start_game(country, Ambitions.propose(country)[0].id)
+	var s: Dictionary = Turn.act(State.start_game(country), {"type": "accept"}).state
 	var report: Variant = null
 	for i in years:
 		for id in ["debat", "impots", "regions"]:
@@ -63,7 +63,7 @@ func test_bad_saves_ignored() -> void:
 	same(_altered(func(d): d.rules = "autre"), {}, "autres règles")
 	same(_altered(func(d): d.state.country.name = "Ailleurs"), {}, "pays modifié")
 	same(_altered(func(d): d.state.event = "inconnu"), {}, "événement inconnu")
-	same(_altered(func(d): d.state.goal = null), {}, "partie sans promesse")
+	same(_altered(func(d): d.state.goal = {"id": "inconnue"}), {}, "quête inconnue")
 	same(_altered(func(d): d.state.vars.gdp = "beaucoup"), {}, "chiffre illisible")
 	same(_altered(func(d): d.phase = "vacances"), {}, "étape inconnue")
 	same(_altered(func(d): d.erase("state")), {}, "partie sans état")
@@ -97,3 +97,12 @@ func test_save_during_fall_and_after_regime_change() -> void:
 	session.state = Turn.act(session.state, {"type": "cling"}).state
 	Save.write(session, PATH)
 	same(Save.read(PATH), session, "changement de régime refusé")
+
+func test_save_keeps_offer_and_refusal() -> void:
+	var s := State.start_game(Generator.generate(4))
+	var session := {"state": s, "report": null, "phase": "council", "season_time": 0.0}
+	Save.write(session, PATH)
+	same(Save.read(PATH), session, "offre perdue")
+	session.state = Turn.act(s, {"type": "refuse"}).state
+	Save.write(session, PATH)
+	same(Save.read(PATH), session, "refus perdu")
