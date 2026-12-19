@@ -1,15 +1,10 @@
 extends "res://tests/case.gd"
 
-func test_numbers_match() -> void:
-	var want: Dictionary = fixture("labels")
-	same([0, 0.04, 0.05, -0.05, 1.25, -3.25, 12345.6, 1234, 999.95, -0.3].map(func(v): return Labels.number(v)), want.numbers, "nombres en français")
-
-func test_effect_parts_match() -> void:
-	var want: Dictionary = fixture("labels")
-	for d in GameData.rules().decisions:
-		same([Labels.effect_parts(d.effects, false), Labels.effect_parts(d.effects, true)], want.decisions[d.id], "mesure " + d.id)
-	for e in GameData.rules().events:
-		same([Labels.effect_parts(e.a, false), Labels.effect_parts(e.a, true), Labels.effect_parts(e.b, false), Labels.effect_parts(e.b, true)], want.events[e.id], "événement " + e.id)
+func test_numbers_are_french() -> void:
+	same(Labels.number(12345.67), "12%s345,7" % Labels.THIN_SPACE, "milliers et dixièmes")
+	same(Labels.number(-0.3), "-0,3", "négatif")
+	same(Labels.signed(-1.25), "−1,3", "signe moins")
+	same(Labels.whole(1999.6), "2%s000" % Labels.THIN_SPACE, "entier")
 
 func test_no_anger_text_in_dictatorship() -> void:
 	for d in GameData.rules().decisions:

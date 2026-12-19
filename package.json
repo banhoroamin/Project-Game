@@ -1,7 +1,7 @@
 {
   "name": "souverainete",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,10 +11,8 @@
     "typecheck": "tsc --noEmit",
     "play": "tsx sim/play.ts",
     "bots": "tsx sim/bots.ts",
-    "godot:sync": "tsx scripts/sync-godot.ts",
-    "godot:fixtures": "tsx scripts/godot-fixtures.ts",
-    "godot:export": "mkdir -p godot/export/web godot/export/mac && touch godot/export/.gdignore && npm run -s godot:sync && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --export-release Web export/web/index.html && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --export-release macOS export/mac/Souverainete.zip",
-    "godot:test": "npm run -s godot:sync && npm run -s godot:fixtures && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --import >/dev/null 2>&1; \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot -s res://tests/run.gd"
+    "godot:export": "mkdir -p godot/export/web godot/export/mac && touch godot/export/.gdignore && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --export-release Web export/web/index.html && \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --export-release macOS export/mac/Souverainete.zip",
+    "godot:test": "\"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot --import >/dev/null 2>&1; \"${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}\" --headless --path godot -s res://tests/run.gd"
   },
   "dependencies": {
     "react": "^19.3.1",

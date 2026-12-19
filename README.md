@@ -1,24 +1,8 @@
 # Souveraineté (titre provisoire)
 
-Dirigez un pays imaginaire, entre prospérité, autonomie et stabilité. Version 0.4 : le même jeu en 3D dans Godot. Vous décidez au palais, puis vous vous promenez sur votre île au milieu des habitants. La version 0.3, dans le navigateur, reste disponible.
+Dirigez un pays imaginaire, entre prospérité, autonomie et stabilité. Version 0.5, en 3D dans Godot : vous décidez au palais, puis vous vous promenez sur votre île au milieu des habitants. L'ancienne version 0.3, dans le navigateur, reste jouable mais n'évolue plus.
 
 ## Lancer le jeu
-Il faut Node 22.18 ou plus récent.
-
-```bash
-npm install
-npm run dev          # le jeu, dans le navigateur
-npm run play         # le même jeu, dans le terminal
-npm run play -- 2034 # même chose, avec un pays précis
-```
-
-Une même graine recrée toujours le même pays, et l'adresse de la page la contient : partager l'adresse, c'est partager le pays. La partie en cours est sauvegardée dans le navigateur.
-
-- `npm test` : tests
-- `npm run bots` : parties automatiques, pour surveiller l'équilibre
-- `npm run build` : vérification des types et version à publier
-
-## Version 3D (Godot)
 Il faut Godot 4.8, installé dans `/Applications/Godot.app` (sinon, indiquez son chemin dans la variable `GODOT`).
 
 ```bash
@@ -36,10 +20,26 @@ Commandes : ZQSD ou les flèches pour marcher, Maj pour courir, Espace pour saut
 
 La partie en cours est sauvegardée automatiquement. Une sauvegarde faite avec d'autres règles est ignorée.
 
-- `npm run godot:test` : tests de la version Godot, qui doit donner exactement les mêmes résultats que la version navigateur
+- `npm run godot:test` : tests de la version Godot
 - `npm run godot:export` : versions à partager dans `godot/export/web/` et `godot/export/mac/` (il faut d'abord installer les modèles d'export de Godot 4.8)
 
 Modèles 3D : Kenney (https://kenney.nl), licence CC0. Détail dans `godot/assets/CREDITS.md`.
+
+## Ancienne version 0.3 (navigateur)
+Il faut Node 22.18 ou plus récent.
+
+```bash
+npm install
+npm run dev          # le jeu, dans le navigateur
+npm run play         # le même jeu, dans le terminal
+npm run play -- 2034 # même chose, avec un pays précis
+```
+
+Une même graine recrée toujours le même pays, et l'adresse de la page la contient : partager l'adresse, c'est partager le pays. La partie en cours est sauvegardée dans le navigateur.
+
+- `npm test` : tests
+- `npm run bots` : parties automatiques, pour surveiller l'équilibre
+- `npm run build` : vérification des types et version à publier
 
 ## Mode admin
 Ajoutez `?admin` à l'adresse (`http://localhost:5173/?admin`), ou tapez `admin` dans le terminal. Ce mode ouvre les outils de test : ressources illimitées, valeurs modifiables, événements, avance rapide, retour en arrière. La partie est alors marquée « test ».
