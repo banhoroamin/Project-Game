@@ -17,5 +17,5 @@ func test_impossible_action_is_refused() -> void:
 	same(s, copy, "état modifié par une action refusée")
 	check(Turn.act(s, {type = "decide", id = "inconnue", mode = "negotiate"}).has("error"), "décision inconnue acceptée")
 	check(Turn.act(s, {type = "answer", choice = "a"}).has("error"), "réponse sans événement acceptée")
-	s.over = "mandat"
+	s.over = "depart"
 	check(Turn.act(s, {type = "end"}).has("error"), "action acceptée après la fin")

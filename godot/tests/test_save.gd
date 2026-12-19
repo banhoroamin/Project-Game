@@ -21,7 +21,9 @@ func _game(years: int) -> Dictionary:
 	return {"state": s, "report": report, "phase": "season", "season_time": 120.5}
 
 func _finish(s: Dictionary) -> Dictionary:
-	while s.over == null:
+	for i in 25:
+		if s.fall != null:
+			s = Turn.act(s, {"type": "cling"}).state
 		if s.event != null:
 			s = Turn.act(s, {"type": "answer", "choice": "a" if Turn.can_answer(s, "a") else "b"}).state
 		var r := Turn.act(s, {"type": "decide", "id": "justice", "mode": "negotiate"})
@@ -78,3 +80,20 @@ func test_resume_during_season() -> void:
 	season.advance(10.0)
 	same(back.season_time, 130.5, "le temps ne repart pas d'où il était")
 	same(back.state.year, session.state.year, "l'année a avancé en reprenant")
+
+func test_old_save_is_reported_as_outdated() -> void:
+	same(_altered(func(d): d.version = 1), {}, "ancienne partie reprise")
+	check(Save.outdated(PATH), "le joueur n'est pas prévenu")
+	Save.write(_game(1), PATH)
+	check(not Save.outdated(PATH), "partie actuelle dite ancienne")
+	Save.clear(PATH)
+	check(not Save.outdated(PATH), "partie absente dite ancienne")
+
+func test_save_during_fall_and_after_regime_change() -> void:
+	var session := _game(1)
+	Power.fall(session.state, "defaite")
+	Save.write(session, PATH)
+	same(Save.read(PATH), session, "chute perdue")
+	session.state = Turn.act(session.state, {"type": "cling"}).state
+	Save.write(session, PATH)
+	same(Save.read(PATH), session, "changement de régime refusé")

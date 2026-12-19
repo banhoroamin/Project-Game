@@ -9,7 +9,11 @@ func _init(s: Dictionary, report: Dictionary) -> void:
 	var hidden: bool = s.country.institutions.angerHidden
 	line("Ce qui a changé en %d" % int(report.year), 28)
 	for x in report.signals:
-		line(Labels.signal_text(x, s), 18, Style.GOOD if x == "elections.win" else Style.BAD)
+		line(Labels.signal_text(x, s), 18, Style.GOOD if x in ["elections.win", "decade"] else Style.BAD)
+	if "decade" in report.signals:
+		for k in ["prosperity", "autonomy", "stability", "anger"]:
+			if k != "anger" or not hidden:
+				line(Labels.since_start(s, k), 17)
 	var causes := Causes.main(report, hidden)
 	for e in causes.main:
 		line(Labels.source_label(e.source), 20)
@@ -19,6 +23,6 @@ func _init(s: Dictionary, report: Dictionary) -> void:
 			line(tale, 16, Style.SOFT)
 	if not causes.others.is_empty():
 		line("Et %d autre%s cause%s, plus discrète%s." % [causes.others.size(), "s" if causes.others.size() > 1 else "", "s" if causes.others.size() > 1 else "", "s" if causes.others.size() > 1 else ""], 16, Style.SOFT)
-	var b := action("Voir le bilan" if s.over != null else "Commencer %d" % int(s.year), "", Style.FORCE)
+	var b := action("Et maintenant ?" if s.fall != null else "Commencer %d" % int(s.year), "", Style.FORCE)
 	b.pressed.connect(func(): close.emit())
 	b.grab_focus.call_deferred()

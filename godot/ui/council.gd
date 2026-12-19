@@ -6,6 +6,7 @@ extends PanelContainer
 signal decided(id: String, mode: String)
 signal answered(choice: String)
 signal leave
+signal resign
 
 ## Carte de chaque mesure affichée, par identifiant.
 var cards := {}
@@ -50,6 +51,18 @@ func open(s: Dictionary) -> void:
 	var out := Style.button("Sortir sur le terrain", "La saison commence : le pays vous attend.")
 	out.pressed.connect(func(): leave.emit())
 	_body.add_child(out)
+	_body.add_child(_resign_button())
+
+## Quitter le pouvoir termine la partie : il faut cliquer deux fois.
+func _resign_button() -> Button:
+	var b := Style.button("Quitter le pouvoir", "", Style.SOFT)
+	var sure := [false]
+	b.pressed.connect(func():
+		if sure[0]:
+			resign.emit()
+		sure[0] = true
+		b.text = "Quitter le pouvoir pour de bon ? Cliquez encore une fois.")
+	return b
 
 func _event(s: Dictionary) -> Control:
 	var e: Dictionary = Turn.current_event(s)

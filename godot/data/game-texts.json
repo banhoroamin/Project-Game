@@ -17,7 +17,7 @@
     },
     "elections": {
       "name": "Avancer les élections",
-      "pitch": "Les sondages disent oui, votre mère aussi. En cas de défaite, vous partez.",
+      "pitch": "Les sondages disent oui, votre mère aussi. En cas de défaite, il faudra partir. En principe.",
       "done": ""
     },
     "centrale": {
@@ -235,8 +235,7 @@
     "censure": "Motion de censure adoptée. L'Assemblée découvre qu'elle pouvait voter, et y prend goût.",
     "revolte": "La foule est entrée dans le palais. Elle s'est essuyé les pieds, puis vous a raccompagné à la porte.",
     "defaite": "Élections perdues. Votre successeur promet la même chose que vous, mais avec un meilleur éclairage.",
-    "effondrement": "Plus aucune institution ne tient debout. Le dernier fonctionnaire a éteint la lumière, en trois exemplaires.",
-    "mandat": "Fin du mandat. Vous quittez le palais avec vos dossiers et une agrafeuse qui ne vous appartient pas."
+    "depart": "Vous partez de vous-même. Le protocole n'a rien prévu : personne n'avait jamais essayé."
   },
   "profiles": {
     "equilibre": "« L'Équilibriste ». Tout tient debout. Les historiens cherchent l'erreur.",
@@ -355,5 +354,29 @@
   "forceHidden": [
     "Le peuple est ravi. Officiellement.",
     "Le ministère du Bonheur confirme : tout va bien"
-  ]
+  ],
+  "cling": {
+    "defaite": [
+      "Vous pouvez aussi demander un nouveau comptage, jusqu'à obtenir le bon résultat.",
+      "La Cour suprême peut annuler le vote pour excès de bulletins.",
+      "Le résultat est officiel, mais l'imprimeur du Journal officiel est un ami."
+    ],
+    "censure": [
+      "Vous pouvez aussi fermer l'Assemblée pour travaux. Durée du chantier : indéterminée.",
+      "La motion est valable, sauf si personne ne retrouve le procès-verbal. Vous avez une broyeuse.",
+      "Rien dans la Constitution n'interdit de rester assis. Vous avez vérifié."
+    ],
+    "revolte": [
+      "Vous pouvez aussi vous enfermer dans le bureau. La porte est solide et il reste des biscuits.",
+      "Le fauteuil est vissé au sol depuis hier soir. Simple hasard.",
+      "La foule finira bien par avoir faim. Vous aussi, mais vous avez le traiteur."
+    ]
+  },
+  "clingRegime": "Le pays devient un régime autoritaire : plus d'élections, plus d'Assemblée, et la colère n'est plus publiée.",
+  "decade": [
+    "Dix ans de plus au pouvoir. Votre portrait officiel a dû être retouché, puis repeint, puis remplacé.",
+    "Une décennie s'achève. Les écoliers l'étudient déjà, faute d'un manuel plus récent.",
+    "Dix ans ont passé. Le protocole vous offre une montre, avec un regard insistant."
+  ],
+  "outdated": "Votre ancienne partie utilisait l'ancienne Constitution. Elle a été archivée, donc perdue."
 }

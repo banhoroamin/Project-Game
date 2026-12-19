@@ -63,7 +63,7 @@ func _init() -> void:
 func show_state(s: Dictionary) -> void:
 	var g := State.gauges(s)
 	var hidden: bool = s.country.institutions.angerHidden
-	_where.text = "%s\n%s" % [s.country.name, ("Fin %d" % (int(s.year) - 1)) if s.over != null else str(int(s.year))]
+	_where.text = "%s\n%s" % [s.country.name, ("Fin %d" % (int(s.year) - 1)) if s.over != null or s.fall != null else str(int(s.year))]
 	for k in _gauges:
 		var masked: bool = k == "anger" and hidden
 		_gauges[k][0].text = "%s  %s" % [Labels.GAUGE_LABELS[k], "Non disponible" if masked else str(roundi(g[k]))]

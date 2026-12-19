@@ -5,7 +5,8 @@ class_name Save
 extends RefCounted
 
 const PATH := "user://partie.json"
-const VERSION := 1
+const VERSION := 2
+const FALLS := [null, "censure", "revolte", "defaite"]
 const PHASES := ["council", "season", "report"]
 
 ## Empreinte des règles : une partie commencée avec d'autres chiffres n'est pas reprise.
@@ -32,6 +33,25 @@ static func clear(path := PATH) -> void:
 static func _number(v: Variant) -> bool:
 	return (v is float or v is int) and is_finite(float(v))
 
+## Une partie d'une ancienne version du jeu attend-elle dans le fichier ?
+static func outdated(path := PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		return false
+	return _number(json.data.get("version")) and json.data.version < VERSION
+
+## Le pays est-il bien celui de sa graine ? Seul le régime peut avoir changé, vers la dictature.
+static func _same_country(c: Dictionary) -> bool:
+	if not c.get("seed") is float or not c.get("institutions") is Dictionary:
+		return false
+	var original: Dictionary = JSON.parse_string(_json(Generator.generate(int(c.seed))))
+	if c.institutions.get("regime") == "autoritaire":
+		original.institutions.regime = "autoritaire"
+		original.institutions.angerHidden = true
+	return _json(c) == _json(original)
+
 ## Session relue, ou {} si elle est absente ou douteuse.
 static func read(path := PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -53,7 +73,7 @@ static func read(path := PATH) -> Dictionary:
 			return {}
 	if not _number(s.get("year")) or s.get("goal") == null or not s.vars.values().all(_number):
 		return {}
-	if not s.country.get("seed") is float or _json(s.country) != _json(JSON.parse_string(_json(Generator.generate(int(s.country.seed))))):
+	if not _same_country(s.country) or not _number(s.get("clings")) or s.get("over") != null or not s.get("fall") in FALLS:
 		return {}
 	if s.event != null and not GameData.rules().events.any(func(e): return e.id == s.event):
 		return {}

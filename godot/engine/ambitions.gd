@@ -63,11 +63,10 @@ static func progress(s: Dictionary) -> Variant:
 	var blocked: bool = g.id == "nettoyage" and s.vars.stability < s.startGauges.stability - _r().nettoyage.stabilityMargin
 	return {"value": now, "ratio": ratio, "blocked": blocked}
 
-## Une promesse n'est tenue que si le mandat va à son terme.
 static func result(s: Dictionary) -> Variant:
 	var p: Variant = progress(s)
 	if p == null:
 		return null
-	if s.over == "mandat" and p.ratio >= 1 and not p.blocked:
+	if p.ratio >= 1 and not p.blocked:
 		return "tenue"
 	return "moitie" if p.ratio >= 0.5 else "oubliee"

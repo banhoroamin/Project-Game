@@ -1,7 +1,6 @@
 {
   "source": "invented",
   "startYear": 2027,
-  "turns": 20,
   "study": {
     "convergence": {"value": 0.02, "source": "barro2015"},
     "school": {"value": 0.09, "source": "psacharopoulos2018"},
@@ -28,6 +27,7 @@
     "rancuniere": {"force": 0.6, "grudge": 0.6, "strikeAt": null, "crisisAt": 75, "crisisChance": 0.35, "warnAt": 60}
   },
   "elections": {"every": 5, "base": 57, "stability": 0.3, "growth": 2, "anger": 0.7, "grudge": 0.8, "luck": 5, "hybridBonus": 12, "capital": 3},
+  "power": {"cling": {"stability": -12, "anger": -25, "gdp": -4, "nord": -8, "sud": -8, "est": -8, "ouest": -8}},
   "eventChance": 0.55,
   "eventPause": 8,
   "demography": {"ageing": 0.24, "pensionAge": 43, "education": 0.25},

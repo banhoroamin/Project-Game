@@ -69,3 +69,15 @@ func test_answer_can_reopen_council() -> void:
 	button.pressed.emit()
 	same(council.cards.size(), GameData.rules().decisions.size(), "le Conseil ne s'ouvre pas après la réponse")
 	council.free()
+
+func test_resigning_needs_two_clicks() -> void:
+	var council := Council.new()
+	council.open(State.new_game(Generator.generate(4)))
+	var got := []
+	council.resign.connect(func(): got.append(1))
+	var button: Button = council.find_children("*", "Button", true, false).filter(func(b): return b.text.begins_with("Quitter le pouvoir"))[0]
+	button.pressed.emit()
+	same(got.size(), 0, "départ au premier clic")
+	button.pressed.emit()
+	same(got.size(), 1, "départ au deuxième clic")
+	council.free()

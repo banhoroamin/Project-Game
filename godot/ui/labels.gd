@@ -108,8 +108,8 @@ static func force_text(s: Dictionary, uses: int) -> String:
 	return pick(lists[mini(uses, lists.size() - 1)] if State.is_democracy(s) else _t().decree, s)
 
 static func signal_text(kind: String, s: Dictionary) -> String:
-	if kind == "elections.win":
-		return pick(_t()["elections.win"], s)
+	if _t()[kind] is Array:
+		return pick(_t()[kind], s)
 	return pick(_t()[kind][s.country.population.temper] if State.is_democracy(s) else _t().hidden, s)
 
 static func arrival_text(s: Dictionary) -> String:
@@ -127,6 +127,10 @@ static func result_text(r: String) -> Dictionary:
 static func point_value(s: Dictionary) -> String:
 	var v: float = GameData.rules().pointShareOfGdp * s.vars.gdp * s.vars.population
 	return "%s Md $" % number(v / 1e9) if v >= 1e9 else "%s M $" % number(v / 1e6)
+
+## « Prospérité : 41 en 2027, 52 fin 2036 »
+static func since_start(s: Dictionary, gauge: String) -> String:
+	return "%s : %d en %d, %d fin %d" % [GAUGE_LABELS[gauge], roundi(s.startGauges[gauge]), int(GameData.rules().startYear), roundi(State.gauges(s)[gauge]), int(s.year) - 1]
 
 ## Promesse et avancement, en clair ; null sans promesse.
 static func goal_text(s: Dictionary) -> Variant:

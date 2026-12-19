@@ -55,6 +55,7 @@ func _ready() -> void:
 	council.decided.connect(_decide)
 	council.answered.connect(_answer)
 	council.leave.connect(_enter_season)
+	council.resign.connect(_leave_power)
 	admin = AdminPanel.new()
 	ui.add_child(admin)
 	admin.visible = args.has("admin")
@@ -119,7 +120,7 @@ func _show_sheet() -> void:
 	council.visible = false
 	_overview()
 	var saved := Save.read(save_path)
-	var sheet := Sheet.new(country, saved)
+	var sheet := Sheet.new(country, saved, Save.outdated(save_path))
 	sheet.take_power.connect(_show_arrival)
 	sheet.other_country.connect(func(): _open_country(_rng.randi() % 1000000000))
 	sheet.open_seed.connect(_open_country)
@@ -138,7 +139,7 @@ func _start(ambition: String) -> void:
 
 func _resume(saved: Dictionary) -> void:
 	session = saved
-	_build(saved.state.country)
+	_build(Generator.generate(int(saved.state.country.seed)))   # le régime a pu changer depuis
 	match session.phase:
 		"season": _enter_season()
 		"report": _show_report()
@@ -333,20 +334,33 @@ func _show_report() -> void:
 
 func _close_report() -> void:
 	session.report = null
-	if _state().over != null:
+	if _state().over != null or _state().fall != null:
 		_show_ending()
 	else:
 		_enter_council()
 
+func _leave_power() -> void:
+	session.state = Turn.act(_state(), {"type": "leave"}).state
+	_show_ending()
+
+func _cling() -> void:
+	session.state = Turn.act(_state(), {"type": "cling"}).state
+	_enter_council()
+
 func _show_ending() -> void:
 	var s := _state()
-	session = {}
-	Save.clear(save_path)
 	council.visible = false
 	var ending := Ending.new(s)
+	ending.cling.connect(_cling)
+	ending.depart.connect(_leave_power)
+	if s.over != null:
+		session = {}
+		Save.clear(save_path)
+	else:
+		_save()
 	ending.new_country.connect(func(): _open_country(_rng.randi() % 1000000000))
 	ending.replay.connect(func():
-		_build(s.country)
+		_build(Generator.generate(int(s.country.seed)))
 		_show_arrival())
 	_show(ending)
 
@@ -398,8 +412,8 @@ func _autoplay(dir: String) -> void:
 		await _shot(dir, n + "-h-porte", 10)
 		_end_year()
 		await _shot(dir, n + "-i-bilan")
-		if _state().over != null:
+		if _state().fall != null:
 			break
 		_close_report()
-	print("partie automatique : année ", int(_state().year), ", fin : ", _state().over)
+	print("partie automatique : année ", int(_state().year), ", chute : ", _state().fall)
 	get_tree().quit()

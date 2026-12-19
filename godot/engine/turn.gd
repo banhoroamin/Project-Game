@@ -38,7 +38,7 @@ static func options(s: Dictionary, id: String) -> Dictionary:
 	var d: Dictionary = find_decision(id)
 	var no := func(reason: String, until: Variant = null) -> Dictionary:
 		return {"negotiate": false, "force": false, "reason": reason, "until": until}
-	if s.over != null: return no.call("over")
+	if s.over != null or s.fall != null: return no.call("over")
 	if s.event != null: return no.call("event")
 	if d.get("democracy", false) and not State.is_democracy(s): return no.call("regime")
 	var last: Variant = null
@@ -81,7 +81,7 @@ static func _decide(s: Dictionary, id: String, mode: String) -> String:
 
 static func can_answer(s: Dictionary, choice: String) -> bool:
 	var e: Variant = current_event(s)
-	return s.over == null and e != null and choice in ["a", "b"] and _can_pay(s, e[choice])
+	return s.over == null and s.fall == null and e != null and choice in ["a", "b"] and _can_pay(s, e[choice])
 
 static func _answer(s: Dictionary, choice: String) -> String:
 	if not can_answer(s, choice):
@@ -146,23 +146,21 @@ static func _end_year(s: Dictionary) -> Dictionary:
 	var tension: float = s.vars.anger + s.vars.grudge
 	if tension >= temper.crisisAt:
 		if State.year_rng(s, "crisis").next() < temper.crisisChance:
-			s.over = "censure" if State.is_democracy(s) and s.country.population.temper == "frondeuse" else "revolte"
+			Power.fall(s, "censure" if State.is_democracy(s) and s.country.population.temper == "frondeuse" else "revolte")
 		else:
 			report.signals.append("crisis")
 	elif tension >= temper.warnAt:
 		report.signals.append("warn")
-	if s.over == null and s.vars.stability < 5:
-		s.over = "effondrement"
-	if s.over == null and s.year >= rules.startYear + rules.turns:
-		s.over = "mandat"
-	if s.over == null and s.nextElection != null and s.nextElection == s.year:
+	if s.fall == null and s.nextElection != null and s.nextElection == s.year:
 		if election_score(s) + State.year_rng(s, "election").bell() * rules.elections.luck >= 50:
 			report.entries.append(_measured(s, {"source": "elections.win", "effects": {"capital": rules.elections.capital, "grudge": -s.vars.grudge / 2}}))
 			report.signals.append("elections.win")
 			s.nextElection = s.year + rules.elections.every
 		else:
-			s.over = "defaite"
-	if s.over == null:
+			Power.fall(s, "defaite")
+	if int(s.year - rules.startYear) % 10 == 0:
+		report.signals.append("decade")
+	if s.fall == null:
 		_draw_event(s)
 	return report
 
@@ -205,6 +203,8 @@ static func _possible(s: Dictionary, e: Dictionary) -> bool:
 static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 	if state.over != null:
 		return {"error": "La partie est terminée"}
+	if state.fall != null and action.get("type") not in ["cling", "leave"]:
+		return {"error": "Il faut d'abord choisir : partir ou s'accrocher"}
 	var s := state.duplicate(true)
 	var error := ""
 	var report: Variant = null
@@ -212,6 +212,8 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		"decide": error = _decide(s, action.get("id", ""), action.get("mode", ""))
 		"answer": error = _answer(s, action.get("choice", ""))
 		"inaugurate": error = Field.inaugurate(s, action.get("id", ""))
+		"cling": error = Power.cling(s)
+		"leave": error = Power.leave(s)
 		"end":
 			if s.event != null:
 				error = "Il faut d'abord répondre à l'événement"

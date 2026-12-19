@@ -13,7 +13,7 @@ static func people(v: float) -> String:
 	var millions := Calc.js_round(v / 1e5) / 10
 	return "%s million%s d’habitants" % [Labels.number(millions), "s" if millions >= 2 else ""]
 
-func _init(c: Dictionary, saved: Dictionary) -> void:
+func _init(c: Dictionary, saved: Dictionary, outdated := false) -> void:
 	super(700)
 	var g := GameData.generator()
 	var temper: Dictionary = GameData.texts().tempers[c.population.temper]
@@ -42,6 +42,8 @@ func _init(c: Dictionary, saved: Dictionary) -> void:
 			open_seed.emit(n)
 	go.pressed.connect(submit)
 	field.text_submitted.connect(submit)
+	if outdated:
+		line(GameData.game_texts().outdated, 17, Style.BAD)
 	if not saved.is_empty():
 		action("Reprendre %s, %d" % [saved.state.country.name, int(saved.state.year)]).pressed.connect(func(): resume.emit())
 	action("Nouveau pays").pressed.connect(func(): other_country.emit())
