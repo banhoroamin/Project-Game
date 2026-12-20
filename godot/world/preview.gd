@@ -1,4 +1,4 @@
-## Aperçu : godot --path godot res://world/preview.tscn -- --seed=2034 [--all] [--tier=0..6] [--pop=20 --hidden --yaw=0] [--shot=fichier.png]
+## Aperçu : godot --path godot res://world/preview.tscn -- --seed=2034 [--all] [--tier=0..6] [--pop=20 --hidden --yaw=0] [--goods=statue,fontaine --near=statue] [--shot=fichier.png]
 ## Sans --pop : l'île vue du ciel. Avec --pop : le dirigeant devant le palais, entouré de la foule.
 extends Node3D
 
@@ -16,7 +16,16 @@ func _ready() -> void:
 	if args.has("tier"):
 		island.show_tier(int(args.tier))
 		island.show_graffiti(0.6 if int(args.tier) <= 1 else 0.0)
-	if args.has("pop"):
+	if args.has("goods"):
+		island.show_goods(Array(args.goods.split(",", false)))
+		var eye := Camera3D.new()
+		add_child(eye)
+		var at: Vector2 = island.trophies.spots().get(args.get("near", "statue"))
+		var to := Vector3(at.x, island.ground(at.x, at.y) + 2.5, at.y)
+		eye.position = to + Vector3(4, 4, 17)
+		eye.look_at(to)
+		eye.current = true
+	elif args.has("pop"):
 		var leader := Leader.new()
 		add_child(leader)
 		leader.position = island.door() + Vector3(0, 1, 14)

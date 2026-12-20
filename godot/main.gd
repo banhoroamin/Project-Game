@@ -57,6 +57,7 @@ func _ready() -> void:
 	council.answered.connect(_answer)
 	council.leave.connect(_enter_season)
 	council.acted.connect(_act_in_drawer)
+	council.stepped.connect(func(step): office.aside(step in ["event", "budget", "drawer"]))
 	council.resign.connect(_leave_power)
 	council.quest.connect(_answer_quest)
 	council.voted.connect(_vote_budget)
@@ -144,6 +145,7 @@ func _start(accept: bool) -> void:
 	if s.offer != null:
 		s = Turn.act(s, {"type": "accept" if accept else "refuse"}).state
 	session = {"state": s, "report": null, "phase": "council", "season_time": 0.0}
+	island.show_goods([])   # la même île peut avoir servi à la partie précédente
 	_enter_council()
 
 func _resume(saved: Dictionary) -> void:
@@ -167,6 +169,7 @@ func _replace_state(s: Dictionary) -> void:
 	_save()
 	hud.show_state(s)
 	if session.phase == "council":
+		office.show_goods(s.purse.bought)
 		council.open(s, council.step)
 	elif session.phase == "season":
 		_refresh_field()
@@ -186,6 +189,7 @@ func _enter_council(step := "") -> void:
 	hud.prompt("")
 	hud.show_state(_state())
 	admin.show_state(_state())
+	office.show_goods(_state().purse.bought)
 	council.open(_state(), step)
 	council.visible = true
 	hud.walking(false)
@@ -304,6 +308,7 @@ func _refresh_field() -> void:
 	var mood := Crowd.mood_for(crowd.popularity, crowd.hidden)
 	var tier := Tiers.index(s)
 	island.show_tier(tier)
+	island.show_goods(s.purse.bought)
 	island.show_graffiti(0.6 if mood == "afraid" or tier <= 1 else (0.3 if mood == "hostile" else 0.0))
 	var names := {}
 	for id in island.sites:

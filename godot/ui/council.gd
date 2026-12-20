@@ -8,6 +8,8 @@ signal decided(id: String, mode: String)
 signal kept(id: String)
 signal answered(choice: String)
 signal leave
+## L'étape a changé : le décor se tourne pour rester visible.
+signal stepped(step: String)
 signal resign
 signal quest(action: String)
 signal acted(action: Dictionary)
@@ -86,6 +88,7 @@ func open(s: Dictionary, wanted := "") -> void:
 			drawer.close.connect(func(): open(_s, "desk"))
 			_body.add_child(drawer)
 	_place()
+	stepped.emit(step)
 
 ## Les dossiers s'étalent en bas, le bureau reste visible au-dessus. Le tableau de bord prend tout l'écran.
 func _place() -> void:

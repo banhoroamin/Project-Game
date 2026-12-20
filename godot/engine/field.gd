@@ -45,6 +45,9 @@ static func hint(s: Dictionary) -> Dictionary:
 
 ## Ce dont les habitants se plaignent, selon le palier. En dictature, on se plaint avec prudence.
 static func complaint(s: Dictionary, n := 0) -> String:
+	if n % 3 == 0 and s.purse.bought.any(func(id): return String(id).begins_with("statue")):
+		var about: Array = GameData.game_texts().purse["trophies" if State.is_democracy(s) else "trophiesHidden"]
+		return about[(int(s.year) + int(s.country.seed) + n / 3) % about.size()]
 	var t: Dictionary = GameData.game_texts().complaints
 	var list: Array = t[Tiers.id_of(Tiers.index(s))]
 	if s.country.institutions.angerHidden and Tiers.index(s) <= 2:

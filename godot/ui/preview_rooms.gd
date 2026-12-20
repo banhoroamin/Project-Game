@@ -49,7 +49,10 @@ func _ready() -> void:
 		hud.show_state(s)
 		if step != "budget":
 			s.budgetYear = s.year
+		council.stepped.connect(func(x): office.aside(x in ["event", "budget", "drawer"]))
+		office.show_goods(s.purse.bought)
 		council.open(s, step)
+		council.visible = not args.has("bare")
 		if args.has("details"):
 			council.budget_choice.details.pressed.emit()
 		if args.has("page"):

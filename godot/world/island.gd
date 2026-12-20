@@ -23,6 +23,7 @@ var house_models: Array[Node3D] = []
 var palace: Node3D
 var crown: Node3D
 var decor: Decor
+var trophies: Trophies
 var _palette: Dictionary
 
 func build(c: Dictionary, t: Terrain) -> void:
@@ -39,10 +40,18 @@ func build(c: Dictionary, t: Terrain) -> void:
 	decor = Decor.new()
 	add_child(decor)
 	decor.setup(self)
+	trophies = Trophies.new()
+	add_child(trophies)
+	trophies.setup(self)
+	decor.reserve(trophies.reserved())
 
 ## Décor du palier, de 0 (ruine) à 6 (superpuissance).
 func show_tier(i: int) -> void:
 	decor.show_tier(i)
+
+## Fontaine et statues payées par la caisse noire.
+func show_goods(bought: Array) -> void:
+	trophies.show_goods(bought)
 
 ## Hauteur du sol en mètres (négative : mer).
 func ground(x: float, z: float) -> float:

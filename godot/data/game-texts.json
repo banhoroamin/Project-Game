@@ -13,6 +13,17 @@
     "names": {"prosperity": "prospérité", "autonomy": "autonomie", "stability": "stabilité", "anger": "colère", "trust": "confiance", "corruption": "corruption", "education": "éducation"}
   },
   "purse": {
+    "trophies": [
+        "« La statue est très ressemblante. Surtout la main tendue. »",
+        "« Mon fils croit que c'est un rond-point. Je n'ai pas osé corriger. »",
+        "« On a demandé un banc. On a eu une statue. On s'assoit sur le socle. »",
+        "« Elle a coûté plus cher que l'école, mais elle bavarde moins. »"
+    ],
+    "trophiesHidden": [
+        "« Quelle belle statue. Je la salue deux fois, au cas où. »",
+        "« La statue est parfaite. La première fois que je l'ai dit, c'était spontané. »",
+        "« Les pigeons ont été convoqués. Ils ne recommenceront pas. »"
+    ],
     "scandal": {
       "titles": {
             "pont": "Le scandale du pont",

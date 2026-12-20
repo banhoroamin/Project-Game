@@ -12,6 +12,8 @@ const GUEST_COLORS := ["b9654c", "34506b", "4b7f63", "d9a441", "7a4a8c"]
 var _island: Island
 var _tier := -1
 var _keep_clear: Array[Vector2] = []
+var _star_spots := []
+var _reserved: Array[Vector3] = []   # places des monuments, jamais prises par le décor
 var _taken: Array[Vector3] = []   # x, z et rayon des objets déjà posés
 
 func setup(island: Island) -> void:
@@ -21,6 +23,19 @@ func setup(island: Island) -> void:
 		_keep_clear.append(_flat(island.stand_of(id)))
 		_keep_clear.append(_flat(island.sites[id].spot))
 
+## Place libre pour un monument, sans gêner les invités, la file d'attente ou la chèvre.
+func free_spot(p: Vector2, radius: float) -> bool:
+	return _free(p, radius) and not _stars().any(func(q): return p.distance_to(q) < radius + 1.5)
+
+func _stars() -> Array:
+	if _star_spots.is_empty():
+		_star_spots = _row(1) + _row(-1) + _goat_spot()
+	return _star_spots
+
+## Places que le décor ne prendra jamais : { id: Vector3(x, z, rayon) }.
+func reserve(spots: Dictionary) -> void:
+	_reserved.assign(spots.values())
+
 func show_tier(i: int) -> void:
 	if i == _tier:
 		return
@@ -28,7 +43,7 @@ func show_tier(i: int) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.free()
-	_taken.clear()
+	_taken = _reserved.duplicate()
 	_tint(TINT[i])
 	_island.crown.rotation.z = deg_to_rad(12) if i == 0 else 0.0
 	match i:
@@ -173,29 +188,36 @@ func _boats(count: int) -> void:
 		var n := _add("boat", Vector3.ZERO, false)
 		_island._boat(n, port, 27 + (k / 2) * 14, 13 if k % 2 else -13, Color("b9654c"), 1.2)
 
-## Cinq personnes en rang devant le palais : dirigeants étrangers en visite, ou habitants devant un guichet.
-func _guests(kind: String, side: int) -> void:
+## Cinq places libres en rang devant le palais, de préférence du côté `side`. Vide si rien ne convient.
+func _row(side: int) -> Array:
 	var door := _flat(_island.door())
 	for dir in [side, -side]:
 		for depth in [5.0, 8.0, 11.0, 14.0, 18.0]:
 			var row := range(5).map(func(k): return door + Vector2(dir * (3.5 + k * 1.7), depth))
-			if not row.all(func(p): return _free(p, 0.6)):
-				continue
-			for k in 5:
-				var n := _put(kind, row[k], 0.4)
-				n.rotation.y = -PI / 2 * dir if kind == "queue" else PI
-				var who := Models.spawn(Models.CHARACTERS[(k * 3 + 1) % Models.CHARACTERS.size()], 1.8)
-				n.add_child(who)
-				Models.play(who, "idle")
-				if kind == "guest":
-					var flag := Node3D.new()
-					flag.position = Vector3(0.5, 0, 0)
-					flag.scale = Vector3.ONE * 0.5
-					n.add_child(flag)
-					_flag(flag, Color(GUEST_COLORS[k]))
-			var sign_node := _add("sign", Vector3(row[0].x, _island.ground(row[0].x, row[0].y) + 3.4, row[0].y), false)
-			sign_node.add_child(Shapes.label("Audiences : prenez un ticket" if kind == "guest" else "Guichet unique (fermé)", Vector3.ZERO, 40))
-			return
+			if row.all(func(p): return _free(p, 0.6)):
+				return row
+	return []
+
+## Cinq personnes en rang devant le palais : dirigeants étrangers en visite, ou habitants devant un guichet.
+func _guests(kind: String, side: int) -> void:
+	var row := _row(side)
+	if row.is_empty():
+		return
+	var dir := signf(row[0].x - _island.door().x)
+	for k in 5:
+		var n := _put(kind, row[k], 0.4)
+		n.rotation.y = -PI / 2 * dir if kind == "queue" else PI
+		var who := Models.spawn(Models.CHARACTERS[(k * 3 + 1) % Models.CHARACTERS.size()], 1.8)
+		n.add_child(who)
+		Models.play(who, "idle")
+		if kind == "guest":
+			var flag := Node3D.new()
+			flag.position = Vector3(0.5, 0, 0)
+			flag.scale = Vector3.ONE * 0.5
+			n.add_child(flag)
+			_flag(flag, Color(GUEST_COLORS[k]))
+	var sign_node := _add("sign", Vector3(row[0].x, _island.ground(row[0].x, row[0].y) + 3.4, row[0].y), false)
+	sign_node.add_child(Shapes.label("Audiences : prenez un ticket" if kind == "guest" else "Guichet unique (fermé)", Vector3.ZERO, 40))
 
 func _lamps(kind_of: Callable) -> void:
 	var c := _capital()
@@ -278,14 +300,18 @@ func _statue() -> void:
 		Shapes.part(fallen, Shapes.sphere(0.45, 12), Vector3(0, 1.7, 0), Color("8f9a7c"))
 		n.add_child(Shapes.label("Statue provisoirement couchée", Vector3(0, 3, 0), 36))
 
-## La chèvre, en poste près de la porte.
-func _goat() -> void:
+func _goat_spot() -> Array:
 	var door := _flat(_island.door())
 	for offset in [Vector2(5.5, 1.5), Vector2(-5.5, 1.5), Vector2(6, 6), Vector2(-6, 6), Vector2(6, 11), Vector2(-6, 11), Vector2(12, 8), Vector2(-12, 8), Vector2(12, 0), Vector2(-12, 0), Vector2(14, -6), Vector2(-14, -6), Vector2(0, -14)]:
-		if not _free(door + offset, 0.5) or (door + offset).distance_to(_flat(_island.season_start())) < 9.0:
-			continue
-		var n := _put("goat", door + offset, 1.0)
-		n.rotation.y = 0.7 * signf(-offset.x)
+		if _free(door + offset, 0.5) and (door + offset).distance_to(_flat(_island.season_start())) >= 9.0:
+			return [door + offset]
+	return []
+
+## La chèvre, en poste près de la porte.
+func _goat() -> void:
+	for p in _goat_spot():
+		var n := _put("goat", p, 1.0)
+		n.rotation.y = 0.7 * signf(_island.door().x - p.x)
 		n.scale = Vector3.ONE * 1.4
 		var fur := Color("efe9dc")
 		Shapes.part(n, Shapes.box(Vector3(0.6, 0.65, 1.2)), Vector3(0, 0.95, 0), fur)
@@ -298,4 +324,3 @@ func _goat() -> void:
 			var horn := Shapes.part(n, Shapes.cylinder(0.02, 0.06, 0.4, 6), Vector3(side * 0.12, 1.85, 0.6), Color("6b5d4a"))
 			horn.rotation.x = -0.5
 		n.add_child(Shapes.label("Ministre par intérim", Vector3(0, 2.7, 0), 36))
-		return
