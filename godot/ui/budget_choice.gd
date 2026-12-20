@@ -35,7 +35,7 @@ func _simple() -> void:
 	add_child(Style.label("Budget %d" % int(_s.year), 28))
 	add_child(Style.label("Ces trois choix passent sans débat.", 17, Style.SOFT))
 	renew = _choice("Reconduire", _s.budget, "Rien ne change.")
-	tighten = _choice("Se serrer la ceinture", Budget.preset(_s, -1), "Services en baisse.")
+	tighten = _choice("Se serrer la ceinture", Budget.preset(_s, -1), "Services en baisse." if _s.country.institutions.angerHidden else "Services en baisse. Colère en hausse.")
 	spend = _choice("Dépenser plus", Budget.preset(_s, 1), "Services en hausse.")
 	var t: Dictionary = GameData.game_texts().budget
 	var forecast := Advisors.forecast(_s, _s.budget)

@@ -193,3 +193,17 @@ func test_budget_buttons_change_the_draft() -> void:
 		view.minus.school.pressed.emit()
 	check(view.draft.spending.school >= 0, "dépense négative")
 	view.free()
+
+## Une mesure peut se fermer en cours d'année : la dette baisse, il n'y a plus rien à renégocier.
+func test_closed_by_the_situation_says_why() -> void:
+	var s := _ready_desk(Generator.generate(4), ["dette", "impots", "puces", "centrale"])
+	s.vars.debt = 10.0
+	same(Turn.options(s, "dette").reason, "tier", "raison")
+	check(DeskView.status(s, Turn.find_decision("dette"), Turn.options(s, "dette")) != "", "dossier fermé sans explication")
+
+func test_tightening_announces_anger() -> void:
+	for seed in [4, 0]:
+		var view := BudgetChoice.new(State.start_game(Generator.generate(seed)))
+		same(view.tighten.text.contains("Colère en hausse"), seed == 4, "colère annoncée, graine %d" % seed)
+		check(not view.spend.text.contains("Colère en hausse"), "colère annoncée à tort")
+		view.free()

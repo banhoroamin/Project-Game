@@ -351,6 +351,7 @@ func _input(event: InputEvent) -> void:
 
 func _open_board() -> void:
 	_mouse_before = Input.mouse_mode
+	_action = {}   # sinon E terminerait l'année derrière le tableau
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	leader.frozen = true
 	crowd.process_mode = Node.PROCESS_MODE_DISABLED
@@ -378,7 +379,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.say(GameData.game_texts().adminOn, 4.0)
 	elif event.is_action_pressed("ui_cancel") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event.is_action_pressed("interact") and session.get("phase") == "season" and not _action.is_empty():
+	elif event.is_action_pressed("interact") and session.get("phase") == "season" and board == null and not _action.is_empty():
 		_interact(_action)
 
 func _interact(a: Dictionary) -> void:
@@ -420,6 +421,7 @@ func _end_year() -> void:
 # --- Bilan et fin ----------------------------------------------------------
 
 func _show_report() -> void:
+	office.show_goods(_state().purse.bought)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	office.camera.current = true
 	council.visible = false

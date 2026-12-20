@@ -50,6 +50,7 @@ static func status(s: Dictionary, d: Dictionary, o: Dictionary) -> String:
 			if p.source == d.id: return "Signé. Effet fin %d." % (int(p.year) - 1)
 		return "Signé."
 	if o.reason == "pause": return "De nouveau possible en %d." % int(o.until) if o.until != null else "Déjà fait."
+	if o.reason == "tier": return "Ce n’est plus d’actualité."
 	return ""
 
 static func price(s: Dictionary, d: Dictionary) -> String:
