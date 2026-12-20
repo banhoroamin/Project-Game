@@ -84,3 +84,23 @@ func test_report_says_who_was_right() -> void:
 	check("advisor.demande" in signals, "conseiller le plus proche non nommé")
 	s.taxMultiplier = 2.9
 	check("advisor.offre" in Turn.act(s, {"type": "end"}).report.signals, "Offre attendue")
+
+func test_presets_pass_without_debate() -> void:
+	for seed in 100:
+		var s := State.start_game(Generator.generate(seed))
+		for direction in [-1, 1]:
+			var b := Budget.preset(s, direction)
+			check(Budget.valid(b) and Budget.vote_cost(s, b).free, "budget %d refusé, graine %d" % [direction, seed])
+			same(b.taxes, s.budget.taxes, "impôts changés")
+			var change := 0.0
+			for p in Budget.POSTS:
+				check(b.spending[p] >= 0, "dépense négative")
+				change += b.spending[p] - s.budget.spending[p]
+			check(signf(change) == direction and absf(change) >= 1.9, "changement de %s, graine %d" % [change, seed])
+
+func test_preset_repeats_until_zero() -> void:
+	for direction in [-1, 1]:
+		var s := State.start_game(Generator.generate(4))
+		for i in 80:
+			s.budget = Budget.preset(s, direction)
+			check(Budget.valid(s.budget), "budget impossible après %d fois" % i)

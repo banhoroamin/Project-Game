@@ -47,14 +47,10 @@ func _ready() -> void:
 	ui.add_child(hud)
 	hud.visible = false
 	council = Council.new()
-	council.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	council.offset_left = -600
-	council.offset_top = 86
-	council.offset_bottom = -16
-	council.offset_right = -16
 	ui.add_child(council)
 	council.visible = false
 	council.decided.connect(_decide)
+	council.kept.connect(_keep)
 	council.answered.connect(_answer)
 	council.leave.connect(_enter_season)
 	council.resign.connect(_leave_power)
@@ -200,6 +196,13 @@ func _decide(id: String, mode: String) -> void:
 	_save()
 	var w: Dictionary = Labels.words(id)
 	_ceremony(mode, w.name, w.pitch)
+
+func _keep(id: String) -> void:
+	var r := Turn.act(_state(), {"type": "keep", "id": id})
+	if r.has("error"):
+		hud.say(r.error)
+		return
+	_replace_state(r.state)
 
 func _vote_budget(budget: Dictionary, mode: String) -> void:
 	var r := Turn.act(_state(), {"type": "budget", "budget": budget, "mode": mode})
@@ -436,17 +439,22 @@ func _autoplay(dir: String) -> void:
 		if _state().event != null:
 			_answer("a" if Turn.can_answer(_state(), "a") else "b")
 			await _shot(dir, n + "-b-apres-evenement")
-		for k in 3:
-			council.budget_view.plus.school.pressed.emit()
 		await _shot(dir, n + "-b-budget")
-		var draft: Dictionary = council.budget_view.draft
+		council.budget_choice.details.pressed.emit()
+		for k in 5:
+			council.budget_choice.detail.plus.school.pressed.emit()
+		await _shot(dir, n + "-b-detail")
+		var draft: Dictionary = council.budget_choice.detail.draft
 		var cost := Budget.vote_cost(_state(), draft)
 		_vote_budget(draft, "free" if cost.free else ("negotiate" if _state().vars.capital >= cost.capital else "force"))
 		await _shot(dir, n + "-b-budget-vote", 60)
 		parliament.skip()
-		for id in council.cards:
+		await _shot(dir, n + "-c-dossiers")
+		for id in _state().desk.ids:
 			var o := Turn.options(_state(), id)
 			if o.negotiate or o.force:
+				council.desk_view.show_folder(id)
+				await _shot(dir, n + "-c-ouvert")
 				_decide(id, "negotiate" if o.negotiate else "force")
 				await _shot(dir, n + "-c-vote", 90)
 				parliament.skip()

@@ -93,6 +93,16 @@ static func vote_cost(s: Dictionary, to: Dictionary) -> Dictionary:
 		return {"free": true, "capital": 0.0}
 	return {"free": false, "capital": minf(r.maxCapital, ceilf(size / r.step))}
 
+## Budget tout prêt : dépenser moins (-1) ou plus (+1), autant que possible sans débat, réparti entre les postes.
+static func preset(s: Dictionary, direction: int) -> Dictionary:
+	var r: Dictionary = GameData.rules().budgetVote
+	var out: Dictionary = s.budget.duplicate(true)
+	var total := spending_total(s)
+	for p in POSTS:
+		var share: float = out.spending[p] / total if total > 0.01 else 1.0 / POSTS.size()
+		out.spending[p] = Calc.clamp_num(out.spending[p] + direction * (r.free - 0.01) * share, 0, r.maxSpending)
+	return out
+
 static func _amounts(values: Variant, keys: Array, highest: float) -> bool:
 	return values is Dictionary and values.size() == keys.size() and keys.all(func(k):
 		var v: Variant = values.get(k)

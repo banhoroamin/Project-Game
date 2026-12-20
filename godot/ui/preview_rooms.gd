@@ -1,12 +1,13 @@
-## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--tab=N] [--event=prix] [--measure=coco] --seed=4 --shot=f.png
+## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--step=budget|desk] [--open=0..3] [--details=1] [--event=prix] [--measure=coco] --seed=4 --shot=f.png
 extends Node3D
 
 func _ready() -> void:
 	var args := Args.read()
 	var view: String = args.get("view", "council")
-	var s: Dictionary = State.new_game(Generator.generate(int(args.get("seed", "4"))))
+	var s: Dictionary = State.start_game(Generator.generate(int(args.get("seed", "4"))))
 	if args.has("tier"):
 		s.tier = int(args.tier)
+		Desk.draw(s)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
@@ -29,19 +30,19 @@ func _ready() -> void:
 			s = Admin.trigger_event(s, args.get("event", "formulaire"))
 		var layer := CanvasLayer.new()
 		add_child(layer)
+		var hud := Hud.new()
+		layer.add_child(hud)
+		hud.show_state(s)
 		var council := Council.new()
 		layer.add_child(council)
-		council.open(s)
-		council.position = Vector2(get_viewport().get_visible_rect().size.x - 600, 20)
-		for k in int(args.get("clicks", "0")):
-			council.budget_view.plus.school.pressed.emit()
-			council.budget_view.plus.income.pressed.emit()
-		if args.has("tab"):
-			council.tabs.current_tab = int(args.tab)
-		council.size = Vector2(580, get_viewport().get_visible_rect().size.y - 40)
-		if args.has("scroll"):
-			await get_tree().process_frame
-			council.get_child(0).scroll_vertical = int(args.scroll)
+		var step: String = args.get("step", "desk")
+		if step != "budget":
+			s.budgetYear = s.year
+		council.open(s, step)
+		if args.has("details"):
+			council.budget_choice.details.pressed.emit()
+		if args.has("open"):
+			council.desk_view.show_folder(s.desk.ids[int(args.open)])
 	else:
 		var room := Parliament.new()
 		add_child(room)
