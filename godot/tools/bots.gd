@@ -3,7 +3,7 @@
 class_name Bots
 extends RefCounted
 
-const POLICIES := ["parfaite", "correcte", "reconduire", "couper", "depenser", "pire"]
+const POLICIES := ["parfaite", "correcte", "reconduire", "couper", "depenser", "pire", "ordinaire"]
 ## Ce que vaut un point de chaque effet pour un bon dirigeant ; le pire dirigeant cherche l'inverse.
 const WORTH := {"gdp": 0.09, "stability": 0.2, "energy": 0.08, "materials": 0.06, "chips": 0.07, "software": 0.07,
 	"nord": 0.03, "sud": 0.03, "est": 0.03, "ouest": 0.03, "trust": 0.08, "corruption": -0.12, "debt": -0.05,
@@ -56,7 +56,7 @@ static func _wanted(s: Dictionary, policy: String, year: int) -> Variant:
 			var room: bool = s.vars.debt < Budget.debt_ceiling(s) - 45
 			var base := 1.22 if room and year > 2 else 1.0
 			return _budget(s, {"all": base, "school": base + 0.25, "admin": base + 0.25, "works": base + 0.25}, 2.0 if room else -1.0)
-		"correcte": return _budget(s, {"all": 1.0}, 1.0)
+		"correcte", "ordinaire": return _budget(s, {"all": 1.0}, 1.0)
 		"couper": return _budget(s, {"all": 0.6}, null, 20) if year < 2 else null
 		"depenser": return _budget(s, {"all": 1.4}, 1.0) if year < 2 else null
 		"pire": return _budget(s, {"all": 0.35, "social": 0.1}, null, 60)   # des impôts énormes, et rien en échange
@@ -68,7 +68,7 @@ static func _vote(s: Dictionary, policy: String, year: int) -> Dictionary:
 		return s
 	var free: float = GameData.rules().budgetVote.free
 	var mode := "force"
-	if policy in ["parfaite", "correcte"]:
+	if policy in ["parfaite", "correcte", "ordinaire"]:
 		mode = "negotiate"
 		var cost := Budget.vote_cost(s, to)
 		# Un grand changement si le capital le permet, sinon un petit, sans vote.
@@ -82,7 +82,7 @@ static func _vote(s: Dictionary, policy: String, year: int) -> Dictionary:
 ## Prend les mesures utiles (ou nuisibles, pour la pire partie), une par une.
 static func _measures(s: Dictionary, policy: String, year: int) -> Dictionary:
 	var sign := -1.0 if policy == "pire" else 1.0
-	var limit: int = {"parfaite": 3, "pire": 3, "correcte": 1 if year % 3 == 0 else 0}.get(policy, 0)
+	var limit: int = {"parfaite": 3, "pire": 3, "correcte": 1 if year % 3 == 0 else 0, "ordinaire": 1 + year % 2}.get(policy, 0)
 	for k in limit:
 		var best: Variant = null
 		var top := 0.0
@@ -121,11 +121,14 @@ static func decide(s: Dictionary, policy: String, year: int) -> Dictionary:
 		s = _answer(s, policy)
 	return _measures(_vote(s, policy, year), policy, year)
 
-## Joue `years` années. Renvoie { state, tiers (palier de chaque année), stuck, broken, falls }.
+## Joue `years` années. Renvoie { state, tiers (palier de chaque année), stuck, broken, falls, free }.
 static func play(seed: int, policy: String, years := 40) -> Dictionary:
 	var s := State.start_game(Generator.generate(seed))
-	var out := {"tiers": [], "stuck": 0, "broken": 0, "falls": 0}
+	var out := {"tiers": [], "stuck": 0, "broken": 0, "falls": 0, "free": 0}
 	for year in years:
+		# Deux dossiers à la portée du joueur : le dossier garanti, et un vrai choix en plus.
+		if year > 0 and s.desk.ids.filter(func(id): return Desk.affordable(s, Turn.find_decision(id))).size() >= 2:
+			out.free += 1
 		if s.fall != null:
 			out.falls += 1
 		s = decide(s, policy, year)
@@ -167,6 +170,7 @@ static func table(count: int, years := 40) -> Dictionary:
 			"score": median(g.map(func(x): return Tiers.score(x.state))), "debt": median(g.map(func(x): return x.state.vars.debt)),
 			"trust": median(g.map(func(x): return x.state.vars.trust)), "wealth": median(g.map(func(x): return x.state.vars.gdp / x.state.country.economy.gdpPerCapita)),
 			"defaults": median(g.map(func(x): return x.state.defaults)), "falls": median(g.map(func(x): return x.falls)),
+			"choice": g.map(func(x): return x.free).reduce(func(a, b): return a + b) / float(count * (years - 1)),
 			"stuck": g.map(func(x): return x.stuck).reduce(func(a, b): return a + b), "broken": g.map(func(x): return x.broken).reduce(func(a, b): return a + b),
 		}
 	var ahead := 0

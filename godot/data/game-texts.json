@@ -13,6 +13,56 @@
     "names": {"prosperity": "prospérité", "autonomy": "autonomie", "stability": "stabilité", "anger": "colère", "trust": "confiance", "corruption": "corruption", "education": "éducation"}
   },
   "decisions": {
+    "marches": {
+      "name": "Tournée des marchés",
+      "pitch": "Dégustation obligatoire. Vous embrasserez aussi quelques fromages.",
+      "done": "Quarante-deux marchés en trois jours. Votre médecin demande un cessez-le-feu avec la charcuterie."
+    },
+    "ferie": {
+      "name": "Un jour férié de plus",
+      "pitch": "La date sera définie par une commission, qui se réunira ce jour-là.",
+      "done": "Le nouveau jour férié est un succès. Personne ne sait ce qu'il commémore."
+    },
+    "union": {
+      "name": "Gouvernement d'union",
+      "pitch": "Quarante et un ministres. La photo officielle se fera en deux fois.",
+      "done": "Le gouvernement est si uni qu'il faut un stade pour le réunir."
+    },
+    "prime": {
+      "name": "Prime exceptionnelle",
+      "pitch": "Exceptionnelle pour la quatrième année de suite.",
+      "done": "La prime est versée. Le courrier qui l'annonce a coûté plus cher que le timbre, de justesse."
+    },
+    "referendum": {
+      "name": "Référendum",
+      "pitch": "La question tient sur trois pages. La réponse tient dans la question.",
+      "done": "Le oui l'emporte. Les électeurs demandent maintenant à quoi."
+    },
+    "dimanche": {
+      "name": "Magasins ouverts le dimanche",
+      "pitch": "Le ministre du Repos a appris la nouvelle un dimanche.",
+      "done": "Les magasins sont ouverts le dimanche. Les vendeurs, eux, sont beaucoup moins ouverts."
+    },
+    "tourisme": {
+      "name": "Année du tourisme",
+      "pitch": "Venez pour la plage, restez à cause de la file d'attente.",
+      "done": "Les touristes sont arrivés. Les habitants dorment désormais dans l'arrière-pays de leur salon."
+    },
+    "peche": {
+      "name": "Licences de pêche aux voisins",
+      "pitch": "Nos poissons n'ont pas été consultés.",
+      "done": "Les voisins pêchent chez nous, en nous faisant de grands signes. Nous achetons notre poisson congelé."
+    },
+    "loterie": {
+      "name": "Loterie nationale",
+      "pitch": "Cent pour cent des gagnants ont tenté leur chance. Les autres aussi.",
+      "done": "La loterie rapporte. Le gros lot est une réduction d'impôts sur la loterie."
+    },
+    "vente": {
+      "name": "Vendre les bâtiments de l'État",
+      "pitch": "Aussitôt vendus, aussitôt reloués. Plus cher, mais avec une plante verte.",
+      "done": "Le ministère des Finances est vendu. Il paie maintenant son loyer en retard."
+    },
     "commission": {
       "name": "Commission de réflexion",
       "pitch": "Elle rendra ses conclusions à la commission suivante.",
