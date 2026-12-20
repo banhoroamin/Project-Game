@@ -81,7 +81,7 @@ En plein écran au début du Conseil, et avec la touche **Tab** pendant la prome
 - « Abandonner la quête » et « Quitter le pouvoir » quittent l'écran des dossiers et viennent ici.
 
 ### 5. Plus de moyens d'agir
-Dix mesures nouvelles, qui rapportent toutes quelque chose et ont toutes une contrepartie. **L'auteur trie cette liste.**
+Dix mesures nouvelles, qui rapportent toutes quelque chose et ont toutes une contrepartie. **L'auteur trie cette liste.** Une onzième, la « Commission de réflexion » (capital +1, confiance −1), ne sort que si aucun autre dossier n'est à la portée du joueur.
 
 | Mesure | Rapporte | Contrepartie |
 |---|---|---|
@@ -129,16 +129,16 @@ Un bouton discret sous les dossiers ouvre le tiroir. On peut jouer toute une par
 Une jauge **Soupçons**, de 0 à 100, est visible dans le tiroir.
 - Chaque magouille l'augmente d'environ 12 points. Une année sans magouille la baisse de 8.
 - **Sous 40, aucun risque.** Au-dessus, la chance de scandale grandit, sans jamais dépasser **10 % par an**. Le chiffre exact est affiché.
-- Au passage de 40, un avertissement apparaît au bilan : « Un journaliste a demandé le prix du pont. Poliment. »
+- Au passage de 40, un avertissement apparaît au bilan : « Un journaliste a demandé le prix du pont. Poliment. » **Un scandale ne peut éclater qu'à partir de l'année suivante.**
 
 Résultat sur 20 000 tirages par cas, avec ces valeurs :
 
 | Rythme | Scandale en 20 ans | Au plus tôt |
 |---|---|---|
 | Une magouille tous les 3 ans | Jamais | – |
-| Une magouille tous les 2 ans | 2 % | 18e année |
-| Deux années sur trois | 59 % | 7e année |
-| Tous les ans | 78 % | 4e année |
+| Une magouille tous les 2 ans | 0 % | 23e année |
+| Deux années sur trois | 59 % | 8e année |
+| Tous les ans | 78 % | 5e année |
 
 Quand l'affaire éclate, il y a trois réponses. Les effets et les chances sont écrits avant le clic.
 - **Nier.** Une chance sur deux que tout s'arrête là. Sinon, forte baisse de la confiance et hausse de la colère.
