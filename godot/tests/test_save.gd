@@ -65,6 +65,8 @@ func test_bad_saves_ignored() -> void:
 	same(_altered(func(d): d.state.event = "inconnu"), {}, "événement inconnu")
 	same(_altered(func(d): d.state.goal = {"id": "inconnue"}), {}, "quête inconnue")
 	same(_altered(func(d): d.state.vars.gdp = "beaucoup"), {}, "chiffre illisible")
+	same(_altered(func(d): d.state.desk.ids = ["inconnue"]), {}, "dossier inconnu")
+	same(_altered(func(d): d.state.desk = "plein"), {}, "bureau illisible")
 	same(_altered(func(d): d.phase = "vacances"), {}, "étape inconnue")
 	same(_altered(func(d): d.erase("state")), {}, "partie sans état")
 	check(not _altered(func(d): pass).is_empty(), "une bonne sauvegarde est refusée")
@@ -82,7 +84,7 @@ func test_resume_during_season() -> void:
 	same(back.state.year, session.state.year, "l'année a avancé en reprenant")
 
 func test_old_save_is_reported_as_outdated() -> void:
-	same(_altered(func(d): d.version = 1), {}, "ancienne partie reprise")
+	same(_altered(func(d): d.version = 2), {}, "ancienne partie reprise")
 	check(Save.outdated(PATH), "le joueur n'est pas prévenu")
 	Save.write(_game(1), PATH)
 	check(not Save.outdated(PATH), "partie actuelle dite ancienne")
@@ -106,3 +108,10 @@ func test_save_keeps_offer_and_refusal() -> void:
 	session.state = Turn.act(s, {"type": "refuse"}).state
 	Save.write(session, PATH)
 	same(Save.read(PATH), session, "refus perdu")
+
+func test_save_keeps_desk() -> void:
+	var s := State.start_game(Generator.generate(4))
+	s = Turn.act(s, {"type": "keep", "id": s.desk.ids[1]}).state
+	var session := {"state": s, "report": null, "phase": "council", "season_time": 0.0}
+	Save.write(session, PATH)
+	same(Save.read(PATH), session, "dossiers perdus")

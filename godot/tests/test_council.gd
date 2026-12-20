@@ -87,7 +87,7 @@ func test_quest_offer_never_blocks_the_council() -> void:
 	var council := Council.new()
 	council.open(s)
 	check(_texts(council).contains(Labels.quest_text(s, s.offer).name), "quête non proposée")
-	same(council.cards.size(), GameData.rules().decisions.filter(func(d): return not d.has("tierMin") and not d.has("tierMax")).size(), "mesures cachées par la quête")
+	same(council.cards.size(), 4, "mesures cachées par la quête")
 	var got := []
 	council.quest.connect(func(action): got.append(action))
 	for b in council.find_children("*", "Button", true, false):

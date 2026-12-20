@@ -5,7 +5,7 @@ class_name Save
 extends RefCounted
 
 const PATH := "user://partie.json"
-const VERSION := 2
+const VERSION := 3
 const FALLS := [null, "censure", "revolte", "defaite"]
 const PHASES := ["council", "season", "report"]
 
@@ -56,6 +56,9 @@ static func _budget(b: Variant) -> bool:
 	return b is Dictionary and b.get("taxes") is Dictionary and b.get("spending") is Dictionary \
 		and Budget.TAXES.all(func(k): return _number(b.taxes.get(k))) and Budget.POSTS.all(func(k): return _number(b.spending.get(k)))
 
+static func _desk(d: Variant) -> bool:
+	return d == null or (d is Dictionary and d.get("ids") is Array and d.ids.all(func(id): return id is String and Turn.find_decision(id) != null) and (d.get("kept") == null or d.kept in d.ids))
+
 ## Session relue, ou {} si elle est absente ou douteuse.
 static func read(path := PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -89,6 +92,8 @@ static func read(path := PATH) -> Dictionary:
 	if not _budget(s.get("budget")) or not _budget(s.get("lastBudget")):
 		return {}
 	if s.event != null and not GameData.rules().events.any(func(e): return e.id == s.event):
+		return {}
+	if not _desk(s.get("desk")) or not s.get("deskSeen") is Dictionary:
 		return {}
 	if not State.gauges(s).values().all(_number):
 		return {}

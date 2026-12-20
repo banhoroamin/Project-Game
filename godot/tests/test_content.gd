@@ -105,7 +105,7 @@ func _common(list: Array) -> Array:
 	return list.filter(func(x): return not x.has("tierMin") and not x.has("tierMax") and not x.get("special", false))
 
 func test_content_is_complete() -> void:
-	same(_common(GameData.rules().decisions).size(), 24, "mesures communes")
+	same(_common(GameData.rules().decisions).size(), 25, "mesures communes")
 	same(_common(GameData.rules().events).size(), 36, "événements communs")
 
 func test_every_measure_has_a_catch() -> void:

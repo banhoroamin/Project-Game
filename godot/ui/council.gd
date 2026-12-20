@@ -60,7 +60,7 @@ func open(s: Dictionary) -> void:
 		list.add_theme_constant_override("separation", 10)
 		tabs.add_child(list)
 		for d in GameData.rules().decisions:
-			if d.domain == domain and Turn.available(s, d):
+			if d.domain == domain and Turn.available(s, d) and Turn.options(s, d.id).reason != "desk":
 				var card := _card(s, d)
 				cards[d.id] = card
 				list.add_child(card)

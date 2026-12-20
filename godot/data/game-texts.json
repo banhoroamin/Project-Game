@@ -5,6 +5,11 @@
     "geopolitique": "Géopolitique"
   },
   "decisions": {
+    "commission": {
+      "name": "Commission de réflexion",
+      "pitch": "Elle rendra ses conclusions à la commission suivante.",
+      "done": "La commission conclut, à l'unanimité, qu'il faudrait une commission."
+    },
     "justice": {
       "name": "Parquet anticorruption",
       "pitch": "Trois de vos ministres trouvent l'idée « prématurée ».",

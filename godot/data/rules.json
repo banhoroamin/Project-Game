@@ -53,7 +53,16 @@
   "technology": {"erosion": 0.9, "chance": 0.45, "spread": 0.6, "damage": 3.5, "difficulty": {"materials": 0.55, "chips": 1, "software": 0.7}, "suppliers": {"materials": "sud", "chips": "est", "software": "ouest"}},
   "politics": {"calm": 3, "recession": 4, "corruptionFrom": 50, "corruptionAnger": 12, "stabilityBase": 74, "stabilityAnger": 0.5, "stabilityCorruption": 0.2, "stabilitySpeed": 0.18, "capital": 1, "capitalBonusAt": 62, "strikeGap": 0.8, "stabilityTrust": 0.12, "stabilitySecurity": 2},
   "diplomacy": {"return": 0.05, "noise": 3, "rivals": {"nord": "sud", "sud": "nord", "est": "ouest", "ouest": "est"}, "rivalFrom": 65, "rivalCost": 1.5},
+  "desk": {
+    "size": 4, "seenLastYear": 0.25, "seenRecently": 0.5, "boost": 3,
+    "needs": {
+      "energy": {"below": 35}, "chips": {"below": 30}, "materials": {"below": 30}, "education": {"below": 40},
+      "stability": {"below": 40}, "trust": {"below": 35}, "capital": {"below": 2},
+      "anger": {"above": 45}, "corruption": {"above": 50}, "debt": {"above": 70}
+    }
+  },
   "decisions": [
+    {"id": "commission", "domain": "politique", "cost": 0, "capital": 1, "delay": 1, "pause": 1, "fallback": true, "effects": {"trust": -1}},
     {"id": "justice", "domain": "politique", "cost": 1.5, "capital": -4, "delay": 1, "pause": 8, "effects": {"corruption": -14, "stability": 6, "anger": -5}},
     {"id": "regions", "domain": "politique", "cost": 2.5, "capital": -3, "delay": 2, "pause": null, "effects": {"stability": 7, "anger": -6, "gdp": 2, "receipts": -0.25}},
     {"id": "elections", "domain": "politique", "cost": 0.5, "capital": -2, "delay": 1, "pause": 4, "noForce": true, "democracy": true, "election": true, "effects": {}},

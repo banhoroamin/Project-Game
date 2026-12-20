@@ -61,7 +61,7 @@ static func delay_of(s: Dictionary, d: Dictionary) -> float:
 	return d.delay + State.modifier(s, "delay")
 
 ## On paie en empruntant, tant que les prêteurs suivent.
-static func _can_pay(s: Dictionary, e: Dictionary) -> bool:
+static func can_pay(s: Dictionary, e: Dictionary) -> bool:
 	var debt: float = e.get("debt", 0.0)
 	var capital: float = e.get("capital", 0.0)
 	return s.unlimited or ((debt <= 0 or s.vars.debt + debt <= Budget.debt_ceiling(s)) and (capital >= 0 or s.vars.capital + capital >= 0))
@@ -77,22 +77,29 @@ static func pay_force(s: Dictionary) -> void:
 	var anger := force_anger(s)
 	State.apply(s, {"anger": anger, "grudge": anger * GameData.rules().tempers[s.country.population.temper].grudge})
 
+## Une mesure qu'on ne peut pas proposer cette année, et pourquoi : palier, régime ou pause.
+static func closed(s: Dictionary, d: Dictionary) -> Dictionary:
+	if not available(s, d): return {"reason": "tier", "until": null}
+	if d.get("democracy", false) and not State.is_democracy(s): return {"reason": "regime", "until": null}
+	var last: Variant = null
+	for t in s.taken:
+		if t.id == d.id:
+			last = t
+	if last != null and d.pause == null: return {"reason": "pause", "until": null}
+	if last != null and s.year < last.year + d.pause: return {"reason": "pause", "until": last.year + d.pause}
+	return {"reason": null, "until": null}
+
 static func options(s: Dictionary, id: String) -> Dictionary:
 	var d: Dictionary = find_decision(id)
 	var no := func(reason: String, until: Variant = null) -> Dictionary:
 		return {"negotiate": false, "force": false, "reason": reason, "until": until}
 	if s.over != null or s.fall != null: return no.call("over")
 	if s.event != null: return no.call("event")
-	if not available(s, d): return no.call("tier")
-	if d.get("democracy", false) and not State.is_democracy(s): return no.call("regime")
-	var last: Variant = null
-	for t in s.taken:
-		if t.id == id:
-			last = t
-	if last != null and d.pause == null: return no.call("pause")
-	if last != null and s.year < last.year + d.pause: return no.call("pause", last.year + d.pause)
-	if not _can_pay(s, {"debt": d.cost}): return no.call("budget")
-	var negotiate := _can_pay(s, {"capital": capital_cost(s, d)})
+	if s.desk != null and id not in s.desk.ids: return no.call("desk")
+	var shut := closed(s, d)
+	if shut.reason != null: return no.call(shut.reason, shut.until)
+	if not can_pay(s, {"debt": d.cost}): return no.call("budget")
+	var negotiate := can_pay(s, {"capital": capital_cost(s, d)})
 	return {"negotiate": negotiate, "force": capital_cost(s, d) < 0 and not d.get("noForce", false), "reason": null if negotiate else "capital", "until": null}
 
 static func _decide(s: Dictionary, id: String, mode: String) -> String:
@@ -111,6 +118,8 @@ static func _decide(s: Dictionary, id: String, mode: String) -> String:
 	elif not s.unlimited or d.capital > 0:
 		State.apply(s, {"capital": capital_cost(s, d)})
 	s.taken.append({"id": id, "year": s.year, "forced": mode == "force"})
+	if s.desk != null and s.desk.kept == id:
+		s.desk.kept = null
 	if d.get("election", false):
 		s.nextElection = s.year + 1
 	else:
@@ -123,7 +132,7 @@ static func _decide(s: Dictionary, id: String, mode: String) -> String:
 
 static func can_answer(s: Dictionary, choice: String) -> bool:
 	var e: Variant = current_event(s)
-	return s.over == null and s.fall == null and e != null and choice in ["a", "b"] and _can_pay(s, e[choice])
+	return s.over == null and s.fall == null and e != null and choice in ["a", "b"] and can_pay(s, e[choice])
 
 static func _answer(s: Dictionary, choice: String) -> String:
 	if not can_answer(s, choice):
@@ -223,6 +232,8 @@ static func _end_year(s: Dictionary) -> Dictionary:
 	report.signals = Tiers.year_end(s) + report.signals
 	Quests.offer_new(s)
 	_draw_event(s)
+	if s.desk != null:
+		Desk.draw(s)
 	return report
 
 static func _draw_event(s: Dictionary) -> void:
@@ -288,6 +299,7 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		"decide": error = _decide(s, action.get("id", ""), action.get("mode", ""))
 		"answer": error = _answer(s, action.get("choice", ""))
 		"budget": error = Budget.vote(s, action.get("budget"), action.get("mode"))
+		"keep": error = Desk.keep(s, action.get("id", ""))
 		"inaugurate": error = Field.inaugurate(s, action.get("id", ""))
 		"accept", "refuse", "abandon": error = Quests.answer(s, action.type)
 		"cling": error = Power.cling(s)
