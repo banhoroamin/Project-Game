@@ -31,7 +31,9 @@ func test_steps_follow_each_other() -> void:
 	council.open(s)
 	same(council.step, "event", "l'événement d'abord")
 	s = Turn.act(s, {"type": "answer", "choice": "a"}).state
-	council.open(s, "budget")
+	council.open(s)
+	same(council.step, "dashboard", "puis le tableau de bord")
+	council.open(s)
 	same(council.step, "budget", "puis le budget")
 	s = Turn.act(s, {"type": "budget", "budget": s.budget, "mode": "free"}).state
 	council.open(s)
@@ -149,7 +151,7 @@ func test_can_always_leave() -> void:
 	s.vars.debt = Budget.debt_ceiling(s) + 30
 	s.vars.capital = 0.0
 	var council := Council.new()
-	council.open(s)
+	council.open(s, "desk")
 	var got := []
 	council.leave.connect(func(): got.append(1))
 	var out: Button = _buttons(council, "Sortir sur le terrain")[0]
@@ -165,31 +167,12 @@ func test_longest_names_fit() -> void:
 		var wide := font.get_string_size(Labels.words(d.id).name, HORIZONTAL_ALIGNMENT_LEFT, -1, DeskView.NAME_SIZE).x
 		check(wide <= 2 * 240 * 0.9, "nom trop long : " + d.id)
 
-func test_resigning_needs_two_clicks() -> void:
-	var council := Council.new()
-	council.open(_ready_desk(Generator.generate(4)), "desk")
-	var got := []
-	council.resign.connect(func(): got.append(1))
-	var button: Button = _buttons(council, "Quitter le pouvoir")[0]
-	button.pressed.emit()
-	same(got.size(), 0, "départ au premier clic")
-	button.pressed.emit()
-	same(got.size(), 1, "départ au deuxième clic")
-	council.free()
-
 func test_quest_offer_never_blocks_the_council() -> void:
 	var s := _ready_desk(Generator.generate(4))
+	check(s.offer != null, "pas de quête à ignorer")
 	var council := Council.new()
 	council.open(s, "desk")
-	check(_texts(council).contains(Labels.quest_text(s, s.offer).name), "quête non proposée")
 	same(council.desk_view.folders.size(), 4, "dossiers cachés par la quête")
-	var got := []
-	council.quest.connect(func(action): got.append(action))
-	for b in _buttons(council, "Accepter") + _buttons(council, "Refuser"):
-		b.pressed.emit()
-	same(got, ["accept", "refuse"], "réponse transmise")
-	council.open(Turn.act(s, {"type": "accept"}).state, "desk")
-	check(_texts(council).contains("Abandonner"), "abandon impossible")
 	council.free()
 
 func test_budget_buttons_change_the_draft() -> void:

@@ -67,6 +67,8 @@ func test_bad_saves_ignored() -> void:
 	same(_altered(func(d): d.state.vars.gdp = "beaucoup"), {}, "chiffre illisible")
 	same(_altered(func(d): d.state.desk.ids = ["inconnue"]), {}, "dossier inconnu")
 	same(_altered(func(d): d.state.desk = "plein"), {}, "bureau illisible")
+	same(_altered(func(d): d.state.last = {"trust": "haute"}), {}, "photo illisible")
+	same(_altered(func(d): d.state.erase("opening")), {}, "photo absente")
 	same(_altered(func(d): d.phase = "vacances"), {}, "étape inconnue")
 	same(_altered(func(d): d.erase("state")), {}, "partie sans état")
 	check(not _altered(func(d): pass).is_empty(), "une bonne sauvegarde est refusée")

@@ -234,6 +234,7 @@ static func _end_year(s: Dictionary) -> Dictionary:
 	_draw_event(s)
 	if s.desk != null:
 		Desk.draw(s)
+	Snapshot.turn_page(s)
 	return report
 
 static func _draw_event(s: Dictionary) -> void:

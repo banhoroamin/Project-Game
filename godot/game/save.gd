@@ -59,6 +59,9 @@ static func _budget(b: Variant) -> bool:
 static func _desk(d: Variant) -> bool:
 	return d == null or (d is Dictionary and d.get("ids") is Array and d.ids.all(func(id): return id is String and Turn.find_decision(id) != null) and (d.get("kept") == null or d.kept in d.ids))
 
+static func _snapshot(p: Variant) -> bool:
+	return p is Dictionary and State.VARS.all(func(k): return p.has(k)) and p.values().all(_number)
+
 ## Session relue, ou {} si elle est absente ou douteuse.
 static func read(path := PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -94,6 +97,8 @@ static func read(path := PATH) -> Dictionary:
 	if s.event != null and not GameData.rules().events.any(func(e): return e.id == s.event):
 		return {}
 	if not _desk(s.get("desk")) or not s.get("deskSeen") is Dictionary:
+		return {}
+	if not _snapshot(s.get("opening")) or not (s.get("last") == null or _snapshot(s.last)):
 		return {}
 	if not State.gauges(s).values().all(_number):
 		return {}

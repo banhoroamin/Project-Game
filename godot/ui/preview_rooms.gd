@@ -1,4 +1,4 @@
-## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--step=budget|desk] [--open=0..3] [--details=1] [--event=prix] [--measure=coco] --seed=4 --shot=f.png
+## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--step=dashboard|budget|desk] [--years=N] [--open=0..3] [--details=1] [--event=prix] [--measure=coco] --seed=4 --shot=f.png
 extends Node3D
 
 func _ready() -> void:
@@ -36,6 +36,12 @@ func _ready() -> void:
 		var council := Council.new()
 		layer.add_child(council)
 		var step: String = args.get("step", "desk")
+		for k in int(args.get("years", "0")):
+			s = Bots.decide(s, "correcte", k)
+			s = Turn.act(s, {"type": "end"}).state
+			s.event = null
+			s.fall = null
+		hud.show_state(s)
 		if step != "budget":
 			s.budgetYear = s.year
 		council.open(s, step)

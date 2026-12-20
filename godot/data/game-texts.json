@@ -4,6 +4,14 @@
     "economique": "Économie",
     "geopolitique": "Géopolitique"
   },
+  "dashboard": {
+    "first": "Première année : rien à comparer, donc rien à vous reprocher.",
+    "calm": "Rien n'a bougé depuis l'an dernier. Le ministère de l'Immobilité vous félicite.",
+    "idle": "Rien en cours. Même la machine à café attend une décision.",
+    "best": "Ce qui va mieux",
+    "worst": "Ce qui va moins bien",
+    "names": {"prosperity": "prospérité", "autonomy": "autonomie", "stability": "stabilité", "anger": "colère", "trust": "confiance", "corruption": "corruption", "education": "éducation"}
+  },
   "decisions": {
     "commission": {
       "name": "Commission de réflexion",

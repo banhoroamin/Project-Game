@@ -25,7 +25,7 @@ var _safe := Vector3.ZERO
 static func setup_inputs() -> void:
 	var keys := {
 		"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT],
-		"run": [KEY_SHIFT], "jump": [KEY_SPACE], "interact": [KEY_E], "admin": [KEY_F12],
+		"run": [KEY_SHIFT], "jump": [KEY_SPACE], "interact": [KEY_E], "admin": [KEY_F12], "dashboard": [KEY_TAB],
 	}
 	for action in keys:
 		if InputMap.has_action(action):

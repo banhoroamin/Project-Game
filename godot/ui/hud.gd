@@ -1,12 +1,11 @@
-## Bandeau du haut (jauges, budget, quête), message du moment et touche à presser.
+## Bandeau du haut (l'essentiel seulement, le reste est au tableau de bord), message du moment et touche à presser.
 class_name Hud
 extends Control
 
 var _where: Label
-var _gauges := {}
 var _tier: Label
-var _money: Label
-var _goal: Label
+var _values := {}
+var _key: Label
 var _message: Label
 var _prompt: Label
 var _message_left := 0.0
@@ -20,33 +19,19 @@ func _init() -> void:
 	bar.add_theme_stylebox_override("panel", Style.box(Style.PAPER, Style.INK, 0, 10))
 	add_child(bar)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 20)
+	row.add_theme_constant_override("separation", 34)
 	bar.add_child(row)
-	_where = Style.label("", 20, Style.INK, false)
+	_where = Style.label("", 22, Style.INK, false)
 	row.add_child(_where)
-	_tier = Style.label("", 15, Style.FORCE, false)
+	_tier = Style.label("", 20, Style.FORCE, false)
 	row.add_child(_tier)
-	for k in ["prosperity", "autonomy", "stability", "anger"]:
-		var box := VBoxContainer.new()
-		box.custom_minimum_size = Vector2(106, 0)
-		var l := Style.label("", 15, Style.INK, false)
-		var p := ProgressBar.new()
-		p.show_percentage = false
-		p.custom_minimum_size = Vector2(106, 8)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Style.BAD if k == "anger" else Style.INK
-		p.add_theme_stylebox_override("fill", fill)
-		box.add_child(l)
-		box.add_child(p)
-		row.add_child(box)
-		_gauges[k] = [l, p]
-	_money = Style.label("", 15, Style.SOFT, false)
-	row.add_child(_money)
-	_goal = Style.label("", 15, Style.INK, false)
-	_goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_goal.clip_text = true
-	row.add_child(_goal)
+	for k in ["capital", "debt", "stability", "anger"]:
+		_values[k] = Style.label("", 20, Style.INK, false)
+		row.add_child(_values[k])
+	_key = Style.label("Tab : tableau de bord", 16, Style.SOFT, false)
+	_key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_key)
 	_message = Style.label("", 20, Style.INK)
 	_message.add_theme_stylebox_override("normal", Style.box(Color(Style.PAPER, 0.95), Style.INK, 2, 12))
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -65,18 +50,17 @@ func _init() -> void:
 	add_child(_prompt)
 
 func show_state(s: Dictionary) -> void:
-	var g := State.gauges(s)
-	var hidden: bool = s.country.institutions.angerHidden
-	_where.text = "%s\n%s" % [s.country.name, ("Fin %d" % (int(s.year) - 1)) if s.over != null or s.fall != null else str(int(s.year))]
-	_tier.text = "%s\n%s" % [Labels.tier_name(s), Labels.rank_text(Tiers.rank(s))]
-	for k in _gauges:
-		var masked: bool = k == "anger" and hidden
-		_gauges[k][0].text = "%s  %s" % [Labels.GAUGE_LABELS[k], "Non disponible" if masked else str(roundi(g[k]))]
-		_gauges[k][1].value = 0.0 if masked else g[k]
+	_where.text = "%s, %s" % [s.country.name, ("fin %d" % (int(s.year) - 1)) if s.over != null or s.fall != null else str(int(s.year))]
+	_tier.text = Labels.tier_name(s)
 	var debt: float = s.vars.debt
-	_money.text = "%s %s %%\nCapital %s" % ["Dette" if debt >= 0 else "Réserves", Labels.whole(absf(debt)), Labels.number(s.vars.capital)]
-	var goal: Variant = Labels.goal_text(s)
-	_goal.text = "" if goal == null else "%s (%s)\n%s" % [goal.name, goal.now, goal.target]
+	_values.capital.text = "Capital %s" % Labels.number(s.vars.capital)
+	_values.debt.text = "%s %s %%" % ["Dette" if debt >= 0 else "Réserves", Labels.whole(absf(debt))]
+	_values.stability.text = "Stabilité %s" % Labels.whole(s.vars.stability)
+	_values.anger.text = "Colère  Non disponible" if s.country.institutions.angerHidden else "Colère %s" % Labels.whole(s.vars.anger)
+
+## Le rappel de la touche n'a de sens qu'en promenade.
+func walking(on: bool) -> void:
+	_key.visible = on
 
 func say(text: String, seconds := 6.0) -> void:
 	_message.text = text

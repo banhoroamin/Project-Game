@@ -22,6 +22,9 @@ var admin: AdminPanel
 var ui: CanvasLayer
 var council: Council
 var screen: Control
+## Tableau de bord ouvert en promenade, et état de la souris à rendre en le fermant.
+var board: Control
+var _mouse_before := Input.MOUSE_MODE_VISIBLE
 var _since_save := 0.0
 var _action := {}
 var _rng := RandomNumberGenerator.new()
@@ -163,13 +166,13 @@ func _replace_state(s: Dictionary) -> void:
 	_save()
 	hud.show_state(s)
 	if session.phase == "council":
-		council.open(s)
+		council.open(s, council.step)
 	elif session.phase == "season":
 		_refresh_field()
 
 # --- Conseil et vote -------------------------------------------------------
 
-func _enter_council() -> void:
+func _enter_council(step := "") -> void:
 	session.phase = "council"
 	_save()
 	_show(null)
@@ -182,8 +185,9 @@ func _enter_council() -> void:
 	hud.prompt("")
 	hud.show_state(_state())
 	admin.show_state(_state())
-	council.open(_state())
+	council.open(_state(), step)
 	council.visible = true
+	hud.walking(false)
 	hud.beside_council(true)
 
 func _decide(id: String, mode: String) -> void:
@@ -250,7 +254,7 @@ func _answer_quest(action: String) -> void:
 		hud.say(r.error)
 		return
 	session.state = r.state
-	_enter_council()
+	_enter_council("dashboard")
 
 # --- Saison sur l'île ------------------------------------------------------
 
@@ -273,6 +277,7 @@ func _enter_season() -> void:
 	leader.camera.current = true
 	crowd.process_mode = Node.PROCESS_MODE_INHERIT
 	_refresh_field()
+	hud.walking(true)
 	hud.beside_council(false)
 	hud.say("Saison %d. Rentrez au palais quand vous voulez terminer l’année." % int(_state().year), 5.0)
 
@@ -313,6 +318,36 @@ func _process(delta: float) -> void:
 		_save()
 	_action = _nearby()
 	hud.prompt(_action.get("text", ""))
+
+## Tab ouvre et ferme le tableau de bord pendant la promenade, et seulement là. Le pays attend derrière.
+func _input(event: InputEvent) -> void:
+	if board and (event.is_action_pressed("dashboard") or event.is_action_pressed("ui_cancel")):
+		_close_board()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("dashboard") and Dashboard.allowed(session.get("phase", ""), screen != null or leader.frozen):
+		_open_board()
+		get_viewport().set_input_as_handled()
+
+func _open_board() -> void:
+	_mouse_before = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	leader.frozen = true
+	crowd.process_mode = Node.PROCESS_MODE_DISABLED
+	hud.prompt("")
+	hud.quiet()
+	var card := Card.new(1180)
+	var view := Dashboard.new(_state(), false)
+	view.next.connect(_close_board)
+	card.body.add_child(view)
+	board = card
+	ui.add_child(board)
+
+func _close_board() -> void:
+	board.queue_free()
+	board = null
+	leader.frozen = false
+	crowd.process_mode = Node.PROCESS_MODE_INHERIT
+	Input.mouse_mode = _mouse_before
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("admin") and _admin_allowed and not session.is_empty():
@@ -369,6 +404,7 @@ func _show_report() -> void:
 	council.visible = false
 	hud.visible = true
 	hud.prompt("")
+	hud.walking(false)
 	hud.show_state(_state())
 	if session.report == null:
 		_close_report()
@@ -439,6 +475,7 @@ func _autoplay(dir: String) -> void:
 		if _state().event != null:
 			_answer("a" if Turn.can_answer(_state(), "a") else "b")
 			await _shot(dir, n + "-b-apres-evenement")
+		council.open(_state(), "budget")
 		await _shot(dir, n + "-b-budget")
 		council.budget_choice.details.pressed.emit()
 		for k in 5:
@@ -461,6 +498,9 @@ func _autoplay(dir: String) -> void:
 				break
 		_enter_season()
 		await _shot(dir, n + "-d-terrain", 60)
+		_open_board()
+		await _shot(dir, n + "-d-tableau", 10)
+		_close_board()
 		var c: Citizen = crowd.citizens[0] if not crowd.citizens.is_empty() else null
 		if c:
 			leader.position = c.global_position + Vector3(1.5, 1, 1.5)
