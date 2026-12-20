@@ -493,7 +493,14 @@ func _autoplay(dir: String) -> void:
 			await _shot(dir, n + "-a-quete")
 			_answer_quest("accept")
 		await _shot(dir, n + "-a-conseil")
-		if _state().event != null:
+		if year == 2:   # pour voir l'écran du scandale
+			var s := _state().duplicate(true)
+			s.event = "scandale"
+			session.state = s
+			council.open(s)
+			await _shot(dir, n + "-b-scandale")
+			_answer(Purse.choices(_state())[-1 if _state().purse.nephew or not State.is_democracy(_state()) else 1].id)
+		elif _state().event != null:
 			_answer("a" if Turn.can_answer(_state(), "a") else "b")
 			await _shot(dir, n + "-b-apres-evenement")
 		council.open(_state(), "budget")
@@ -517,11 +524,25 @@ func _autoplay(dir: String) -> void:
 				await _shot(dir, n + "-c-vote", 90)
 				parliament.skip()
 				break
+		_keep(_state().desk.ids[-1])
+		await _shot(dir, n + "-c-garde")
+		council.open(_state(), "drawer")
+		_act_in_drawer({"type": "scheme", "id": _state().purse.offers[0]})
+		await _shot(dir, n + "-c-tiroir")
+		session.state.purse.cases += 6   # de quoi voir les achats
+		for id in [["bureau", "statue"], ["trone", "lustre"], ["portrait", "fontaine"]][year]:
+			_act_in_drawer({"type": "buy", "id": id})
+		await _shot(dir, n + "-c-achats")
 		_enter_season()
 		await _shot(dir, n + "-d-terrain", 60)
-		_open_board()
-		await _shot(dir, n + "-d-tableau", 10)
-		_close_board()
+		for step in ["-d-tableau", "-d-promenade"]:   # la vraie touche, pour ouvrir puis fermer
+			for pressed in [true, false]:
+				var key := InputEventKey.new()
+				key.physical_keycode = KEY_TAB
+				key.keycode = KEY_TAB
+				key.pressed = pressed
+				Input.parse_input_event(key)
+			await _shot(dir, n + step, 10)
 		var c: Citizen = crowd.citizens[0] if not crowd.citizens.is_empty() else null
 		if c:
 			leader.position = c.global_position + Vector3(1.5, 1, 1.5)

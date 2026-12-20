@@ -111,3 +111,8 @@ func test_negative_debt_is_called_reserves() -> void:
 	hud.show_state(s)
 	check(_texts(hud).contains("Réserves 82 %"), "dette négative mal écrite")
 	hud.free()
+
+## Sur un grand écran, les textes grandissent avec la fenêtre au lieu de rester à la taille d'un 1280 × 720.
+func test_text_grows_with_the_window() -> void:
+	same(ProjectSettings.get_setting("display/window/stretch/mode"), "canvas_items", "textes minuscules sur un grand écran")
+	same(ProjectSettings.get_setting("display/window/stretch/aspect"), "expand", "bandes noires")

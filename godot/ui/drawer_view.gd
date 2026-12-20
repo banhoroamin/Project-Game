@@ -56,7 +56,8 @@ func _fill() -> void:
 		b.pressed.connect(func(): acted.emit({"type": "scheme", "id": id}))
 		schemes[id] = b
 		add_child(b)
-		add_child(Style.label(w.pitch, 15, Style.SOFT))
+		if not Purse.schemed(_s):   # la place sert au message, une fois la magouille faite
+			add_child(Style.label(w.pitch, 15, Style.SOFT))
 		add_child(Style.parts(Labels.effect_parts(x.effects, _s.country.institutions.angerHidden), ""))
 
 func _spend() -> void:
