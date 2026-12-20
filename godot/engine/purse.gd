@@ -19,7 +19,7 @@ static func find_good(id: Variant) -> Variant:
 	return _find(_r().goods, id)
 
 static func setup(s: Dictionary) -> void:
-	s.purse = {"cases": 0, "suspicion": 0.0, "warned": false, "nephew": false, "schemes": [], "offers": [], "bought": [], "dinner": 0, "scandals": 0}
+	s.purse = {"cases": 0, "suspicion": 0.0, "warned": 0, "nephew": false, "schemes": [], "offers": [], "bought": [], "dinner": 0, "scandals": 0}
 
 static func _done(s: Dictionary, id: String) -> bool:
 	return s.purse.schemes.any(func(x): return x.id == id)
@@ -82,14 +82,52 @@ static func chance(s: Dictionary) -> float:
 	var r: Dictionary = _r().suspicion
 	return Calc.clamp_num((s.purse.suspicion - r.safe) / r.divide, 0, r.max)
 
-## Fin de l'année `year` : les soupçons retombent si elle était honnête. Renvoie les annonces du bilan.
+## Fin de l'année `year`, une fois le pays passé à l'année suivante : les soupçons retombent si elle était honnête. Renvoie les annonces du bilan.
 static func year_end(s: Dictionary, year: int) -> Array:
 	var r: Dictionary = _r().suspicion
 	if not s.purse.schemes.any(func(x): return x.year == year):
 		s.purse.suspicion = maxf(0, s.purse.suspicion - r.fall)
 	if s.purse.suspicion <= r.safe:
-		s.purse.warned = false
-	elif not s.purse.warned:
-		s.purse.warned = true
+		s.purse.warned = 0
+	elif s.purse.warned == 0:
+		s.purse.warned = s.year
 		return ["suspicion"]
 	return []
+
+## L'affaire éclate-t-elle cette année ? Jamais l'année de l'avertissement.
+static func breaks_out(s: Dictionary) -> bool:
+	return s.purse.warned != 0 and s.purse.warned < s.year and State.year_rng(s, "scandal").next() * 100 < chance(s)
+
+## Réponses possibles au scandale. `fail` : effets si nier échoue, avec `chance` % de réussir ;
+## `falls` : cet échec fait aussi perdre le pouvoir. En dictature, l'affaire n'est jamais publiée.
+static func choices(s: Dictionary) -> Array:
+	var r: Dictionary = _r().scandal
+	var choice := func(id: String, effects: Dictionary, possible := true) -> Dictionary:
+		return {"id": id, "effects": effects, "fail": null, "chance": 100.0, "possible": possible, "falls": false}
+	if not State.is_democracy(s):
+		return [choice.call("prize", r.prize)]
+	var deny: Dictionary = choice.call("deny", {})
+	deny.merge({"fail": r.deny.fail, "chance": r.deny.chance, "falls": s.vars.anger > r.deny.fallsAbove}, true)
+	return [deny, choice.call("intern", r.intern), choice.call("nephew", r.nephew, s.purse.nephew)]
+
+static func can_answer(s: Dictionary, id: String) -> bool:
+	return s.over == null and s.fall == null and choices(s).any(func(c): return c.id == id and c.possible)
+
+## Appelée par Turn.act sur une copie de l'état. Renvoie une erreur, ou "".
+static func answer(s: Dictionary, id: String) -> String:
+	if not can_answer(s, id):
+		return "Réponse impossible"
+	var c: Dictionary = choices(s).filter(func(x): return x.id == id)[0]
+	s.event = null
+	s.purse.suspicion = _r().suspicion.after
+	s.purse.warned = 0
+	s.purse.scandals += 1
+	if id == "nephew":
+		s.purse.nephew = false
+	if c.fail != null and State.year_rng(s, "deny").next() * 100 >= c.chance:
+		State.apply(s, c.fail)
+		if c.falls:
+			Power.fall(s, "scandale")
+	else:
+		State.apply(s, c.effects)
+	return ""

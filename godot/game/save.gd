@@ -6,7 +6,7 @@ extends RefCounted
 
 const PATH := "user://partie.json"
 const VERSION := 3
-const FALLS := [null, "censure", "revolte", "defaite"]
+const FALLS := [null, "censure", "revolte", "defaite", "scandale"]
 const PHASES := ["council", "season", "report"]
 
 ## Empreinte des règles : une partie commencée avec d'autres chiffres n'est pas reprise.
@@ -63,8 +63,8 @@ static func _snapshot(p: Variant) -> bool:
 	return p is Dictionary and State.VARS.all(func(k): return p.has(k)) and p.values().all(_number)
 
 static func _purse(p: Variant) -> bool:
-	return p is Dictionary and ["cases", "suspicion", "dinner", "scandals"].all(func(k): return _number(p.get(k)) and p[k] >= 0) \
-		and ["warned", "nephew"].all(func(k): return p.get(k) is bool) \
+	return p is Dictionary and ["cases", "suspicion", "dinner", "scandals", "warned"].all(func(k): return _number(p.get(k)) and p[k] >= 0) \
+		and p.get("nephew") is bool \
 		and p.get("offers") is Array and p.offers.all(func(id): return Purse.find_scheme(id) != null) \
 		and p.get("bought") is Array and p.bought.all(func(id): return Purse.find_good(id) != null) \
 		and p.get("schemes") is Array and p.schemes.all(func(x): return x is Dictionary and _number(x.get("year")) and Purse.find_scheme(x.get("id")) != null)
@@ -101,7 +101,7 @@ static func read(path := PATH) -> Dictionary:
 		return {}
 	if not _budget(s.get("budget")) or not _budget(s.get("lastBudget")):
 		return {}
-	if s.event != null and not GameData.rules().events.any(func(e): return e.id == s.event):
+	if s.event != null and s.event != "scandale" and not GameData.rules().events.any(func(e): return e.id == s.event):
 		return {}
 	if not _desk(s.get("desk")) or not s.get("deskSeen") is Dictionary:
 		return {}

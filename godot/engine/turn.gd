@@ -131,10 +131,14 @@ static func _decide(s: Dictionary, id: String, mode: String) -> String:
 	return ""
 
 static func can_answer(s: Dictionary, choice: String) -> bool:
+	if s.event == "scandale":
+		return Purse.can_answer(s, choice)
 	var e: Variant = current_event(s)
 	return s.over == null and s.fall == null and e != null and choice in ["a", "b"] and can_pay(s, e[choice])
 
 static func _answer(s: Dictionary, choice: String) -> String:
+	if s.event == "scandale":
+		return Purse.answer(s, choice)
 	if not can_answer(s, choice):
 		return "Réponse impossible"
 	var effects: Dictionary = current_event(s)[choice].duplicate()
@@ -246,6 +250,9 @@ static func _draw_event(s: Dictionary) -> void:
 		s.event = "faillite"
 		return
 	if s.fall != null:
+		return
+	if Purse.breaks_out(s):
+		s.event = "scandale"
 		return
 	var due: Variant = null
 	for f in s.followUps:

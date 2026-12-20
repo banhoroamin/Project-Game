@@ -24,7 +24,7 @@ static func set_var(state: Dictionary, name: String, value: float) -> Dictionary
 	return s
 
 static func trigger_event(state: Dictionary, id: String) -> Dictionary:
-	if not GameData.rules().events.any(func(e): return e.id == id):
+	if id != "scandale" and not GameData.rules().events.any(func(e): return e.id == id):
 		return {"error": "Événement inconnu : " + id}
 	if state.over != null or state.fall != null:
 		return {"error": "Pas d'événement pendant une chute ou après la fin"}

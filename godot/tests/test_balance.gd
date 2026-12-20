@@ -9,6 +9,7 @@ func test_strategies_reach_expected_tiers() -> void:
 	check(r.pire.bottom >= 0.9, "ruine trop rare : %s" % r.pire.bottom)
 	for p in ["correcte", "reconduire", "couper", "depenser"]:
 		check(r[p].top <= 0.1, "superpuissance trop facile (%s) : %s" % [p, r[p].top])
+	check(r.corrompue.score < r.correcte.score, "la corruption rend service au pays : %s contre %s" % [r.corrompue.score, r.correcte.score])
 	check(r.ordinaire.top <= 0.1, "superpuissance trop facile (ordinaire) : %s" % r.ordinaire.top)
 	check(r.ordinaire.choice >= 0.8, "joueur ordinaire coincé : deux dossiers à sa portée dans %s des années" % r.ordinaire.choice)
 	check(r.correcte.better >= 0.8, "bien gouverner ne paie pas assez : %s" % r.correcte.better)

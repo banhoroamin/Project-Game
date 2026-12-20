@@ -2,6 +2,12 @@
   "source": "invented",
   "suspicion": {"fall": 8, "safe": 40, "divide": 6, "max": 10, "after": 10},
   "dinner": {"cases": 2, "suspicion": -15},
+  "scandal": {
+    "deny": {"chance": 50, "fail": {"trust": -14, "anger": 14}, "fallsAbove": 50},
+    "intern": {"trust": -6},
+    "nephew": {"trust": -1},
+    "prize": {"gdp": -3, "trust": -8}
+  },
   "schemes": [
     {"id": "pont", "domain": "economique", "cases": 3, "suspicion": 14, "effects": {"debt": 2, "works": -2}},
     {"id": "cousin", "domain": "economique", "cases": 2, "suspicion": 12, "effects": {"receipts": -0.2, "corruption": 4}},

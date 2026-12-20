@@ -13,6 +13,23 @@
     "names": {"prosperity": "prospérité", "autonomy": "autonomie", "stability": "stabilité", "anger": "colère", "trust": "confiance", "corruption": "corruption", "education": "éducation"}
   },
   "purse": {
+    "scandal": {
+      "titles": {
+            "pont": "Le scandale du pont",
+            "cousin": "Le scandale du cousin",
+            "neveu": "Le scandale du neveu",
+            "conseillers": "Le scandale des conseillers invisibles",
+            "iles": "Le scandale des îles Discrètes",
+            "passeports": "Le scandale des passeports"
+      },
+      "title": "Un scandale",
+      "text": "Tout est dans le journal : les montants, les dates, et une photo de vous avec une valise. Sur la photo, vous souriez.",
+      "prizeText": "Un journaliste avait tout découvert. Le journal officiel vous décerne donc le prix de la transparence. Vous étiez dans le jury. Les investisseurs, eux, ont lu entre les lignes.",
+      "deny": "Nier : « Je n'ai jamais vu cette valise. »",
+      "intern": "Accuser le stagiaire, arrivé mardi",
+      "nephew": "Sacrifier le neveu. Il reprend ses études, qu'il n'avait pas commencées",
+      "prize": "Accepter le prix"
+},
     "schemes": {
       "pont": {
         "name": "Le pont surfacturé",
@@ -614,6 +631,7 @@
     ]
   },
   "endings": {
+    "scandale": "Vous n'aviez jamais vu ce pont. Il porte votre nom, votre portrait et votre numéro de compte. Vous êtes prié de partir.",
     "censure": "Motion de censure adoptée. L'Assemblée découvre qu'elle pouvait voter, et y prend goût.",
     "revolte": "La foule est entrée dans le palais. Elle s'est essuyé les pieds, puis vous a raccompagné à la porte.",
     "defaite": "Élections perdues. Votre successeur promet la même chose que vous, mais avec un meilleur éclairage.",
@@ -698,6 +716,7 @@
     "Le ministère du Bonheur confirme : tout va bien"
   ],
   "cling": {
+    "scandale": ["Vous pouvez aussi nommer une commission d'enquête. Vous la présideriez.", "Le dossier compte 400 pages. La déchiqueteuse, une seule vitesse."],
     "defaite": [
       "Vous pouvez aussi demander un nouveau comptage, jusqu'à obtenir le bon résultat.",
       "La Cour suprême peut annuler le vote pour excès de bulletins.",

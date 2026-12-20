@@ -45,6 +45,7 @@ func _init() -> void:
 	_event = OptionButton.new()
 	for e in GameData.rules().events:
 		_event.add_item(e.id)
+	_event.add_item("scandale")
 	box.add_child(_event)
 	var fire := Style.button("Déclencher l’événement")
 	fire.pressed.connect(func(): _emit(Admin.trigger_event(_state, _event.get_item_text(_event.selected))))
