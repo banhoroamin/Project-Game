@@ -56,6 +56,7 @@ func _ready() -> void:
 	council.kept.connect(_keep)
 	council.answered.connect(_answer)
 	council.leave.connect(_enter_season)
+	council.acted.connect(_act_in_drawer)
 	council.resign.connect(_leave_power)
 	council.quest.connect(_answer_quest)
 	council.voted.connect(_vote_budget)
@@ -246,7 +247,22 @@ func _answer(choice: String) -> void:
 		hud.say(r.error)
 		return
 	session.state = r.state
+	if r.state.fall != null:   # un scandale nié en vain peut coûter le pouvoir en plein Conseil
+		session.phase = "report"
+		session.report = null
+		_show_ending()
+		return
 	_enter_council()
+
+## Magouille, achat ou dîner : le tiroir reste ouvert.
+func _act_in_drawer(action: Dictionary) -> void:
+	var r := Turn.act(_state(), action)
+	if r.has("error"):
+		hud.say(r.error)
+		return
+	_replace_state(r.state)
+	if action.type == "buy":
+		hud.say(GameData.game_texts().purse.goods[action.id].pitch, 5.0)
 
 func _answer_quest(action: String) -> void:
 	var r := Turn.act(_state(), {"type": action})

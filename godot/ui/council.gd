@@ -10,6 +10,7 @@ signal answered(choice: String)
 signal leave
 signal resign
 signal quest(action: String)
+signal acted(action: Dictionary)
 signal voted(budget: Dictionary, mode: String)
 
 var step := ""
@@ -20,6 +21,7 @@ var _body: VBoxContainer
 var _s: Dictionary
 ## Année dont on a déjà vu le tableau de bord, avec la graine du pays.
 var _seen := ""
+var _page := "fill"
 
 func _init() -> void:
 	theme = Style.theme()
@@ -75,6 +77,14 @@ func open(s: Dictionary, wanted := "") -> void:
 			desk_view.kept.connect(func(id): kept.emit(id))
 			_body.add_child(desk_view)
 			_body.add_child(_footer())
+		"drawer":
+			var drawer := DrawerView.new(s, _page)
+			drawer.acted.connect(func(action): acted.emit(action))
+			drawer.turned.connect(func(page):
+				_page = page
+				open(_s, "drawer"))
+			drawer.close.connect(func(): open(_s, "desk"))
+			_body.add_child(drawer)
 	_place()
 
 ## Les dossiers s'étalent en bas, le bureau reste visible au-dessus. Le tableau de bord prend tout l'écran.
@@ -105,4 +115,7 @@ func _footer() -> Control:
 	out.pressed.connect(func(): leave.emit())
 	row.add_child(out)
 	row.add_child(_board_button())
+	var drawer := Style.button("Le tiroir du bas", "", Style.SOFT)
+	drawer.pressed.connect(func(): open(_s, "drawer"))
+	row.add_child(drawer)
 	return row

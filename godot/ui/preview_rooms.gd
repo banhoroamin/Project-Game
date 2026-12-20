@@ -1,4 +1,4 @@
-## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--step=dashboard|budget|desk] [--years=N] [--open=0..3] [--details=1] [--event=prix] [--measure=coco] --seed=4 --shot=f.png
+## Aperçu des salles : godot --path godot res://ui/preview_rooms.tscn -- --view=council|event|report|vote|force|decree [--sign=N] [--tier=0..6] [--step=dashboard|budget|desk|drawer] [--page=spend --cases=9 --bought=statue,trone] [--years=N] [--open=0..3] [--details=1] [--event=prix] [--measure=coco] --seed=4 --shot=f.png
 extends Node3D
 
 func _ready() -> void:
@@ -41,12 +41,20 @@ func _ready() -> void:
 			s = Turn.act(s, {"type": "end"}).state
 			s.event = null
 			s.fall = null
+		if args.has("cases"):
+			s.purse.cases = int(args.cases)
+			s.purse.suspicion = 70.0
+			s.purse.schemes = [{"id": "pont", "year": s.year - 1}]
+			s.purse.bought = Array(args.get("bought", "").split(",", false))
 		hud.show_state(s)
 		if step != "budget":
 			s.budgetYear = s.year
 		council.open(s, step)
 		if args.has("details"):
 			council.budget_choice.details.pressed.emit()
+		if args.has("page"):
+			council._page = args.page
+			council.open(s, step)
 		if args.has("open"):
 			council.desk_view.show_folder(s.desk.ids[int(args.open)])
 	else:

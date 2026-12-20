@@ -42,6 +42,8 @@ func _summary(s: Dictionary) -> void:
 	line("Quêtes réussies : %d." % s.questsDone)
 	if s.clings > 0:
 		line("Fauteuil sauvé %d fois. Le tapissier demande une prime." % s.clings)
+	if s.purse.cases > 0:
+		line("%s sous le bureau. Officiellement, des archives." % DrawerView.cases(s.purse.cases))
 	if s.get("test", false):
 		line("Partie test : elle ne compte pas.", 17, Style.BAD)
 	var b := action("Nouveau pays", "", Style.FORCE)
