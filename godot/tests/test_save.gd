@@ -69,6 +69,9 @@ func test_bad_saves_ignored() -> void:
 	same(_altered(func(d): d.state.desk = "plein"), {}, "bureau illisible")
 	same(_altered(func(d): d.state.last = {"trust": "haute"}), {}, "photo illisible")
 	same(_altered(func(d): d.state.erase("opening")), {}, "photo absente")
+	same(_altered(func(d): d.state.purse.cases = -3), {}, "valises négatives")
+	same(_altered(func(d): d.state.purse.bought = ["yacht"]), {}, "achat inconnu")
+	same(_altered(func(d): d.state.purse.offers = ["inconnue"]), {}, "magouille inconnue")
 	same(_altered(func(d): d.phase = "vacances"), {}, "étape inconnue")
 	same(_altered(func(d): d.erase("state")), {}, "partie sans état")
 	check(not _altered(func(d): pass).is_empty(), "une bonne sauvegarde est refusée")
@@ -117,3 +120,20 @@ func test_save_keeps_desk() -> void:
 	var session := {"state": s, "report": null, "phase": "council", "season_time": 0.0}
 	Save.write(session, PATH)
 	same(Save.read(PATH), session, "dossiers perdus")
+
+func test_save_keeps_the_purse() -> void:
+	var s := State.start_game(Generator.generate(4))
+	s.purse.cases = 9
+	s.purse.suspicion = 42.5
+	s = Turn.act(s, {"type": "scheme", "id": s.purse.offers[0]}).state
+	s = Turn.act(s, {"type": "buy", "id": "statue"}).state
+	var session := {"state": s, "report": null, "phase": "council", "season_time": 0.0}
+	Save.write(session, PATH)
+	same(Save.read(PATH), session, "caisse perdue")
+
+func test_print_covers_the_purse() -> void:
+	var before := Save.rules_print()
+	GameData.purse().dinner.cases += 1
+	check(Save.rules_print() != before, "une règle de la caisse change sans que la sauvegarde le sache")
+	GameData.purse().dinner.cases -= 1
+	same(Save.rules_print(), before, "empreinte instable")

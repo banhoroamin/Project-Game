@@ -17,6 +17,7 @@ static func texts() -> Dictionary: return _read("texts")
 static func traits() -> Array: return _read("traits").traits
 static func rules() -> Dictionary: return _read("rules")
 static func game_texts() -> Dictionary: return _read("game-texts")
+static func purse() -> Dictionary: return _read("purse")
 static func field() -> Dictionary: return _read("field")
 static func tiers() -> Dictionary: return _read("tiers")
 static func sources() -> Dictionary: return _read("sources")

@@ -231,7 +231,9 @@ static func _end_year(s: Dictionary) -> Dictionary:
 		report.signals.append("decade")
 	report.signals = Tiers.year_end(s) + report.signals
 	Quests.offer_new(s)
+	report.signals.append_array(Purse.year_end(s, int(s.year) - 1))
 	_draw_event(s)
+	Purse.offer(s)
 	if s.desk != null:
 		Desk.draw(s)
 	Snapshot.turn_page(s)
@@ -301,6 +303,9 @@ static func act(state: Dictionary, action: Dictionary) -> Dictionary:
 		"answer": error = _answer(s, action.get("choice", ""))
 		"budget": error = Budget.vote(s, action.get("budget"), action.get("mode"))
 		"keep": error = Desk.keep(s, action.get("id", ""))
+		"scheme": error = Purse.scheme(s, action.get("id", ""))
+		"buy": error = Purse.buy(s, action.get("id", ""))
+		"dinner": error = Purse.dine(s)
 		"inaugurate": error = Field.inaugurate(s, action.get("id", ""))
 		"accept", "refuse", "abandon": error = Quests.answer(s, action.type)
 		"cling": error = Power.cling(s)

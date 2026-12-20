@@ -11,7 +11,7 @@ const PHASES := ["council", "season", "report"]
 
 ## Empreinte des règles : une partie commencée avec d'autres chiffres n'est pas reprise.
 static func rules_print() -> String:
-	return JSON.stringify(GameData.rules(), "", true, true).md5_text()
+	return JSON.stringify([GameData.rules(), GameData.purse(), GameData.tiers(), GameData.field()], "", true, true).md5_text()
 
 static func _json(value: Variant) -> String:
 	return JSON.stringify(value, "", true, true)
@@ -62,6 +62,13 @@ static func _desk(d: Variant) -> bool:
 static func _snapshot(p: Variant) -> bool:
 	return p is Dictionary and State.VARS.all(func(k): return p.has(k)) and p.values().all(_number)
 
+static func _purse(p: Variant) -> bool:
+	return p is Dictionary and ["cases", "suspicion", "dinner", "scandals"].all(func(k): return _number(p.get(k)) and p[k] >= 0) \
+		and ["warned", "nephew"].all(func(k): return p.get(k) is bool) \
+		and p.get("offers") is Array and p.offers.all(func(id): return Purse.find_scheme(id) != null) \
+		and p.get("bought") is Array and p.bought.all(func(id): return Purse.find_good(id) != null) \
+		and p.get("schemes") is Array and p.schemes.all(func(x): return x is Dictionary and _number(x.get("year")) and Purse.find_scheme(x.get("id")) != null)
+
 ## Session relue, ou {} si elle est absente ou douteuse.
 static func read(path := PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
@@ -99,6 +106,8 @@ static func read(path := PATH) -> Dictionary:
 	if not _desk(s.get("desk")) or not s.get("deskSeen") is Dictionary:
 		return {}
 	if not _snapshot(s.get("opening")) or not (s.get("last") == null or _snapshot(s.last)):
+		return {}
+	if not _purse(s.get("purse")):
 		return {}
 	if not State.gauges(s).values().all(_number):
 		return {}

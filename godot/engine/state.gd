@@ -115,6 +115,7 @@ static func new_game(country: Dictionary) -> Dictionary:
 		"event": null, "pastEvents": [], "goal": null, "offer": null, "lastQuest": null, "questsDone": 0, "calmYears": 0, "startGauges": {}, "over": null, "fall": null, "clings": 0, "test": false, "unlimited": false,
 		"inaugurated": [], "idle": 0, "budgetYear": 0, "defaults": 0, "needs": {}, "gapShock": 0.0, "desk": null, "deskSeen": {}, "last": null,
 	}
+	Purse.setup(s)
 	Economy.setup(s)
 	Tiers.setup(s)
 	s.startGauges = gauges(s)
@@ -126,4 +127,5 @@ static func start_game(country: Dictionary) -> Dictionary:
 	var s := new_game(country)
 	Quests.offer_new(s)
 	Desk.draw(s)
+	Purse.offer(s)
 	return s

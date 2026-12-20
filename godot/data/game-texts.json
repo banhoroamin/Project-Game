@@ -12,6 +12,76 @@
     "worst": "Ce qui va moins bien",
     "names": {"prosperity": "prospérité", "autonomy": "autonomie", "stability": "stabilité", "anger": "colère", "trust": "confiance", "corruption": "corruption", "education": "éducation"}
   },
+  "purse": {
+    "schemes": {
+      "pont": {
+        "name": "Le pont surfacturé",
+        "pitch": "Payé trois fois, construit une fois. Presque entièrement."
+      },
+      "cousin": {
+        "name": "Les marchés publics du cousin",
+        "pitch": "Un appel d'offres exemplaire : un seul candidat, et il a votre nez."
+      },
+      "neveu": {
+        "name": "Le neveu ministre de la Pêche",
+        "pitch": "Il n'aime pas le poisson, mais il a déjà vu la mer."
+      },
+      "conseillers": {
+        "name": "Douze conseillers en conseil",
+        "pitch": "Aucun n'existe. Leurs rapports sont pourtant dans les temps."
+      },
+      "iles": {
+        "name": "Un compte aux îles Discrètes",
+        "pitch": "Votre impôt part en vacances. Il ne compte pas rentrer."
+      },
+      "passeports": {
+        "name": "Passeports dorés",
+        "pitch": "Livrés sous trois jours, avec un ministre et une corbeille de fruits."
+      }
+    },
+    "goods": {
+      "bureau": {
+        "name": "Bureau en or",
+        "pitch": "On ne peut plus écrire dessus, mais on se voit dedans."
+      },
+      "portrait": {
+        "name": "Portrait géant",
+        "pitch": "Enfin à l'échelle de votre modestie."
+      },
+      "portrait2": {
+        "name": "Portrait du portrait",
+        "pitch": "Pour ceux qui auraient manqué le premier."
+      },
+      "trone": {
+        "name": "Trône à roulettes",
+        "pitch": "L'autorité de l'État, à pleine vitesse."
+      },
+      "lustre": {
+        "name": "Lustre monumental",
+        "pitch": "Les ministres le saluent en se baissant."
+      },
+      "fontaine": {
+        "name": "Fontaine perpétuelle",
+        "pitch": "Elle ne s'arrête jamais, même pendant les restrictions d'eau."
+      },
+      "statue": {
+        "name": "Statue de vous",
+        "pitch": "Les pigeons ont déjà donné leur accord."
+      },
+      "statue2": {
+        "name": "Statue plus grande",
+        "pitch": "À côté de la première, qui se sentait seule et un peu petite."
+      },
+      "statue3": {
+        "name": "Statue qui regarde les deux autres",
+        "pitch": "Avec une admiration sincère, sculptée sur commande."
+      }
+    }
+  },
+  "suspicion": [
+    "Un journaliste a demandé le prix du pont. Poliment.",
+    "Un journaliste recompte les conseillers du palais. Il en est à zéro."
+  ],
   "decisions": {
     "marches": {
       "name": "Tournée des marchés",

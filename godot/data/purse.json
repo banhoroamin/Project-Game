@@ -1,0 +1,24 @@
+{
+  "source": "invented",
+  "suspicion": {"fall": 8, "safe": 40, "divide": 6, "max": 10, "after": 10},
+  "dinner": {"cases": 2, "suspicion": -15},
+  "schemes": [
+    {"id": "pont", "domain": "economique", "cases": 3, "suspicion": 14, "effects": {"debt": 2, "works": -2}},
+    {"id": "cousin", "domain": "economique", "cases": 2, "suspicion": 12, "effects": {"receipts": -0.2, "corruption": 4}},
+    {"id": "neveu", "domain": "politique", "once": true, "cases": 1, "suspicion": 10, "effects": {"stability": -3, "trust": -3}},
+    {"id": "conseillers", "domain": "politique", "cases": 2, "suspicion": 12, "effects": {"spending": {"admin": 0.3}, "corruption": 3}},
+    {"id": "iles", "domain": "geopolitique", "cases": 3, "suspicion": 14, "effects": {"receipts": -0.2, "trust": -4}},
+    {"id": "passeports", "domain": "geopolitique", "cases": 2, "suspicion": 10, "effects": {"nord": -4, "sud": -4, "est": -4, "ouest": -4, "corruption": 4}}
+  ],
+  "goods": [
+    {"id": "bureau", "place": "office", "cases": 3},
+    {"id": "portrait", "place": "office", "cases": 2},
+    {"id": "portrait2", "place": "office", "cases": 3, "needs": "portrait"},
+    {"id": "trone", "place": "office", "cases": 2},
+    {"id": "lustre", "place": "office", "cases": 3},
+    {"id": "fontaine", "place": "island", "cases": 3},
+    {"id": "statue", "place": "island", "cases": 4, "anger": 2},
+    {"id": "statue2", "place": "island", "cases": 6, "needs": "statue", "anger": 2},
+    {"id": "statue3", "place": "island", "cases": 8, "needs": "statue2", "anger": 2}
+  ]
+}
