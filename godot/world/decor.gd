@@ -18,6 +18,7 @@ var _taken: Array[Vector3] = []   # x, z et rayon des objets déjà posés
 
 func setup(island: Island) -> void:
 	_island = island
+	_dark.clear()   # les façades assombries d'un pays précédent ne servent plus
 	_keep_clear = [_flat(island.door()), _flat(island.season_start())]
 	for id in island.sites:
 		_keep_clear.append(_flat(island.stand_of(id)))
@@ -138,7 +139,8 @@ func _tint(light: float) -> void:
 	for h in _island.house_models:
 		for m in h.find_children("*", "MeshInstance3D", true, false):
 			for k in m.mesh.get_surface_count():
-				m.set_surface_override_material(k, _darker(m.mesh.surface_get_material(k), light) if light < 1 else null)
+				var paint: Material = h.get_meta("paint")
+				m.set_surface_override_material(k, _darker(paint, light) if light < 1 else paint)
 	for m in _island.palace.find_children("*", "MeshInstance3D", true, false):
 		if m.has_meta("color"):
 			m.material_override = Shapes.material(m.get_meta("color").darkened(1 - light))

@@ -81,6 +81,34 @@ static func label(text: String, pos: Vector3, size := 56) -> Label3D:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	return l
 
+## Fond les pièces de `parent` en un seul maillage par couleur : bien moins d'objets à dessiner.
+## Les murs invisibles restent en place ; la branche `keep` n'est pas touchée.
+static func merge(parent: Node3D, keep: Node3D = null) -> void:
+	var tools := {}
+	_collect(parent, parent, Transform3D(), keep, tools)
+	for color in tools:
+		part(parent, tools[color].commit(), Vector3.ZERO, color)
+
+static func _collect(root: Node3D, node: Node, at: Transform3D, keep: Node3D, tools: Dictionary) -> void:
+	for child in node.get_children():
+		if child == keep or not child is Node3D:
+			continue
+		var t: Transform3D = at * child.transform
+		if child is CollisionObject3D:
+			node.remove_child(child)
+			root.add_child(child)
+			child.transform = t
+			continue
+		_collect(root, child, t, keep, tools)
+		if child is MeshInstance3D and child.has_meta("color"):
+			var color: Color = child.get_meta("color")
+			if not tools.has(color):
+				tools[color] = SurfaceTool.new()
+				tools[color].begin(Mesh.PRIMITIVE_TRIANGLES)
+			tools[color].append_from(child.mesh, 0, t)
+			node.remove_child(child)
+			child.free()
+
 ## Repeint en couleur de chantier, ou rend ses vraies couleurs.
 static func paint(node: Node, site: bool) -> void:
 	if node is MeshInstance3D and node.has_meta("color"):

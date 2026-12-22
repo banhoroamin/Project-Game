@@ -4,12 +4,12 @@ class_name Island
 extends Node3D
 
 const PALETTES := {
-	"froid": {"land": ["a3b59c", "b9c5ae", "ccd3c4", "dfe4dd", "eef1ee", "fbfcfb"], "tree": "3f6656", "roof": "8c4a45"},
-	"oceanique": {"land": ["96ba7d", "abc68a", "c3d09a", "cfc08a", "b89a6d", "f3efe4"], "tree": "4c7a50", "roof": "5d6f7d"},
-	"mediterraneen": {"land": ["b9c18a", "cfca92", "dfcb8f", "d6b078", "bf9163", "f3efe4"], "tree": "5f8156", "roof": "b9654c"},
-	"subtropical": {"land": ["98bf7c", "b1ca88", "cbd193", "d2bd80", "b89464", "f3efe4"], "tree": "4a8052", "roof": "b9654c"},
-	"aride": {"land": ["e3cf9c", "dfc28a", "d6b078", "cb9c68", "b98458", "a8714c"], "tree": "7d9460", "roof": "d9c7a0"},
-	"tropical": {"land": ["7fb578", "93c07a", "aac97f", "bcc07b", "a89463", "8f7a56"], "tree": "2f7a4c", "roof": "c4774a"},
+	"froid": {"land": ["86a077", "95aa84", "a9b59a", "c6cfc6", "e4eae8", "f7fafa"], "tree": "355f4c", "roof": "8c4a45"},
+	"oceanique": {"land": ["76a552", "82ae58", "95b364", "a89e68", "9c8259", "e6e1d4"], "tree": "41752f", "roof": "56697a"},
+	"mediterraneen": {"land": ["9dac5c", "abb063", "bfb169", "bd9a5f", "a67c50", "e6e1d4"], "tree": "5a7a35", "roof": "c0623f"},
+	"subtropical": {"land": ["76ad4e", "88b557", "a3b85f", "b5a162", "9c7c50", "e6e1d4"], "tree": "3f7d3a", "roof": "c0623f"},
+	"aride": {"land": ["d3b271", "cfa765", "c69656", "b7824b", "a36f42", "8f5a3a"], "tree": "75884a", "roof": "cfae7a"},
+	"tropical": {"land": ["5da646", "6db04c", "86b455", "9da75a", "917d4e", "7a6645"], "tree": "2f8038", "roof": "c96a3b"},
 }
 const GRAFFITI := ["Liberté", "Ils mentent", "Le portrait est de travers", "Où est passé le budget ?", "Même le pigeon a voté contre"]
 
@@ -24,13 +24,19 @@ var palace: Node3D
 var crown: Node3D
 var decor: Decor
 var trophies: Trophies
+var ways: Ways
+var meadow: Meadow
 var _palette: Dictionary
 
 func build(c: Dictionary, t: Terrain) -> void:
 	country = c
 	terrain = t
 	_palette = PALETTES[c.climate]
-	_environment()
+	ways = Ways.new(t)
+	add_child(Daylight.environment())
+	add_child(Daylight.sun())
+	add_child(Clouds.new())
+	_sea()
 	_ground()
 	_trees()
 	_houses()
@@ -44,6 +50,12 @@ func build(c: Dictionary, t: Terrain) -> void:
 	add_child(trophies)
 	trophies.setup(self)
 	decor.reserve(trophies.reserved())
+	meadow = Meadow.new()
+	add_child(meadow)
+	meadow.setup(self, ways)
+
+func palette() -> Dictionary:
+	return _palette
 
 ## Décor du palier, de 0 (ruine) à 6 (superpuissance).
 func show_tier(i: int) -> void:
@@ -69,90 +81,62 @@ func season_start() -> Vector3:
 	var p := terrain.season_start()
 	return Vector3(p.x, maxf(0, ground(p.x, p.y)), p.y)
 
-func _environment() -> void:
-	var env := Environment.new()
-	var sky := Sky.new()
-	var mat := ProceduralSkyMaterial.new()
-	mat.sky_top_color = Color("4f8fbf")
-	mat.sky_horizon_color = Color("d4e5ea")
-	mat.ground_horizon_color = Color("d4e5ea")
-	mat.ground_bottom_color = Color("2f5560")
-	mat.sun_angle_max = 20
-	sky.sky_material = mat
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.5
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.95
-	env.ssao_enabled = true
-	env.glow_enabled = true
-	env.glow_intensity = 0.3
-	env.fog_enabled = true
-	env.fog_light_color = Color("d4e5ea")
-	env.fog_density = 0.00018
-	env.fog_sky_affect = 0.3
-	# Le rendu du navigateur (Compatibility) éclaire beaucoup plus fort : sans ce
-	# réglage, l'île y paraît presque blanche.
-	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		env.glow_enabled = false
-		env.ambient_light_energy = 0.3
-		env.tonemap_exposure = 0.75
-	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	var world := WorldEnvironment.new()
-	world.environment = env
-	add_child(world)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_color = Color("fff0d4")
-	sun.light_energy = 0.75 if compat else 1.1
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 300
-	add_child(sun)
+func _sea() -> void:
 	var water := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(3000, 3000)
+	plane.size = Vector2(4000, 4000)
 	plane.subdivide_width = 240
 	plane.subdivide_depth = 240
 	water.mesh = plane
+	var n := terrain.n
+	var relief := Image.create_empty(n, n, false, Image.FORMAT_RH)
+	for j in n:
+		for i in n:
+			relief.set_pixel(i, j, Color(terrain.heights[j * n + i], 0, 0))
 	var wm := ShaderMaterial.new()
 	wm.shader = preload("res://world/water.gdshader")
+	wm.set_shader_parameter("relief", ImageTexture.create_from_image(relief))
+	wm.set_shader_parameter("grain", Grain.texture())
+	wm.set_shader_parameter("half_size", terrain.half)
+	wm.set_shader_parameter("sky", Daylight.HORIZON)
 	water.material_override = wm
 	water.position.y = 0.05
 	add_child(water)
 
+## Le sol en un seul maillage lissé ; le shader ajoute sable, roche, chemins et pavés.
 func _ground() -> void:
 	var n := terrain.n
 	var cell := 2.0 * terrain.half / (n - 1)
 	var heights := terrain.heights
 	var levels := terrain.levels
 	var land: Array = _palette.land
-	var vertex := func(i: int, j: int) -> Vector3: return Vector3(-terrain.half + i * cell, heights[j * n + i], -terrain.half + j * cell)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for j in n - 1:
-		for i in n - 1:
-			var a: Vector3 = vertex.call(i, j)
-			var b: Vector3 = vertex.call(i + 1, j)
-			var c: Vector3 = vertex.call(i + 1, j + 1)
-			var d: Vector3 = vertex.call(i, j + 1)
-			var level := maxi(maxi(levels[j * n + i], levels[j * n + i + 1]), maxi(levels[(j + 1) * n + i], levels[(j + 1) * n + i + 1]))
-			var low := minf(minf(a.y, b.y), minf(c.y, d.y))
-			var color: Color
-			if level < 0 or low < 0.2:
-				color = Color("e3d4a6").lerp(Color("3f7383"), clampf(-low / 10.0, 0, 1))
-			elif level == 0 and low < 0.7:
-				color = Color("e8d9a8")
-			else:
-				color = Color(land[level])
-			color = color.darkened(fposmod(sin(i * 12.9898 + j * 78.233) * 43758.5453, 1.0) * 0.05)
-			_triangle(st, a, b, c, color)
-			_triangle(st, a, c, d, color)
-	var mesh := st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.95
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	for j in n:
+		for i in n:
+			var k := j * n + i
+			vertices.append(Vector3(-terrain.half + i * cell, heights[k], -terrain.half + j * cell))
+			var dx := heights[j * n + mini(i + 1, n - 1)] - heights[j * n + maxi(i - 1, 0)]
+			var dz := heights[mini(j + 1, n - 1) * n + i] - heights[maxi(j - 1, 0) * n + i]
+			normals.append(Vector3(-dx, 2 * cell, -dz).normalized())
+			colors.append(Color(land[maxi(levels[k], 0)]).srgb_to_linear())
+			if i < n - 1 and j < n - 1:
+				indices.append_array([k, k + 1, k + n + 1, k, k + n + 1, k + n])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/ground.gdshader")
+	mat.set_shader_parameter("ways", ImageTexture.create_from_image(ways.image))
+	mat.set_shader_parameter("grain", Grain.texture())
+	mat.set_shader_parameter("half_size", terrain.half)
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.material_override = mat
@@ -163,20 +147,13 @@ func _ground() -> void:
 	body.add_child(shape)
 	add_child(body)
 
-func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
-	var normal := (c - a).cross(b - a).normalized()
-	if normal.y < 0:
-		normal = -normal
-	for v in [a, b, c]:
-		st.set_normal(normal)
-		st.set_color(color)
-		st.add_vertex(v)
-
 func _trees() -> void:
 	var kinds: Array = Models.PALMS if country.climate in ["tropical", "subtropical"] else Models.LEAFY
 	var groups := {}
 	var k := 0
 	for t in terrain.trees():
+		if ways.worn(t[0], t[1]) > 0.3:   # pas d'arbre au milieu d'un chemin
+			continue
 		var s: float = t[2]
 		var path: String = kinds[k % kinds.size()]
 		k += 1
@@ -187,10 +164,20 @@ func _trees() -> void:
 			groups[path] = [] as Array[Transform3D]
 		groups[path].append(Transform3D(turn, Vector3(t[0], ground(t[0], t[1]) - 0.1, t[1])))
 	for path in groups:
-		_many(Models.mesh(path), null, groups[path])
+		many(_tree_mesh(path), null, groups[path])
 
-## Des centaines d'exemplaires d'un même maillage ; `color` null garde les couleurs du modèle.
-func _many(mesh: Mesh, color: Variant, transforms: Array[Transform3D]) -> void:
+## L'arbre `path` aux couleurs du climat : feuillage qui bouge au vent, écorce brune.
+func _tree_mesh(path: String) -> Mesh:
+	var mesh: Mesh = Models.mesh(path).duplicate()
+	for k in mesh.get_surface_count():
+		if mesh.surface_get_material(k).resource_name == "leafsGreen":
+			mesh.surface_set_material(k, Meadow.foliage(Color(_palette.tree), 0.03, mesh.get_aabb().end.y))
+		else:
+			mesh.surface_set_material(k, Shapes.material(Color("80603f")))
+	return mesh
+
+## Des centaines d'exemplaires d'un même maillage ; `mat` null garde les matières du maillage.
+func many(mesh: Mesh, mat: Material, transforms: Array[Transform3D]) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -199,11 +186,12 @@ func _many(mesh: Mesh, color: Variant, transforms: Array[Transform3D]) -> void:
 		mm.set_instance_transform(k, transforms[k])
 	var inst := MultiMeshInstance3D.new()
 	inst.multimesh = mm
-	if color != null:
-		inst.material_override = Shapes.material(color)
+	inst.material_override = mat
 	add_child(inst)
+	return inst
 
 func _houses() -> void:
+	var paints: Array[Material] = []
 	var k := 0
 	for h in terrain.houses():
 		var s: float = h[3]
@@ -216,6 +204,12 @@ func _houses() -> void:
 		model.scale = Vector3.ONE * (s * 1.3 / maxf(size.x, size.z))
 		house.add_child(model)
 		house_models.append(model)
+		var pieces := model.find_children("*", "MeshInstance3D", true, false)
+		if paints.is_empty():
+			paints = Facades.materials(pieces[0].mesh.surface_get_material(0), Color(_palette.roof), Color(_palette.tree))
+		model.set_meta("paint", paints[(k * 7 + k / 3) % paints.size()])
+		for m in pieces:
+			m.set_surface_override_material(0, model.get_meta("paint"))
 		var box := Models.bounds(model)
 		var tall := box.size.y
 		_wall(house, box)
@@ -263,14 +257,61 @@ func _palace() -> void:
 	var gold: bool = country.institutions.angerHidden
 	var dome := Shapes.part(crown, Shapes.sphere(3.0, 24), Vector3(0, 0.8, 0), Color("c9a13f") if gold else Color("5f8f94"))
 	dome.scale = Vector3(1, 0.85, 1)
-	for i in 7:
-		Shapes.solid(palace, Vector3(0.5, 5.4, 0.5), Vector3(-6 + i * 2, 3.9, 3.6), Shapes.IVORY)
-	Shapes.part(palace, Shapes.box(Vector3(2.0, 3.4, 0.1)), Vector3(0, 2.9, 3.05), Color("4a3426"))
+	var trim := Color("d8c8a4")
+	# Six colonnes rondes, trois de chaque côté : la porte reste dégagée.
+	for x in [-6.4, -4.3, -2.2, 2.2, 4.3, 6.4]:
+		_column(palace, Vector3(x, 1.2, 4.6), 5.3, 0.3)
+	Shapes.part(palace, Shapes.box(Vector3(14.6, 0.8, 2.6)), Vector3(0, 6.9, 4.0), trim)
+	Shapes.part(palace, Shapes.prism(Vector3(8.6, 1.9, 2.2)), Vector3(0, 8.25, 4.0), Shapes.IVORY)
+	Shapes.part(palace, Shapes.cylinder(0.55, 0.55, 0.12, 20), Vector3(0, 8.0, 5.12), Color("d9a441")).rotation.x = PI / 2
+	Shapes.part(palace, Shapes.box(Vector3(2.7, 4.0, 0.12)), Vector3(0, 3.2, 3.04), trim)
+	for side in [-1, 1]:
+		Shapes.part(palace, Shapes.box(Vector3(1.05, 3.5, 0.12)), Vector3(side * 0.55, 2.95, 3.1), Color("7a4427"))
+		for y in [2.1, 3.7]:
+			Shapes.part(palace, Shapes.box(Vector3(0.7, 1.2, 0.06)), Vector3(side * 0.55, y, 3.17), Color("8f5534"))
+		Shapes.part(palace, Shapes.sphere(0.08, 8), Vector3(side * 0.14, 2.8, 3.22), Color("d9a441"))
+		for x in [3.25, 5.35]:
+			_window(palace, Vector3(side * x, 3.9, 3.02), 0.0)
+		for z in [-3.4, -1.0, 1.4]:
+			_window(palace, Vector3(side * 7.02, 3.9, z), side * PI / 2)
+	for x in [-5.0, -2.5, 0.0, 2.5, 5.0]:
+		_window(palace, Vector3(x, 3.9, -5.02), PI)
+	for i in 12:   # petites colonnes autour du tambour, sous le dôme
+		var a := i * TAU / 12
+		Shapes.part(palace, Shapes.cylinder(0.16, 0.16, 2.0, 8), Vector3(cos(a) * 3.2, 9.1, -1 + sin(a) * 3.2), trim)
+	Shapes.part(palace, Shapes.cylinder(3.45, 3.45, 0.25, 28), Vector3(0, 10.2, -1), trim)
 	Shapes.part(crown, Shapes.cylinder(0.06, 0.06, 4.5, 8), Vector3(0, 4.9, 0), Shapes.IVORY)
 	Shapes.part(crown, Shapes.box(Vector3(2.2, 1.3, 0.06)), Vector3(1.1, 6.3, 0), Color("d9a441"))
 	for side in [-1, 1]:
 		Shapes.part(palace, Shapes.box(Vector3(5, 0.4, 3)), Vector3(side * 4.5, 0.9, 8.2), Color("d3c29c"))
+	Shapes.merge(palace, crown)
 	add_child(Shapes.label(String(country.capital), c + Vector3(0, 19, -1), 72))
+
+## Une colonne ronde avec sa base et son chapiteau ; `foot` est le bas du fût.
+func _column(parent: Node3D, foot: Vector3, tall: float, radius: float) -> void:
+	Shapes.part(parent, Shapes.cylinder(radius * 0.86, radius, tall, 16), foot + Vector3(0, tall / 2, 0), Shapes.IVORY)
+	for y in [0.12, tall - 0.12]:
+		Shapes.part(parent, Shapes.box(Vector3(radius * 2.7, 0.24, radius * 2.7)), foot + Vector3(0, y, 0), Color("d8c8a4"))
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var round_shape := CylinderShape3D.new()
+	round_shape.radius = radius
+	round_shape.height = tall
+	shape.shape = round_shape
+	shape.position = foot + Vector3(0, tall / 2, 0)
+	body.add_child(shape)
+	parent.add_child(body)
+
+func _window(parent: Node3D, at: Vector3, turn: float) -> void:
+	var n := Node3D.new()
+	n.position = at
+	n.rotation.y = turn
+	parent.add_child(n)
+	Shapes.part(n, Shapes.box(Vector3(1.3, 2.5, 0.1)), Vector3.ZERO, Color("d8c8a4"))
+	Shapes.part(n, Shapes.box(Vector3(1.0, 2.2, 0.1)), Vector3(0, 0, 0.03), Color("41667c"))
+	Shapes.part(n, Shapes.box(Vector3(0.08, 2.2, 0.1)), Vector3(0, 0, 0.06), Shapes.IVORY)
+	Shapes.part(n, Shapes.box(Vector3(1.0, 0.08, 0.1)), Vector3(0, 0.35, 0.06), Shapes.IVORY)
+	Shapes.part(n, Shapes.box(Vector3(1.6, 0.16, 0.3)), Vector3(0, -1.3, 0.08), Shapes.IVORY)
 
 func _port() -> void:
 	var p: Dictionary = terrain.places().port

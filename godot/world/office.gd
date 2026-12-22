@@ -14,22 +14,32 @@ var _extras: Node3D   # ce que la caisse noire a ajouté
 
 func _init() -> void:
 	position = SPOT
-	var wall := Color("e8e0cc")
-	Shapes.part(self, Shapes.box(Vector3(14, 0.4, 12)), Vector3(0, -0.2, 0), Color("6e4a34"))
-	Shapes.part(self, Shapes.box(Vector3(6, 0.02, 4)), Vector3(0, 0.01, -1), Color("8c2f3a"))
-	Shapes.part(self, Shapes.box(Vector3(14, 5, 0.4)), Vector3(0, 2.5, -6), wall)
-	Shapes.part(self, Shapes.box(Vector3(0.4, 5, 12)), Vector3(-7, 2.5, 0), wall)
-	Shapes.part(self, Shapes.box(Vector3(0.4, 5, 12)), Vector3(7, 2.5, 0), wall)
-	var glass := MeshInstance3D.new()
-	glass.mesh = Shapes.box(Vector3(5, 2.6, 0.05))
-	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color("bfe0ee")
-	gm.emission_enabled = true
-	gm.emission = Color("bfe0ee")
-	gm.emission_energy_multiplier = 0.8
-	glass.material_override = gm
-	glass.position = Vector3(-2.5, 2.8, -5.77)
-	add_child(glass)
+	var wall := Color("dfd3b4")
+	var panel := Color("44604f")
+	var trim := Color("f1e8d2")
+	var parquet := Shapes.part(self, Shapes.box(Vector3(14, 0.4, 12)), Vector3(0, -0.2, 0), Color("6e4a34"))
+	var wood := ShaderMaterial.new()
+	wood.shader = preload("res://world/wood.gdshader")
+	parquet.material_override = wood
+	Shapes.part(self, Shapes.box(Vector3(6.6, 0.02, 4.6)), Vector3(0, 0.01, -1), Color("c9a13f"))
+	Shapes.part(self, Shapes.box(Vector3(6.2, 0.03, 4.2)), Vector3(0, 0.015, -1), Color("8c2f3a"))
+	Shapes.part(self, Shapes.box(Vector3(5.6, 0.032, 3.6)), Vector3(0, 0.02, -1), Color("a23c46"))
+	Shapes.part(self, Shapes.box(Vector3(14, 0.3, 12)), Vector3(0, 5.15, 0), trim)
+	# Trois murs : soubassement vert, papier clair au-dessus, moulures entre les deux.
+	for side in [[Vector3(0, 0, -6), 0.0, 14.0], [Vector3(-7, 0, 0), PI / 2, 12.0], [Vector3(7, 0, 0), -PI / 2, 12.0]]:
+		var n := Node3D.new()
+		n.position = side[0]
+		n.rotation.y = side[1]
+		add_child(n)
+		var wide: float = side[2]
+		Shapes.part(n, Shapes.box(Vector3(wide, 5, 0.4)), Vector3(0, 2.5, 0), wall)
+		Shapes.part(n, Shapes.box(Vector3(wide, 1.3, 0.06)), Vector3(0, 0.65, 0.21), panel)
+		Shapes.part(n, Shapes.box(Vector3(wide, 0.1, 0.12)), Vector3(0, 1.33, 0.22), trim)
+		Shapes.part(n, Shapes.box(Vector3(wide, 0.2, 0.1)), Vector3(0, 0.1, 0.23), trim)
+		Shapes.part(n, Shapes.box(Vector3(wide, 0.22, 0.2)), Vector3(0, 4.9, 0.25), trim)
+		for k in int(wide / 1.5):
+			Shapes.part(n, Shapes.box(Vector3(1.05, 0.75, 0.03)), Vector3((k - (int(wide / 1.5) - 1) / 2.0) * 1.5, 0.75, 0.245), panel.lightened(0.1))
+	_view(Vector3(-2.5, 3.0, -5.76))
 	_desk = _furniture("desk", Vector3(0, 0, -2.2), 3.6, 0.0)
 	var top := Models.bounds(_desk).end.y
 	for i in 4:
@@ -37,18 +47,32 @@ func _init() -> void:
 	_chair = _furniture("chair", Vector3(0, 0, -3.5), 0.0, 1.5)
 	_furniture("bookcase", Vector3(-6.75, 0, 1.5), 3.0, 0.0).rotation.y = PI / 2
 	_furniture("lamp", Vector3(-6.0, 0, -1.0), 0.0, 2.6)
-	_portrait = _frame(self, Vector3(3.4, 2.7, -5.72), "Vous,\nen plus grand")
+	for m in _desk.find_children("*", "MeshInstance3D", true, false):
+		for k in m.mesh.get_surface_count():
+			var skin: BaseMaterial3D = m.mesh.surface_get_material(k).duplicate()
+			skin.albedo_color = Color("7a4a2c") if skin.resource_name == "wood" else GOLD
+			skin.roughness = 0.45
+			m.set_surface_override_material(k, skin)
+	_portrait = _frame(self, Vector3(3.4, 2.95, -5.72), "Vous,\nen plus grand")
 	_extras = Node3D.new()
 	add_child(_extras)
 	Shapes.part(self, Shapes.cylinder(0.05, 0.05, 3.2, 8), Vector3(-5.8, 1.6, -5), Color("d9a441"))
 	Shapes.part(self, Shapes.box(Vector3(1.4, 0.9, 0.04)), Vector3(-5.1, 2.7, -5), Color("ab1560"))
 	_furniture("plant", Vector3(5.8, 0, 4.5), 0.0, 2.0)
 	var lamp := OmniLight3D.new()
-	lamp.position = Vector3(0, 4, 1)
-	lamp.omni_range = 14
-	lamp.light_energy = 1.1
-	lamp.light_color = Color("ffe9c4")
+	lamp.position = Vector3(0.6, 4.2, 1.6)
+	lamp.omni_range = 16
+	lamp.light_energy = 2.2
+	lamp.omni_attenuation = 0.7
+	lamp.light_color = Color("ffe6c0")
+	lamp.shadow_enabled = true
 	add_child(lamp)
+	var day := OmniLight3D.new()   # la clarté qui entre par la fenêtre
+	day.position = Vector3(-2.5, 2.9, -4.9)
+	day.omni_range = 7
+	day.light_energy = 0.7
+	day.light_color = Color("d6ecff")
+	add_child(day)
 	camera = Camera3D.new()
 	camera.fov = 55
 	add_child(camera)
@@ -58,6 +82,46 @@ func _init() -> void:
 ## Tourne la caméra quand un panneau couvre la droite de l'écran, pour garder le bureau en vue.
 func aside(on: bool) -> void:
 	camera.rotation_degrees = Vector3(-12, -44 if on else -22, 0)
+
+## La fenêtre : la mer et les collines derrière des carreaux et des rideaux.
+func _view(at: Vector3) -> void:
+	var n := Node3D.new()
+	n.position = at
+	add_child(n)
+	var trim := Color("f1e8d2")
+	for band in [[Vector3(5, 1.9, 0.02), Vector3(0, 0.45, 0), "a9d6ee"], [Vector3(5, 0.5, 0.02), Vector3(0, -0.4, 0.006), "d3ebf2"],
+			[Vector3(5, 0.75, 0.02), Vector3(0, -0.98, 0.03), "3f9fb8"]]:
+		_glowing(n, Shapes.box(band[0]), band[1], Color(band[2]))
+	for hill in [[-1.6, 1.0, "5f9a5a"], [-0.5, 0.62, "77ad63"], [1.9, 0.75, "6aa35e"]]:
+		var mound := _glowing(n, Shapes.cylinder(hill[1], hill[1], 0.012, 28), Vector3(hill[0], -0.62, 0.02), Color(hill[2]))
+		mound.rotation.x = PI / 2
+		mound.scale = Vector3(1.25, 1, 0.8)
+	for puff in [[-0.9, 0.75, 0.3], [-0.5, 0.85, 0.38], [-0.1, 0.75, 0.28], [1.5, 0.45, 0.22], [1.8, 0.5, 0.27]]:
+		var cloud := _glowing(n, Shapes.cylinder(puff[2], puff[2], 0.012, 20), Vector3(puff[0], puff[1], 0.02), Color.WHITE)
+		cloud.rotation.x = PI / 2
+		cloud.scale = Vector3(1.4, 1, 0.8)
+	for x in [-2.5, -0.83, 0.83, 2.5]:
+		Shapes.part(n, Shapes.box(Vector3(0.12, 2.8, 0.14)), Vector3(x, 0, 0.08), trim)
+	for y in [-1.4, 0.35, 1.4]:
+		Shapes.part(n, Shapes.box(Vector3(5.12, 0.12, 0.14)), Vector3(0, y, 0.08), trim)
+	Shapes.part(n, Shapes.box(Vector3(5.6, 0.1, 0.4)), Vector3(0, -1.5, 0.16), trim)
+	var rod := Shapes.part(n, Shapes.cylinder(0.05, 0.05, 7.0, 10), Vector3(0, 1.66, 0.34), GOLD)
+	rod.rotation.z = PI / 2
+	for side in [-1, 1]:
+		for k in 5:   # les plis du rideau
+			Shapes.part(n, Shapes.cylinder(0.12, 0.15, 3.6, 10), Vector3(side * (2.5 + k * 0.18), -0.15, 0.32), Color("9a3a48") if k % 2 else Color("87303e"))
+
+## Une pièce visible telle quelle, sans ombre : ce qu'on voit par la fenêtre.
+static func _glowing(parent: Node3D, mesh: Mesh, at: Vector3, color: Color) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.position = at
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.material_override = mat
+	parent.add_child(m)
+	return m
 
 ## Un portrait encadré, à plat sur le mur du fond.
 static func _frame(parent: Node3D, at: Vector3, text: String) -> Node3D:

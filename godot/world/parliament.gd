@@ -41,7 +41,18 @@ func _init() -> void:
 	_hall = Node3D.new()
 	add_child(_hall)
 	Shapes.part(_hall, Shapes.cylinder(22, 22, 0.4, 48), Vector3(0, -0.2, 0), Color("6e4a34"))
-	Shapes.part(_hall, Shapes.box(Vector3(46, 14, 0.5)), Vector3(0, 7, -8), Color("e8e0cc"))
+	Shapes.part(_hall, Shapes.box(Vector3(90, 34, 0.5)), Vector3(0, 17, -8), Color("dfd3b4"))
+	Shapes.part(_hall, Shapes.box(Vector3(90, 0.4, 60)), Vector3(0, -0.45, 20), Color("5c3d2b"))
+	# Boiseries, pilastres et corniche autour du tableau d'affichage.
+	Shapes.part(_hall, Shapes.box(Vector3(90, 3.6, 0.3)), Vector3(0, 1.8, -7.7), Color("6b4129"))
+	Shapes.part(_hall, Shapes.box(Vector3(90, 0.25, 0.5)), Vector3(0, 3.7, -7.6), Color("c9a13f"))
+	Shapes.part(_hall, Shapes.box(Vector3(90, 0.7, 0.8)), Vector3(0, 14.2, -7.5), Color("f1e8d2"))
+	for k in 14:
+		Shapes.part(_hall, Shapes.box(Vector3(2.2, 2.4, 0.1)), Vector3(-19.5 + k * 3, 1.9, -7.52), Color("7d4f33"))
+	for side in [-1, 1]:
+		for x in [21.5, 27.5, 33.5]:
+			Shapes.part(_hall, Shapes.cylinder(0.7, 0.8, 10.2, 18), Vector3(side * x, 8.9, -7.4), Color("f1e8d2"))
+	Shapes.part(_hall, Shapes.box(Vector3(41, 7.2, 0.1)), Vector3(0, 9.6, -7.74), Color("c9a13f"))
 	Shapes.part(_hall, Shapes.box(Vector3(4, 1.6, 1.6)), Vector3(0, 0.8, -4), Color("8a5a3c"))
 	Shapes.part(_hall, Shapes.box(Vector3(40, 6.4, 0.1)), Vector3(0, 9.6, -7.7), Color("27384d"))
 	for row in 5:
@@ -76,7 +87,14 @@ func _init() -> void:
 	_desk = Node3D.new()
 	_desk.position = Vector3(0, 0, 40)
 	add_child(_desk)
-	Shapes.part(_desk, Shapes.box(Vector3(4, 0.2, 2.2)), Vector3(0, 1, 0), Color("8a5a3c"))
+	Shapes.part(_desk, Shapes.box(Vector3(14, 8, 0.2)), Vector3(0, 2, -2.6), Color("44604f"))
+	var top := Shapes.part(_desk, Shapes.box(Vector3(4, 0.2, 2.2)), Vector3(0, 1, 0), Color("8a5a3c"))
+	var wood := ShaderMaterial.new()
+	wood.shader = preload("res://world/wood.gdshader")
+	wood.set_shader_parameter("tint", Color("7a4a2c"))
+	wood.set_shader_parameter("plank", Vector2(0.9, 9.0))
+	top.material_override = wood
+	Shapes.part(_desk, Shapes.box(Vector3(1.5, 0.006, 1.5)), Vector3(0, 1.102, 0), Color("2f5a48"))   # le sous-main
 	Shapes.part(_desk, Shapes.box(Vector3(0.9, 0.01, 1.2)), Vector3(0, 1.11, 0), Shapes.IVORY)
 	Shapes.part(_desk, Shapes.box(Vector3(0.6, 0.005, 0.01)), Vector3(0, 1.113, 0.5), Shapes.INK)
 	_ink_node = Node3D.new()

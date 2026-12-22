@@ -8,14 +8,8 @@ func _ready() -> void:
 	if args.has("tier"):
 		s.tier = int(args.tier)
 		Desk.draw(s)
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color("37565f")
-	env.environment.ambient_light_color = Color.WHITE
-	env.environment.ambient_light_energy = 0.5
-	env.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	add_child(env)
+	add_child(Daylight.environment())
+	add_child(Daylight.sun())
 	if view == "report":
 		var done: Dictionary = Turn.act(s, {"type": "end"})
 		var page := CanvasLayer.new()
